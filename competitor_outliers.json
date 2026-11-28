@@ -1,0 +1,51 @@
+{
+  "brand_key": "behind_the_curtain",
+  "updated_utc": "2026-11-28T22:39:52Z",
+  "outliers": [
+    {
+      "channel": "The Infographics Show",
+      "video_id": "JnP0pahxRt8",
+      "title": "Karma Just Hit HP Printers. Hard.",
+      "views": 1302920,
+      "median": 168361,
+      "multiplier": 7.74
+    },
+    {
+      "channel": "The Infographics Show",
+      "video_id": "IgWZXOQV7Ys",
+      "title": "Cosmologists are rethinking the Big Bang now...",
+      "views": 835521,
+      "median": 168361,
+      "multiplier": 4.96
+    },
+    {
+      "channel": "The Infographics Show",
+      "video_id": "dfELHX3VuJc",
+      "title": "You NEED to STOP Using Windows 11 Right Now. Microsoft is OVER",
+      "views": 777983,
+      "median": 168361,
+      "multiplier": 4.62
+    },
+    {
+      "channel": "The Infographics Show",
+      "video_id": "mYfm059EHHU",
+      "title": "Boeing and Airbus Are Facing a Windowless Challenger",
+      "views": 716696,
+      "median": 168361,
+      "multiplier": 4.26
+    },
+    {
+      "channel": "The Infographics Show",
+      "video_id": "Df0v8WoVscI",
+      "title": "AI researchers are freaking out now...",
+      "views": 412408,
+      "median": 168361,
+      "multiplier": 2.45
+    }
+  ],
+  "top_outlier_patterns": [
+    "(7.74x) Karma Just Hit HP Printers. Hard.",
+    "(4.96x) Cosmologists are rethinking the Big Bang now...",
+    "(4.62x) You NEED to STOP Using Windows 11 Right Now. Microsoft is OVER"
+  ]
+}
