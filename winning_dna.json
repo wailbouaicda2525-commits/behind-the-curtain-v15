@@ -1,39 +1,39 @@
 {
   "channel": "Behind The Curtain",
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-11-28T22:42:02Z",
+  "updated_utc": "2026-11-28T22:57:32Z",
   "videos_analyzed": 11,
   "top_winner": {
     "id": "UFASu1GdEXU",
     "title": "They Never Left Alcatraz: The Impossible Escape #Shorts",
     "views": 1109,
-    "views_per_day": 978.8
+    "views_per_day": 969.6
   },
-  "top_winner_summary": "الفيديو الفائز هو \"They Never Left Alcatraz: The Impossible Escape\" لأنه يجذب المشاهدين بموضوع غامض ومفاجئ مع وعد بالهروب المستحيل.",
   "winning_hooks": [
-    "ما الذي لو حدث؟",
-    "لن تصدق ما حدث بعد ذلك!",
-    "السر المخبأ وراء ..."
+    "What if you could witness an impossible escape?",
+    "The secret behind the most daring heist revealed!",
+    "You won’t believe what happened in 60 seconds!"
   ],
   "winning_title_patterns": [
-    "الـ[عدد] أسرار الصراع البارد التي لم تُروَ",
-    "كيف نجح [الموضوع] في [الفعل] في [المدة]",
-    "قصة [المكان] المجهولة: [الحدث] في دقائق"
+    "X in Y seconds: shocking reveal",
+    "The untold story of [event] that changed everything",
+    "How [person/thing] pulled off the impossible"
   ],
   "winning_topics": [
-    "هروب السجون التاريخية",
-    "أسرار النووية والحرب الباردة",
-    "عمليات المخابرات السرية",
-    "السطو عالي المخاطر"
+    "Cold War espionage operations",
+    "Impossible prison escapes and breakouts",
+    "Secret military technology and covert missions",
+    "Historical heists and high‑stakes thefts"
   ],
   "avoid_patterns": [
-    "عناوين طويلة بدون أرقام أو عنصر غامض",
-    "محتوى عام جداً يفتقر إلى عنصر المفاجأة"
+    "Long, explanatory titles that exceed 60 characters",
+    "Generic 'Top 10' or list‑style formats without a hook"
   ],
   "next_week_angles": [
-    "قصة القاعدة الغامضة للغواصات النازية تحت القارة القطبية الجنوبية",
-    "العملية السوفيتية السرية لتدمير برنامج الفضاء الأمريكي في الستينات",
-    "كيف كان بإمكان زر واحد أن يطلق الحرب العالمية الثالثة – الحقيقة المخيفة"
+    "The CIA’s Glomar Explorer: the hidden mission to recover a Soviet submarine",
+    "Inside Metro‑2: the secret underground city beneath Moscow and its mysteries",
+    "The 1983 nuclear false alarm: how a single switch almost started World War III"
   ],
-  "prompt_injection": "Focus on concise, hook‑first intros that promise a shocking reveal within the first 5 seconds. Use vivid, action‑oriented language and embed a clear numeric or mystery element in every title."
+  "prompt_injection": "Focus on punchy hooks within the first 5 seconds and embed a clear, curiosity‑driven question in every title. Keep scripts under 60 seconds for Shorts and use high‑impact visuals.",
+  "top_winner_summary": "الفيديو الفائز هو 'They Never Left Alcatraz: The Impossible Escape' لأنه يجذب المشاهدين بموضوع هروب سري ومثير في دقائق قليلة."
 }
