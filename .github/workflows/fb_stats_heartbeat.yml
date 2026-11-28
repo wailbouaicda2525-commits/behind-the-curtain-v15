@@ -1,0 +1,59 @@
+name: Facebook Page Stats Heartbeat
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fb-stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch live Facebook Page followers & token health
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+        run: |
+          python3 - << 'PY'
+          import datetime as dt, json, os, urllib.request, urllib.error, urllib.parse
+          pid = os.environ.get("FB_PAGE_ID", "").strip()
+          tok = os.environ.get("FB_PAGE_ACCESS_TOKEN", "").strip()
+          now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          out = {"page_id": pid, "name": "", "followers": 0, "fans": 0, "posts_24h": 0, "token_ok": False, "error": "", "updated_at_utc": now}
+          if not (pid and tok):
+              out["error"] = "missing secrets"
+          else:
+              try:
+                  u1 = f"https://graph.facebook.com/v24.0/{pid}?fields=name,followers_count,fan_count&access_token={urllib.parse.quote(tok)}"
+                  with urllib.request.urlopen(u1, timeout=20) as resp:
+                      d = json.loads(resp.read().decode("utf-8"))
+                  out["name"] = d.get("name", "")
+                  out["followers"] = int(d.get("followers_count") or d.get("fan_count") or 0)
+                  out["fans"] = int(d.get("fan_count") or 0)
+                  out["token_ok"] = True
+                  try:
+                      since = int((dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=24)).timestamp())
+                      u2 = f"https://graph.facebook.com/v24.0/{pid}/published_posts?since={since}&limit=25&fields=id&access_token={urllib.parse.quote(tok)}"
+                      with urllib.request.urlopen(u2, timeout=15) as resp2:
+                          d2 = json.loads(resp2.read().decode("utf-8"))
+                      out["posts_24h"] = len(d2.get("data") or [])
+                  except Exception:
+                      pass
+              except Exception as exc:
+                  out["error"] = str(exc)[:180]
+          with open("fb_page_stats.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, indent=2, ensure_ascii=False)
+          print("FB STATS:", json.dumps(out, ensure_ascii=False))
+          PY
+      - name: Commit fb_page_stats.json
+        run: |
+          git config user.name "empire-monitor-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add fb_page_stats.json
+          git diff --staged --quiet || (git commit -m "chore(monitor): refresh live Facebook page stats" && git push)
