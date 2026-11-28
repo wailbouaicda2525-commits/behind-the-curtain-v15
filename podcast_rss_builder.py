@@ -43,7 +43,7 @@ def _channel_meta() -> Dict[str, str]:
             "title": "History Unsealed — The Secret Archives Podcast",
             "subtitle": "Forbidden history, lost civilizations, and declassified mysteries narrated in cinema audio.",
             "author": "History Unsealed",
-            "email": "historyunsealed.archives@gmail.com",
+            "email": "bouacidaouail@gmail.com",
             "description": (
                 "Step into the sealed vaults of world history. Every episode investigates suppressed empires, "
                 "forgotten battles, declassified files, and hidden turning points that reshaped civilization. "
@@ -58,7 +58,7 @@ def _channel_meta() -> Dict[str, str]:
         "title": "Behind The Curtain — Declassified History Podcast",
         "subtitle": "Cold War secrets, intelligence operations, and hidden historical files brought to life.",
         "author": "Behind The Curtain",
-        "email": "behindthecurtain.vault@gmail.com",
+        "email": "bouacidaouail@gmail.com",
         "description": (
             "Declassified Cold War files, covert intelligence operations, and the untold human stories hidden "
             "behind official history. New cinema-grade archival audio documentaries every 48 hours. "
