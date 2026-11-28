@@ -339,15 +339,16 @@ def run_weekly_winning_dna(brand_key: str, dry_run: bool = False) -> Dict[str, A
         f"Analyze the REAL performance data below and extract our Weekly Winning DNA:\n\n"
         f"TOP WINNING VIDEOS (highest views/day):\n{win_txt}\n\n"
         f"WEAKEST VIDEOS:\n{lose_txt}\n\n"
+        "STRICT LANGUAGE RULE: ALL fields EXCEPT 'top_winner_summary' MUST be written in sharp, native US ENGLISH (NEVER Arabic!).\n"
         "Return ONLY valid JSON with these exact keys:\n"
         "{\n"
-        '  "top_winner_summary": "1 concise Arabic sentence naming the #1 winning video & why it worked",\n'
-        '  "winning_hooks": ["3 short proven hook formulas"],\n'
-        '  "winning_title_patterns": ["3 short high-CTR title patterns"],\n'
-        '  "winning_topics": ["4 high-performing sub-topics to double down on"],\n'
-        '  "avoid_patterns": ["2 weak patterns to avoid"],\n'
-        '  "next_week_angles": ["3 specific banger episode ideas for next week"],\n'
-        '  "prompt_injection": "Tight 2-3 sentence English directive to inject into AI scriptwriters next week"\n'
+        '  "winning_hooks": ["3 short proven US English hook formulas"],\n'
+        '  "winning_title_patterns": ["3 short high-CTR US English title patterns"],\n'
+        '  "winning_topics": ["4 high-performing US English sub-topics to double down on"],\n'
+        '  "avoid_patterns": ["2 weak patterns to avoid (English)"],\n'
+        '  "next_week_angles": ["3 specific banger US English episode ideas for next week"],\n'
+        '  "prompt_injection": "Tight 2-3 sentence US English directive to inject into AI scriptwriters next week",\n'
+        '  "top_winner_summary": "1 concise Arabic sentence naming the #1 winning video & why it worked"\n'
         "}\n"
     )
     ai = _groq_json(prompt, max_tokens=1400) or {
