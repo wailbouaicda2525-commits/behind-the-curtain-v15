@@ -179,7 +179,7 @@ def _call_groq_v20(prompt, api_key, sys_prompt=SYSTEM_PROMPT_V20, max_tokens=160
             "max_tokens": max_tokens,
             "messages": [
                 {"role": "system", "content": sys_prompt},
-                {"role": "user", "content": f"VERIFIED DOSSIER:\n{prompt}"},
+                {"role": "user", "content": f"VERIFIED DOSSIER:\n{prompt}{_empire_v30_boost()}"},
             ],
         }
         if "gpt-oss" in model:
@@ -418,3 +418,11 @@ def write_script_v20(ev, target_mode="short"):
     out["source"] = src
     print(f"[SCRIPT-V20] Generated via {src} | words={len(out['narration'].split())} | title={out['title']}")
     return out
+
+
+def _empire_v30_boost() -> str:
+    try:
+        from empire_brain_core import get_brain_prompt_boost
+        return get_brain_prompt_boost()
+    except Exception:
+        return ""
