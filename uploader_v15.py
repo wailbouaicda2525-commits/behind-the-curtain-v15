@@ -78,7 +78,7 @@ def upload_video_to_youtube(mp4_path, title, description, tags, privacy="public"
     print(f"[YOUTUBE LIVE!] https://www.youtube.com/watch?v={vid_id} (privacy={privacy})")
 
     if thumbnail_path and os.path.exists(thumbnail_path):
-        is_sh = ("#shorts" in (title or "").lower()) or ("#shorts" in (description or "").lower()) or ("short" in str(video_path).lower())
+        is_sh = ("#shorts" in (title or "").lower()) or ("#shorts" in (description or "").lower()) or ("short" in str(mp4_path).lower())
         _set_thumbnail_with_shorts_guarantee(yt, vid_id, thumbnail_path, is_short=is_sh)
 
     try:
