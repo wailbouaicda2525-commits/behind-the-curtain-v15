@@ -75,11 +75,12 @@ def upload_fb_reel(mp4_path: str | Path, title: str, description: str, thumb_pat
         for attempt in range(2):
             try:
                 time.sleep(2.5 if attempt == 0 else 4.0)
-                with open(thumb_path, "rb") as tfh:
+                tp_vert = _ensure_vertical_reel_cover(thumb_path)
+                with open(tp_vert, "rb") as tfh:
                     rt = requests.post(
                         f"{GRAPH_URL}/{video_id}/thumbnails",
                         data={"is_preferred": "true", "access_token": tok},
-                        files={"source": (Path(thumb_path).name, tfh, "image/jpeg")},
+                        files={"source": (tp_vert.name, tfh, "image/jpeg")},
                         timeout=90,
                     )
                 if rt.status_code < 400 and "error" not in rt.text:
@@ -204,3 +205,22 @@ def publish_fb_text_post(message: str) -> Optional[str]:
     d = _check_resp(requests.post(f"{GRAPH_URL}/{pid}/feed", data={"message": message[:4500], "access_token": tok}, timeout=60), "TEXT_POST")
     print(f"[FB TEXT POST LIVE!] post_id={d.get('id', '')}", flush=True)
     return d.get("id", "")
+
+
+def _ensure_vertical_reel_cover(thumb_path):
+    """If thumb_path is a 16:9 YT Shorts dual-safe miniature (e.g. 1280x720), crops the exact
+    centered 9:16 core (405x720 -> 1080x1920) so Facebook Reels ALWAYS gets a native vertical 9:16 cover!"""
+    from pathlib import Path as _P
+    try:
+        from PIL import Image
+        im = Image.open(thumb_path).convert("RGB")
+        w, h = im.size
+        if w > h:
+            cw = int(round(h * 9.0 / 16.0))
+            x0 = max(0, (w - cw) // 2)
+            out_p = _P(str(thumb_path) + "_fb_9x16.jpg")
+            im.crop((x0, 0, x0 + cw, h)).resize((1080, 1920), Image.LANCZOS).save(out_p, quality=94, optimize=True)
+            return out_p
+    except Exception:
+        pass
+    return _P(thumb_path)
