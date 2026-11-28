@@ -81,6 +81,12 @@ def upload_video_to_youtube(mp4_path, title, description, tags, privacy="public"
         is_sh = ("#shorts" in (title or "").lower()) or ("#shorts" in (description or "").lower()) or ("short" in str(video_path).lower())
         _set_thumbnail_with_shorts_guarantee(yt, vid_id, thumbnail_path, is_short=is_sh)
 
+    try:
+        from yt_multilang_seo import apply_multilang_localizations
+        apply_multilang_localizations(yt, vid_id, title=title, description=description)
+    except Exception as _ml_exc:
+        print(f'[YT MULTILANG] skipped safely: {_ml_exc}', flush=True)
+
     return vid_id
 
 

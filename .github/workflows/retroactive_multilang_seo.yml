@@ -1,0 +1,38 @@
+name: Global 7-Language SEO Retroactive Localization
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_videos:
+        description: "Maximum recent videos to localize in 7 languages"
+        required: false
+        default: "50"
+      force:
+        description: "Force overwrite existing localizations"
+        required: false
+        default: "false"
+
+jobs:
+  localize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install requests
+        run: |
+          pip install --quiet requests
+      - name: Localize all channel videos in 7 global languages (FR, ES, DE, PT, IT, AR, JA)
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          ARGS="--retroactive --max-videos ${{ github.event.inputs.max_videos || '50' }}"
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            ARGS="$ARGS --force"
+          fi
+          python3 yt_multilang_seo.py $ARGS
