@@ -350,7 +350,7 @@ def _call_llm_json_v20(system_prompt, user_prompt, timeout=55):
                 "max_tokens": 2200,
                 "messages": [
                     {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
+                    {"role": "user", "content": user_prompt + _empire_v30_boost()},
                 ],
             }
             if "gpt-oss" in model:
@@ -821,6 +821,11 @@ def main():
             upload_fb_long_video(master_mp4, yt_title, yt_desc, thumb_path=thumb_jpg)
         except Exception as _fe:
             print(f"[FB LONG DOC] Non-fatal cross-post warning: {_fe}", flush=True)
+        try:
+            from podcast_rss_builder import publish_doc_to_podcast_rss
+            publish_doc_to_podcast_rss(master_mp4, yt_title, yt_desc, duration_sec=cursor_t, video_id=vid_id)
+        except Exception as _pe:
+            print(f"[PODCAST RSS] Non-fatal export warning: {_pe}", flush=True)
         os.makedirs("state", exist_ok=True)
         lf_p = "state/longform_log.json"
         hist = json.load(open(lf_p)) if os.path.exists(lf_p) else []
@@ -845,3 +850,11 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def _empire_v30_boost() -> str:
+    try:
+        from empire_brain_core import get_brain_prompt_boost
+        return get_brain_prompt_boost()
+    except Exception:
+        return ""
