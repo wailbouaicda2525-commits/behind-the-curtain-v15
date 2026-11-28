@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+     xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+     xmlns:atom="http://www.w3.org/2005/Atom"
+     xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Behind The Curtain — Declassified History Podcast</title>
+    <link>https://wailbouaicda2525-commits.github.io/behind-the-curtain-v15/</link>
+    <atom:link href="https://wailbouaicda2525-commits.github.io/behind-the-curtain-v15/podcast/feed.xml" rel="self" type="application/rss+xml"/>
+    <language>en-us</language>
+    <copyright>&#xA9; 2026 Behind The Curtain</copyright>
+    <lastBuildDate>Sat, 28 Nov 2026 22:32:47 +0000</lastBuildDate>
+    <description>Declassified Cold War files, covert intelligence operations, and the untold human stories hidden behind official history. New cinema-grade archival audio documentaries every 48 hours. Produced by Behind The Curtain (YouTube &amp; The Declassified Vault Collector&apos;s Editions).</description>
+    <itunes:subtitle>Cold War secrets, intelligence operations, and hidden historical files brought to life.</itunes:subtitle>
+    <itunes:author>Behind The Curtain</itunes:author>
+    <itunes:summary>Declassified Cold War files, covert intelligence operations, and the untold human stories hidden behind official history. New cinema-grade archival audio documentaries every 48 hours. Produced by Behind The Curtain (YouTube &amp; The Declassified Vault Collector&apos;s Editions).</itunes:summary>
+    <itunes:type>episodic</itunes:type>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:owner>
+      <itunes:name>Behind The Curtain</itunes:name>
+      <itunes:email>behindthecurtain.vault@gmail.com</itunes:email>
+    </itunes:owner>
+    <itunes:image href="https://wailbouaicda2525-commits.github.io/behind-the-curtain-v15/podcast/cover.jpg"/>
+    <image>
+      <url>https://wailbouaicda2525-commits.github.io/behind-the-curtain-v15/podcast/cover.jpg</url>
+      <title>Behind The Curtain — Declassified History Podcast</title>
+      <link>https://wailbouaicda2525-commits.github.io/behind-the-curtain-v15/</link>
+    </image>
+    <itunes:category text="History"/>
+    <item>
+      <title>Episode 00 — Official Trailer: Welcome to Behind The Curtain</title>
+      <description><![CDATA[Welcome to Behind The Curtain — Declassified History Podcast. Every 48 hours we unseal Cold War intelligence files, covert operations, and hidden historical turning points in cinema-grade audio.]]></description>
+      <link>https://www.youtube.com/channel/UCL-K8JsZ68sjxMLB_bPmqGw</link>
+      <guid isPermaLink="false">behind-the-curtain-v15-trailer-00</guid>
+      <pubDate>Sat, 28 Nov 2026 22:32:47 +0000</pubDate>
+      <enclosure url="https://wailbouaicda2525-commits.github.io/behind-the-curtain-v15/podcast/episodes/00-official-trailer.mp3" length="114480" type="audio/mpeg"/>
+      <itunes:title>Episode 00 — Official Trailer: Welcome to Behind The Curtain</itunes:title>
+      <itunes:author>Behind The Curtain</itunes:author>
+      <itunes:summary>Welcome to Behind The Curtain — Declassified History Podcast. Every 48 hours we unseal Cold War intelligence files, covert operations, and hidden historical turning points in cinema-grade audio.</itunes:summary>
+      <itunes:duration>00:19</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:episodeType>trailer</itunes:episodeType>
+    </item>
+  </channel>
+</rss>
