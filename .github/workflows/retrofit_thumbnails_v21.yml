@@ -3,6 +3,10 @@ name: Retrofit Existing YouTube Miniatures to V21
 on:
   workflow_dispatch:
     inputs:
+      only_ids:
+        description: 'Optional comma-separated video IDs to update'
+        required: false
+        default: ''
       dry_run:
         description: 'Dry run only (render without updating YouTube thumbnails)'
         required: false
@@ -47,4 +51,4 @@ jobs:
           ONLY_SHORTS: ${{ github.event.inputs.only_shorts || 'false' }}
           ONLY_VIDEO_ID: ${{ github.event.inputs.only_video_id || '' }}
         run: |
-          python3 retrofit_thumbnails_v21.py --work-dir /tmp/v21_retrofit
+          python3 retrofit_thumbnails_v21.py --only-ids "${{ github.event.inputs.only_ids }}" --work-dir /tmp/v21_retrofit

@@ -28,6 +28,87 @@ UA = "UnsealedArchivesPress/2.1 (https://github.com/wailbouaicda2525-commits; ar
 
 # Fact-checked, deterministic hero-locked miniature overrides for all 18 videos across CH1 & CH2
 CURATED_VIDEO_SPECS = {
+    # ===================== NEWLY CURATED V21 SHORTS (EXACT HISTORICAL PHOTOS) =====================
+    "wR3ly59f5aE": {
+        "is_short": True,
+        "wiki": ["Operation Mincemeat", "Ewen Montagu"],
+        "prefer_lead": True,
+        "white": "FAKE OFFICER",
+        "red": "FOOLED HITLER",
+        "pill": "APR 1943",
+        "stamp": "WW2 DECEPTION",
+        "teaser": "OPERATION MINCEMEAT",
+    },
+    "W8Uecs5wYRo": {
+        "is_short": True,
+        "wiki": ["Lockheed U-2", "1960 U-2 incident"],
+        "prefer_lead": True,
+        "white": "THE SPY PLANE",
+        "red": "SHOT DOWN",
+        "pill": "MAY 1960",
+        "stamp": "CIA ARCHIVE",
+        "teaser": "U-2 COLD WAR CRISIS",
+    },
+    "6zraBvsR92g": {
+        "is_short": True,
+        "wiki": ["Camp Century", "Project Iceworm"],
+        "prefer_lead": True,
+        "white": "NUCLEAR CITY",
+        "red": "UNDER ICE",
+        "pill": "1959",
+        "stamp": "TOP SECRET",
+        "teaser": "CAMP CENTURY GREENLAND",
+    },
+    "47W1xfzILTo": {
+        "is_short": True,
+        "wiki": ["1961 Goldsboro B-52 crash", "Mark 39 nuclear bomb"],
+        "prefer_lead": True,
+        "white": "ONE SWITCH",
+        "red": "FROM WW3",
+        "pill": "JAN 1961",
+        "stamp": "NUCLEAR ALERT",
+        "teaser": "GOLDSBORO BOMBS • 1961",
+    },
+    "9bOFPeG-z_Q": {
+        "is_short": True,
+        "wiki": ["Warren Commission", "Lyndon B. Johnson"],
+        "prefer_lead": True,
+        "white": "7 DAYS TO",
+        "red": "SAVE AMERICA",
+        "pill": "NOV 1963",
+        "stamp": "SECRET ORDER",
+        "teaser": "THE WARREN COMMISSION",
+    },
+    "9gKdGbs3AW8": {
+        "is_short": True,
+        "wiki": ["Mariner 4", "Atlas-Agena"],
+        "prefer_lead": True,
+        "white": "FIRST PHOTO",
+        "red": "FROM MARS",
+        "pill": "NOV 1964",
+        "stamp": "NASA ARCHIVE",
+        "teaser": "MARINER 4 CHANGED HISTORY",
+    },
+    "Jc--6Z5CnAw": {
+        "is_short": True,
+        "wiki": ["SM-65 Atlas", "Atlas (rocket family)"],
+        "prefer_lead": True,
+        "white": "THE MISSILE",
+        "red": "CHANGED ALL",
+        "pill": "NOV 1958",
+        "stamp": "COLD WAR",
+        "teaser": "FIRST FULL-RANGE ICBM",
+    },
+    "hfpJfgegBTQ": {
+        "is_short": True,
+        "wiki": ["Operation Rolling Thunder", "Lyndon B. Johnson"],
+        "prefer_lead": True,
+        "white": "LBJ'S SECRET",
+        "red": "BOMB ORDER",
+        "pill": "NOV 1964",
+        "stamp": "WHITE HOUSE",
+        "teaser": "OPERATION ROLLING THUNDER",
+    },
     # ===================== CH1: BEHIND THE CURTAIN =====================
     "slZHuN2oS1M": {
         "is_short": True,
@@ -444,7 +525,10 @@ def main():
         from googleapiclient.http import MediaFileUpload
 
     ok_count, skip_count, err_count = 0, 0, 0
+    only_set = {x.strip() for x in (args.only_ids or "").split(",") if x.strip()}
     for idx, (vid_id, title, is_short, dur_s) in enumerate(vids, 1):
+        if only_set and vid_id not in only_set:
+            continue
         _v40_locked_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "thumbs_v40", f"{vid_id}.jpg")
         if (not is_short) and os.path.exists(_v40_locked_p):
             print(f"  [SKIP LOCKED V40 LONG-FORM] {vid_id} | {title[:55]}", flush=True)
