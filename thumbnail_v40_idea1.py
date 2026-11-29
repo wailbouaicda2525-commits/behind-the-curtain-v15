@@ -109,7 +109,7 @@ def _load_v40_font(sz: int) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default()
 
 
-def _cover_resize(im: Image.Image, W: int, H: int, y_anchor: float = 0.5) -> Image.Image:
+def _cover_resize(img: Image.Image, target_w: int, target_h: int, y_anchor: float = 0.42, x_anchor: float = 0.50) -> Image.Image:
     iw, ih = im.size
     sc = max(W / float(max(1, iw)), H / float(max(1, ih)))
     nw, nh = int(round(iw * sc)), int(round(ih * sc))
