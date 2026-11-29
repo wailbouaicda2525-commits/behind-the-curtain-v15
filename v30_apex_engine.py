@@ -419,6 +419,7 @@ def sync_v40_masterpiece_thumbs(yt, registry: Dict[str, Any], brand: str) -> int
     Upload any curated 500-DPI IDEA-1 Masterpiece thumbnails inside thumbs_v40/{vid}.jpg
     directly to LIVE YouTube and lock locked_v40=True so Watchdog NEVER downgrades them!
     """
+    from googleapiclient.http import MediaFileUpload
     v40_dir = BASE_DIR / "thumbs_v40"
     if not v40_dir.exists():
         return 0
