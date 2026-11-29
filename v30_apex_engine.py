@@ -203,13 +203,14 @@ def call_groq_json(system_prompt: str, user_prompt: str, max_tokens: int = 2400)
     api_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not api_key:
         return None
-    for model in ("openai/gpt-oss-120b", "qwen/qwen3-32b"):
+    for model in ("openai/gpt-oss-120b", "qwen/qwen3.8-27b"):
         try:
             r = requests.post(
                 "https://api.groq.com/openai/v1/chat/completions",
                 headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
                 json={
                     "model": model,
+                    **({"reasoning_effort": "low"} if model.startswith("openai/gpt-oss") else {}),
                     "messages": [
                         {"role": "system", "content": system_prompt + " Output STRICT valid JSON only, no markdown fences."},
                         {"role": "user", "content": user_prompt},
@@ -1077,6 +1078,9 @@ def on_longform_published(
         except Exception as exc:
             print(f"[V30 TEASER WARN] {exc}", flush=True)
 
+    # 5.5) SEO V10 Live YouTube Autocomplete Tag Stack (<=480 chars)
+    out["v10_tags"] = apply_seo_v10_live_tags(yt, brand, video_id, title)
+
     # 6) Real 8-Language SRT Captions
     if timed_segments:
         try:
@@ -1090,6 +1094,54 @@ def on_longform_published(
 # ------------------------------------------------------------------------------
 # 8. DAILY SELF-HEALING A/B/C WATCHDOG + WAVE-2 TEASER DISPATCHER + RETRO-BOOSTER
 # ------------------------------------------------------------------------------
+
+# ------------------------------------------------------------------------------
+# SEO V10 LIVE YOUTUBE AUTOCOMPLETE TAG SNIPER (<= 480 CHARS)
+# ------------------------------------------------------------------------------
+_V10_BRAND_TAGS = {
+    "behind_the_curtain": ["cold war documentary", "cia operations", "declassified files", "kgb espionage", "secret history", "behind the curtain"],
+    "history_unsealed": ["history documentary", "untold history", "american history", "hidden history", "historical mystery", "history unsealed"],
+    "last_map_standing": ["geography simulation", "what if map", "geopolitics explained", "world map", "borders explained", "last map standing"],
+    "watch_block_ville": ["3d animated comedy", "animated short film", "funny 3d animation", "satire animation", "watch block ville"],
+}
+
+
+def apply_seo_v10_live_tags(yt, brand: str, video_id: str, title_hint: str = "") -> List[str]:
+    """Mine live YouTube Autocomplete (`ds=yt`) and pack precision <=480-char search tags."""
+    try:
+        import seo_v10_core
+        v = yt.videos().list(part="snippet", id=video_id).execute()["items"][0]
+        sn = v["snippet"]
+        cur_tags = list(sn.get("tags") or [])
+        vid_title = title_hint or sn.get("title", "")
+        packed, mined = seo_v10_core.build_yt_v10_tag_stack(
+            title=vid_title,
+            brand_core_tags=_V10_BRAND_TAGS.get(brand, ["documentary", "explained"]),
+            existing_tags=cur_tags,
+            max_chars=480,
+        )
+        if packed and [t.lower() for t in packed] != [t.lower() for t in cur_tags]:
+            body = {
+                "id": video_id,
+                "snippet": {
+                    "title": sn["title"],
+                    "description": sn.get("description", ""),
+                    "categoryId": sn.get("categoryId", "27"),
+                    "tags": packed,
+                },
+            }
+            if sn.get("defaultLanguage"):
+                body["snippet"]["defaultLanguage"] = sn["defaultLanguage"]
+            if sn.get("defaultAudioLanguage"):
+                body["snippet"]["defaultAudioLanguage"] = sn["defaultAudioLanguage"]
+            yt.videos().update(part="snippet", body=body).execute()
+            print(f"[SEO V10 YT TAGS] {video_id} -> {len(packed)} tags ({len(mined)} live YT queries mined)", flush=True)
+        return packed
+    except Exception as exc:
+        print(f"[SEO V10 YT TAGS WARN] {video_id}: {exc}", flush=True)
+        return []
+
+
 def _apply_variant(yt, video_id: str, new_title: str, thumb_rel_path: str) -> bool:
     from googleapiclient.http import MediaFileUpload
 
@@ -1104,8 +1156,16 @@ def _apply_variant(yt, video_id: str, new_title: str, thumb_rel_path: str) -> bo
                 "categoryId": sn.get("categoryId", "27"),
             },
         }
-        if sn.get("tags"):
-            body["snippet"]["tags"] = sn["tags"]
+        try:
+            import seo_v10_core
+            _v10_tags, _ = seo_v10_core.build_yt_v10_tag_stack(new_title, _V10_BRAND_TAGS.get("behind_the_curtain", []), sn.get("tags") or [], 480)
+            if _v10_tags:
+                body["snippet"]["tags"] = _v10_tags
+            elif sn.get("tags"):
+                body["snippet"]["tags"] = sn["tags"]
+        except Exception:
+            if sn.get("tags"):
+                body["snippet"]["tags"] = sn["tags"]
         if sn.get("defaultLanguage"):
             body["snippet"]["defaultLanguage"] = sn["defaultLanguage"]
         if sn.get("defaultAudioLanguage"):
