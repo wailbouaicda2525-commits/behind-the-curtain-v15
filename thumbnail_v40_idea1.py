@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
 THUMBNAIL V40 — IDEA 1: TOP-BAR SHOCK REVEAL ENGINE (500 DPI, 2x SUPERSAMPLED)
-Approved Empire Packaging Standard across Behind The Curtain, History Unsealed,
-Last Map Standing & Watch Block Ville:
-  - FULL-FRAME VIBRANT REAL-WORLD PHOTOGRAPHY / ARCHITECTURAL CROSS-SECTION (ZERO dark left fade!)
-  - GIANT SINGLE-LINE TOP-BAR HEADLINE: BOLD WHITE (or YELLOW for 3D) + [CRIMSON RED BOX]
-  - ZERO cheap plastic pills, ZERO corner stamps, ZERO outer borders, ZERO double-text ghosting!
-  - 6 COMPLETELY DISTINCT COLOR WORLDS rotating automatically via Gemini Image Generation
+Universal Empire Packaging Standard across ALL 4 Channels (Long-Form 16:9,
+YouTube Shorts 1280x720 Dual-Safe, AND TikTok/Reels/LMS Vertical 1080x1920):
+  - FULL-FRAME VIBRANT REAL-WORLD PHOTOGRAPHY / ARCHITECTURAL CROSS-SECTION / NASA SATELLITE MAP
+  - GIANT TOP-BAR HEADLINE: BOLD WHITE (or YELLOW for 3D) + [CRIMSON RED BOX]
+  - ZERO dark left fade, ZERO cheap pills, ZERO tilted stamps, ZERO outer borders, ZERO double text!
+  - 6 COMPLETELY DISTINCT COLOR WORLDS rotating automatically via GEMINI_API_KEY
     so NO TWO CONSECUTIVE VIDEOS EVER LOOK ALIKE!
 """
 from __future__ import annotations
@@ -25,7 +25,6 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 BASE_DIR = Path(__file__).resolve().parent
 
-# 6 completely distinct high-CTR photographic visual worlds (rotated automatically per video!)
 IDEA1_COLOR_WORLDS = [
     (
         "SUNLIT_OCEAN_OR_SKY_CROSS_SECTION",
@@ -56,6 +55,39 @@ IDEA1_COLOR_WORLDS = [
         "GOLDEN_DAWN_AERIAL_EPIC",
         "High-altitude wide-angle historic aerial documentary photography at blazing golden-orange tropical or coastal "
         "sunrise over crystal turquoise water or dramatic terrain, razor-sharp cinematic clarity"
+    ),
+]
+
+IDEA1_MAP_WORLDS = [
+    (
+        "ORBITAL_NIGHT_BLACKOUT_GOLD",
+        "NASA orbital night-Earth satellite view from space showing dark blackout crisis regions with glowing crimson "
+        "grid fractures while ONE solitary surviving state/country shines blazing golden-yellow from orbit"
+    ),
+    (
+        "DAYLIGHT_SATELLITE_OCEAN_SURGE",
+        "Ultra-sharp sunlit NASA daylight satellite topography map showing vivid turquoise oceans rising over glowing "
+        "crimson flooded coastlines while ONE towering emerald-gold highland region stays dry"
+    ),
+    (
+        "THERMAL_SOLAR_HEATMAP_ORBIT",
+        "High-contrast NASA orbital infrared thermal satellite photograph showing blazing volcanic orange-red disaster "
+        "zones spreading across continents while ONE crisp arctic-cyan safe zone survives intact"
+    ),
+    (
+        "ARCTIC_ICE_FREEZE_SATELLITE",
+        "Photorealistic orbital satellite photography showing blinding crystalline white-blue glacier ice sheets "
+        "engulfing darkened cities while ONE radiant warm amber survivor zone glows brightly"
+    ),
+    (
+        "TACTICAL_RADAR_STORM_GLOBE",
+        "Dramatic curved 3D Earth horizon satellite photography with massive swirling storm/hazard fronts lit in "
+        "electric crimson and violet while ONE razor-sharp emerald-lit region stands untouched"
+    ),
+    (
+        "GOLDEN_SUNRISE_GEOPOLITICAL_ORBIT",
+        "Crisp orbital sunrise Earth photography with dramatic golden sunlight raking across realistic mountain relief, "
+        "red danger border crackles, and one brilliant glowing turquoise beacon zone"
     ),
 ]
 
@@ -106,7 +138,7 @@ def split_idea1_headline(
     if len(words) == 2:
         return words[0][:14], words[1][:16]
     if len(words) == 1:
-        return "INSIDE", words[0][:16]
+        return "ONLY 1", words[0][:16]
     return "THE SECRET", "EXPOSED"
 
 
@@ -115,35 +147,38 @@ def generate_idea1_keyart_gemini(
     brand: str,
     out_path: Path,
     seed_hint: int = 0,
+    aspect: str = "16:9",
 ) -> Optional[Path]:
     """
     Generate a bespoke, text-free, ultra-vibrant photorealistic IDEA-1 backdrop
-    using the repo's GEMINI_API_KEY (gemini-2.5-flash-image -> imagen-3.0-generate-002).
-    Automatically rotates across 6 completely distinct color worlds so zero consecutive
-    videos ever share the same look!
+    using GEMINI_API_KEY (gemini-2.5-flash-image -> imagen-3.0-generate-002).
+    Automatically detects map/geopolitics brand vs documentary history brand
+    and rotates across 6 completely distinct color worlds!
     """
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         return None
 
+    is_map = ("map" in str(brand or "").lower()) or ("standing" in str(brand or "").lower())
+    worlds = IDEA1_MAP_WORLDS if is_map else IDEA1_COLOR_WORLDS
     h_int = int(hashlib.md5(f"{brand}:{topic_title}:{seed_hint}".encode("utf-8")).hexdigest()[:8], 16)
-    world_name, world_desc = IDEA1_COLOR_WORLDS[h_int % len(IDEA1_COLOR_WORLDS)]
+    world_name, world_desc = worlds[h_int % len(worlds)]
     clean_topic = re.sub(r"[^A-Za-z0-9$,.' \-!?]+", " ", str(topic_title or "")).strip()[:120]
 
+    framing = "vertical 9:16 portrait" if aspect == "9:16" else "wide 16:9 landscape"
     prompt = (
-        f"Ultra-sharp photorealistic 16:9 wide-angle documentary thumbnail photograph for the real historical story: "
-        f"'{clean_topic}'. Visual approach: {world_desc}. "
-        f"Composition rule: leave the TOP 22 percent of the frame as clean open sky, dark space, or uncluttered backdrop "
-        f"so a top headline can sit cleanly above the main action. Put the astonishing real-world visual reveal right "
-        f"in the lower 78 percent in razor-sharp vivid high-contrast photographic detail. "
-        f"STRICT RULES: realistic photography ONLY (NOT cartoon, NOT illustration), ZERO text, ZERO letters, "
-        f"ZERO numbers, ZERO watermarks, ZERO logos anywhere in the image."
+        f"Ultra-sharp photorealistic {framing} thumbnail photograph for: '{clean_topic}'. "
+        f"Visual style: {world_desc}. "
+        f"Composition rule: leave the TOP 24 percent of the frame as clean open sky, dark space, or uncluttered backdrop "
+        f"so a giant top headline sits cleanly above the focal scene. Place the unmistakable visual reveal cleanly "
+        f"in the lower 76 percent with vivid high-contrast clarity. "
+        f"STRICT RULES: photorealistic imagery ONLY (NOT cartoon, NOT comic), ZERO text, ZERO letters, "
+        f"ZERO numbers, ZERO watermarks, ZERO logos anywhere."
     )
 
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # 1) Try Gemini 2.5 Flash Image (native image generation endpoint)
     for model_id in ("gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"):
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={api_key}"
@@ -160,19 +195,18 @@ def generate_idea1_keyart_gemini(
                         if inline and inline.get("data"):
                             raw_b = base64.b64decode(inline["data"])
                             im = Image.open(io.BytesIO(raw_b)).convert("RGB")
-                            if im.width >= 640:
+                            if im.width >= 540:
                                 im.save(out_path, "JPEG", quality=94)
                                 print(f"[V40-IDEA1 GEMINI ART OK | {world_name}] {model_id} -> {im.size}", flush=True)
                                 return out_path
         except Exception as exc:
             print(f"[V40-IDEA1 GEMINI WARN] {model_id}: {exc}", flush=True)
 
-    # 2) Fallback: Imagen 3 predict endpoint
     try:
         url_im = f"https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key={api_key}"
         payload_im = {
             "instances": [{"prompt": prompt}],
-            "parameters": {"sampleCount": 1, "aspectRatio": "16:9"},
+            "parameters": {"sampleCount": 1, "aspectRatio": "9:16" if aspect == "9:16" else "16:9"},
         }
         resp = requests.post(url_im, json=payload_im, timeout=45)
         if resp.status_code == 200:
@@ -189,6 +223,84 @@ def generate_idea1_keyart_gemini(
     return None
 
 
+def _apply_top_scrim(im: Image.Image, depth_frac: float = 0.25, max_alpha: float = 0.68) -> None:
+    W, H = im.size
+    ys = np.linspace(0.0, 1.0, H)
+    falloff = np.clip((depth_frac - ys) / max(0.05, depth_frac), 0.0, 1.0) ** 1.45
+    scrim = np.zeros((H, W, 4), dtype=np.uint8)
+    scrim[:, :, 3] = (falloff * max_alpha * 255.0).astype(np.uint8)[:, None]
+    im.alpha_composite(Image.fromarray(scrim, "RGBA"))
+
+
+def _draw_stacked_idea1_header(
+    im: Image.Image,
+    top_txt: str,
+    red_txt: str,
+    cx: int,
+    y_start: int,
+    max_w: int,
+    start_sz: int,
+    min_sz: int,
+    top_color: Tuple[int, int, int] = (255, 255, 255),
+    box_bg: Tuple[int, int, int] = (224, 24, 24),
+) -> None:
+    """Draw stacked 2-line IDEA-1 Top-Bar Shock Reveal (LINE 1 WHITE + LINE 2 [CRIMSON RED BOX])."""
+    W, H = im.size
+    dr = ImageDraw.Draw(im)
+    pad_x = max(18, int(max_w * 0.045))
+    pad_y = max(10, int(start_sz * 0.12))
+
+    f1 = _load_v40_font(min_sz)
+    for sz in range(start_sz, min_sz - 1, -4):
+        f = _load_v40_font(sz)
+        if dr.textlength(top_txt, font=f) <= max_w:
+            f1 = f
+            break
+
+    f2 = _load_v40_font(min_sz)
+    for sz in range(start_sz, min_sz - 1, -4):
+        f = _load_v40_font(sz)
+        if dr.textlength(red_txt, font=f) + pad_x * 2 <= max_w:
+            f2 = f
+            break
+
+    bb1 = dr.textbbox((0, 0), "HEIGHT8", font=f1)
+    h1 = bb1[3] - bb1[1]
+    bb2 = dr.textbbox((0, 0), "HEIGHT8", font=f2)
+    h2 = bb2[3] - bb2[1]
+
+    w1 = dr.textlength(top_txt, font=f1)
+    w2 = dr.textlength(red_txt, font=f2)
+    x1 = int(cx - w1 / 2)
+    x2 = int(cx - w2 / 2)
+    y1 = y_start
+    gap = max(16, int(f1.size * 0.22))
+    y2 = y1 + h1 + gap
+
+    sw1 = max(8, int(f1.size * 0.088))
+
+    # Optical drop shadow
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sdr = ImageDraw.Draw(sh)
+    sdr.text(
+        (x1, y1 + 10 - bb1[1]), top_txt, font=f1,
+        fill=(0, 0, 0, 235), stroke_width=sw1 + 4, stroke_fill=(0, 0, 0, 235)
+    )
+    bx1, by1 = x2 - pad_x, y2 - pad_y
+    bx2, by2 = x2 + int(w2) + pad_x, y2 + h2 + pad_y
+    sdr.rounded_rectangle([bx1, by1 + 12, bx2, by2 + 12], radius=16, fill=(0, 0, 0, 230))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
+
+    dr = ImageDraw.Draw(im)
+    dr.text(
+        (x1, y1 - bb1[1]), top_txt, font=f1,
+        fill=(*top_color, 255), stroke_width=sw1, stroke_fill=(8, 10, 14, 255)
+    )
+    dr.rounded_rectangle([bx1 - 5, by1 - 5, bx2 + 5, by2 + 5], radius=16, fill=(8, 10, 14, 255))
+    dr.rounded_rectangle([bx1, by1, bx2, by2], radius=12, fill=(*box_bg, 255))
+    dr.text((x2, y2 - bb2[1]), red_txt, font=f2, fill=(255, 255, 255, 255))
+
+
 def render_idea1_thumbnail(
     source_img_path: Optional[Path | str],
     left_txt: str,
@@ -201,11 +313,7 @@ def render_idea1_thumbnail(
     y_anchor: float = 0.5,
 ) -> Path:
     """
-    Render Boss-Approved IDEA-1 'TOP-BAR SHOCK REVEAL' Thumbnail:
-      - 2x supersampled 2560x1440 -> LANCZOS 1280x720 @ 500 DPI
-      - Clean top-24% subtle scrim ONLY (bottom 82%+ stays 100% vivid & unobstructed!)
-      - Giant edge-to-edge Top Headline: BOLD WHITE (or YELLOW) + [CRIMSON RED BOX]
-      - ZERO pills, ZERO corner stamps, ZERO borders, ZERO left dark smudge!
+    16:9 LONG-FORM — IDEA-1 'TOP-BAR SHOCK REVEAL' (2560x1440 -> 1280x720 @ 500 DPI).
     """
     W, H = 2560, 1440
     out_p = Path(out_jpg)
@@ -224,14 +332,7 @@ def render_idea1_thumbnail(
     bg = ImageEnhance.Contrast(bg).enhance(1.13)
     bg = ImageEnhance.Sharpness(bg).enhance(1.14)
     im = bg.convert("RGBA")
-
-    # Smooth top-strip optical scrim ONLY (never covers lower 78% of real photograph!)
-    depth_frac = 0.24
-    ys = np.linspace(0.0, 1.0, H)
-    falloff = np.clip((depth_frac - ys) / depth_frac, 0.0, 1.0) ** 1.45
-    scrim = np.zeros((H, W, 4), dtype=np.uint8)
-    scrim[:, :, 3] = (falloff * scrim_alpha * 255.0).astype(np.uint8)[:, None]
-    im.alpha_composite(Image.fromarray(scrim, "RGBA"))
+    _apply_top_scrim(im, depth_frac=0.24, max_alpha=scrim_alpha)
 
     ltxt = str(left_txt or "").strip().upper()
     rtxt = str(right_txt or "").strip().upper()
@@ -264,7 +365,6 @@ def render_idea1_thumbnail(
     x0 = int((W - tot) // 2)
     stroke_w = max(12, int(font.size * 0.085))
 
-    # Crisp optical drop shadow
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sdr = ImageDraw.Draw(sh)
     cur_x = x0
@@ -298,3 +398,107 @@ def render_idea1_thumbnail(
     final = final.filter(ImageFilter.UnsharpMask(radius=0.85, percent=110, threshold=2))
     final.save(out_p, "JPEG", quality=93, optimize=True, progressive=True, dpi=(500, 500))
     return out_p
+
+
+def render_idea1_shorts_thumbnail(
+    source_img_path: Optional[Path | str],
+    left_txt: str,
+    right_txt: str,
+    out_jpg: Path | str,
+    left_color: Tuple[int, int, int] = (255, 255, 255),
+    box_bg: Tuple[int, int, int] = (224, 24, 24),
+    scrim_alpha: float = 0.68,
+    color_boost: float = 1.18,
+) -> Path:
+    """
+    YOUTUBE SHORTS UNIVERSAL DUAL-SAFE MINIATURE (2560x1440 -> 1280x720 @ 500 DPI):
+      - 100% FULL-BLEED VIVID PHOTOGRAPH (zero black bars in 16:9 Search/Feed!)
+      - STACKED IDEA-1 TOP-BAR SHOCK REVEAL (WHITE + [CRIMSON RED BOX]) centered strictly inside
+        YouTube Shorts Universal Safe Window (x=462..818 on 1280x720 -> x=924..1636 on 2x canvas,
+        y=168..490 on 2x canvas — clears BOTH Desktop 65px top crop AND Android '⋮' menu AND
+        leaves the ENTIRE lower 66% bright photo/character completely uncovered above 'XX views'!).
+    """
+    W, H = 2560, 1440
+    out_p = Path(out_jpg)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+
+    if source_img_path and Path(source_img_path).exists():
+        bg = _cover_resize(Image.open(source_img_path).convert("RGB"), W, H, y_anchor=0.45)
+    else:
+        arr = np.zeros((H, W, 3), dtype=np.uint8)
+        arr[:, :, 0] = 16
+        arr[:, :, 1] = 28
+        arr[:, :, 2] = 48
+        bg = Image.fromarray(arr)
+
+    bg = ImageEnhance.Color(bg).enhance(color_boost)
+    bg = ImageEnhance.Contrast(bg).enhance(1.13)
+    bg = ImageEnhance.Sharpness(bg).enhance(1.14)
+    im = bg.convert("RGBA")
+    _apply_top_scrim(im, depth_frac=0.38, max_alpha=scrim_alpha)
+
+    ltxt, rtxt = split_idea1_headline(left_txt, right_txt)
+    # Safe width = 668px on 2x canvas (= 334px on 1280x720 -> >=40px margin inside 9:16 center crop!)
+    _draw_stacked_idea1_header(
+        im, ltxt, rtxt,
+        cx=W // 2, y_start=176, max_w=668,
+        start_sz=132, min_sz=70,
+        top_color=left_color, box_bg=box_bg,
+    )
+
+    final = im.convert("RGB").resize((1280, 720), Image.Resampling.LANCZOS)
+    final = final.filter(ImageFilter.UnsharpMask(radius=0.85, percent=110, threshold=2))
+    final.save(out_p, "JPEG", quality=93, optimize=True, progressive=True, dpi=(500, 500))
+    return out_p
+
+
+def render_idea1_vertical_9x16(
+    source_img_path: Optional[Path | str],
+    left_txt: str,
+    right_txt: str,
+    out_jpg: Optional[Path | str] = None,
+    left_color: Tuple[int, int, int] = (255, 255, 255),
+    box_bg: Tuple[int, int, int] = (224, 24, 24),
+    scrim_alpha: float = 0.70,
+    color_boost: float = 1.18,
+    pil_bg: Optional[Image.Image] = None,
+) -> Image.Image:
+    """
+    9:16 VERTICAL MINIATURE — TIKTOK / FACEBOOK REELS / LAST MAP STANDING SHORTS (1080x1920 @ 500 DPI).
+    Giant stacked IDEA-1 Top-Bar Shock Reveal (WHITE + [RED BOX]) positioned in the clean
+    TikTok/Reels/Shorts top-safe zone (y=10%..24%), leaving 76% vibrant artwork unobstructed!
+    Returns RGBA PIL Image (and saves JPEG if out_jpg is provided).
+    """
+    W, H = 2160, 3840
+    if pil_bg is not None:
+        bg = _cover_resize(pil_bg.convert("RGB"), W, H, y_anchor=0.5)
+    elif source_img_path and Path(source_img_path).exists():
+        bg = _cover_resize(Image.open(source_img_path).convert("RGB"), W, H, y_anchor=0.5)
+    else:
+        arr = np.zeros((H, W, 3), dtype=np.uint8)
+        arr[:, :, 0] = 14
+        arr[:, :, 1] = 24
+        arr[:, :, 2] = 44
+        bg = Image.fromarray(arr)
+
+    bg = ImageEnhance.Color(bg).enhance(color_boost)
+    bg = ImageEnhance.Contrast(bg).enhance(1.13)
+    bg = ImageEnhance.Sharpness(bg).enhance(1.14)
+    im = bg.convert("RGBA")
+    _apply_top_scrim(im, depth_frac=0.30, max_alpha=scrim_alpha)
+
+    ltxt, rtxt = split_idea1_headline(left_txt, right_txt)
+    _draw_stacked_idea1_header(
+        im, ltxt, rtxt,
+        cx=W // 2, y_start=360, max_w=W - 220,
+        start_sz=250, min_sz=126,
+        top_color=left_color, box_bg=box_bg,
+    )
+
+    final_rgba = im.resize((1080, 1920), Image.Resampling.LANCZOS)
+    if out_jpg:
+        out_p = Path(out_jpg)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        rgb = final_rgba.convert("RGB").filter(ImageFilter.UnsharpMask(radius=0.85, percent=110, threshold=2))
+        rgb.save(out_p, "JPEG", quality=93, optimize=True, progressive=True, dpi=(500, 500))
+    return final_rgba

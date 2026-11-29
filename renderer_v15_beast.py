@@ -878,6 +878,18 @@ def render_v15_beast(ev, script, voice_dur, words, audio_m4a, env30, spec30, out
 
 
 def generate_v15_thumbnail(hero_img_path, map_img_path, brand, line1, line2, line3, badge_text, out_jpg):
+    # V40 IDEA-1 V15 DELEGATION (500 DPI Top-Bar Shock Reveal)
+    try:
+        from pathlib import Path as _P
+        from thumbnail_v40_idea1 import generate_idea1_keyart_gemini, render_idea1_thumbnail, split_idea1_headline
+        l_t, r_t = split_idea1_headline(line1 or line2, line3 or line2, fallback_title=str(badge_text or ''))
+        gem_bg = generate_idea1_keyart_gemini(f'{line1 or ""} {line2 or ""} {line3 or ""}', str(brand or ''), _P(out_jpg).with_suffix('.v15_bg.jpg'))
+        bg_s = gem_bg if (gem_bg and gem_bg.exists()) else hero_img_path
+        render_idea1_thumbnail(bg_s, l_t, r_t, out_jpg)
+        return out_jpg
+    except Exception:
+        pass
+
     """V15 BEAST High-CTR 1280x720 Thumbnail (Hero + Tactical Map Texture + Crimson Rim + 3D Drop Shadow)."""
     W, H = 1280, 720
     bg = cover_plate(hero_img_path, W, H, sat=0.58, con=1.28, br=0.78)

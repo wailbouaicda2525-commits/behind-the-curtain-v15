@@ -1830,6 +1830,18 @@ def generate_v21_shorts_thumbnail(hero_img_path, second_img_path, brand, headlin
           * BEHIND THE CURTAIN -> Cold War Steel-Platinum + Blazing Vermilion Red
           * HISTORY UNSEALED   -> Hollywood Teal-and-Gold + Radiant Imperial Gold
     """
+    # V40 IDEA-1 DUAL-SAFE SHORTS TOP-BAR SHOCK REVEAL (500 DPI, 100% Real Photo / Gemini Art!)
+    try:
+        from thumbnail_v40_idea1 import generate_idea1_keyart_gemini, render_idea1_shorts_thumbnail, split_idea1_headline
+        l_txt, r_txt = split_idea1_headline(headline_white, headline_red, fallback_title=str(teaser or stamp_badge or ""))
+        topic_hint = f"{headline_white or ''} {headline_red or ''} {teaser or ''}".strip()
+        gem_bg = generate_idea1_keyart_gemini(topic_hint, str(brand or ""), Path(out_jpg).with_suffix(".short_bg.jpg"))
+        bg_src = gem_bg if (gem_bg and gem_bg.exists()) else hero_img_path
+        render_idea1_shorts_thumbnail(bg_src, l_txt, r_txt, out_jpg, left_color=(255, 255, 255), box_bg=(224, 24, 24), scrim_alpha=0.68)
+        print(f"[V40-IDEA1 SHORTS MINIATURE] {out_jpg} | {l_txt} [{r_txt}] (500 DPI)", flush=True)
+        return out_jpg
+    except Exception as _v40_se:
+        print(f"[V40-IDEA1 SHORTS FALLBACK WARN] {_v40_se}", flush=True)
     W, H = 1280, 720
     CX = W // 2  # 640
     SAFE_W = 352  # x = 464..816 -> >=27px clean margin even on strict 9:16 (437..843)!
