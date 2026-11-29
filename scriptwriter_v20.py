@@ -138,7 +138,7 @@ STRICT VIRAL FACEBOOK REELS RULES (FIRST 3 SECONDS + MID-REEL TWIST = EXPLOSIVE 
 1. NEVER start with clichés like "On this day", "In history", "For decades", "Did you know", "Welcome", or "Today".
 2. OPEN INSIDE PEAK TENSION in the VERY FIRST 8 WORDS (countdown, secret price tag, fatal mistake, or buried proof paradox).
 3. AT THE 22-SECOND MARK, deliver a sharp pattern-interrupt reveal ("But here is the part the archive hid for forty years...") so viewers watch to the very last second.
-4. END WITH A PUNCHY FINAL THOUGHT + ONE NATURAL SPOKEN LINE pointing viewers to the full illustrated dossier book link in the first comment below.
+4. END WITH A PUNCHY FINAL THOUGHT + ONE NATURAL SPOKEN LINE inviting viewers to grab the full illustrated book on Amazon.
 5. Plain spoken American/British documentary English ONLY (no emojis, no hashtags, no stage directions, no brackets).
 6. Return ONLY valid JSON with these exact keys:
 {
@@ -152,7 +152,7 @@ STRICT VIRAL FACEBOOK REELS RULES (FIRST 3 SECONDS + MID-REEL TWIST = EXPLOSIVE 
   "thumb_red": "1-2 EXPLOSIVE POWER WORDS <= 13 chars (ALL CAPS)",
   "thumb_stamp": "SHORT RED STAMP BADGE <= 16 chars (ALL CAPS, e.g. 'DECLASSIFIED')",
   "thumb_pill": "SHORT YEAR/ERA TAG <= 14 chars (e.g. '1968 -> 1974')",
-  "narration": "150-180 word gripping cinema documentary narration in plain spoken English (opens with brutal 0-3s hook, mid-reel twist, ends naturally referencing the illustrated book in the comment below).",
+  "narration": "150-180 word gripping cinema documentary narration in plain spoken English (opens with brutal 0-3s hook, mid-reel twist, ends naturally mentioning the full illustrated book available on Amazon).",
   "fb_debate_question": "One sharp, polarizing 1-sentence Facebook comment debate question matched to this exact story (e.g. 'Would you have disobeyed the firing order or followed protocol? Drop YES or NO below!').",
   "polaroid_caption": "Short archival evidence caption <= 42 chars (ALL CAPS)",
   "stamp_line1": "1-2 WORD RED STAMP (ALL CAPS, e.g. 'DECLASSIFIED')",

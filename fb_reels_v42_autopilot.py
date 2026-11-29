@@ -83,12 +83,17 @@ def build_fb_clean_caption(cfg: dict, ev: dict, script: dict) -> str:
     nar_teaser = str(script.get("narration") or "").strip()
     if len(nar_teaser) > 420:
         nar_teaser = nar_teaser[:417].rsplit(" ", 1)[0] + "..."
+    promo_cta = (
+        "🔥 48H FREE KINDLE EVENT ($0.00 TODAY ONLY — NOV 30 & DEC 1): Search 'The Declassified Vault' on Amazon Kindle! 📚"
+        if is_book1_free_promo_now()
+        else "📚 Official Illustrated Books on Amazon: Search 'The Declassified Vault' & 'History Unsealed' (or tap our Page Bio)!"
+    )
     return (
         f"{script['title']}\n\n"
         f"📍 {ev.get('display_date', '')} • {ev.get('location', '')}\n\n"
         f"{nar_teaser}\n\n"
         f"💬 {debate}\n"
-        f"📚 Full illustrated collector's book link is in the FIRST COMMENT below! 👇\n\n"
+        f"{promo_cta}\n\n"
         f"{tags_str}"
     )[:2000]
 
@@ -216,9 +221,7 @@ def main() -> int:
         return 0
 
     fb_vid = upload_fb_reel(args.out_mp4, script["title"], fb_caption, thumb_path=reel_cover)
-    comment_id = None
-    if fb_vid:
-        comment_id = comment_on_fb_video(fb_vid, fb_comment)
+    comment_id = None  # Keep caption 100% URL-free for max Meta Reels reach (page token is publish-only)
 
     hist = json.load(open(HIST_PATH, encoding="utf-8")) if HIST_PATH.exists() else []
     hist.append({
