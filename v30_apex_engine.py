@@ -845,7 +845,7 @@ def run_winner_clone_flywheel(yt, brand: str) -> Optional[Dict[str, Any]]:
     if not vids:
         return None
 
-    details = yt.videos().list(part="snippet,contentDetails,statistics", id=",".join(vids)).execute().get("items", [])
+    details = yt.videos().list(part="snippet,contentDetails,statistics,status", id=",".join(vids)).execute().get("items", [])
     cloned = set(_load_json(CLONED_WINNERS_PATH, []))
     now = dt.datetime.now(dt.timezone.utc)
 
@@ -929,6 +929,7 @@ def on_longform_published(
     timed_segments: Optional[List[Tuple[float, float, str]]] = None,
     privacy: str = "public",
     upload_wave1_teaser: bool = False,  # Pure Long-Form mode: keep channel 100% focused on Long-Form Browse!
+    publish_at_iso: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Single unified V30 post-upload superpower called by BTC, HU, LMS, and WBV!"""
     out: Dict[str, Any] = {"video_id": video_id, "brand": brand}
@@ -970,7 +971,8 @@ def on_longform_published(
     registry = _load_json(AB_REGISTRY_PATH, {})
     registry[video_id] = {
         "brand": brand,
-        "published_utc": _utcnow_iso(),
+        "published_utc": publish_at_iso or _utcnow_iso(),
+        "scheduled_publish_at": publish_at_iso or "",
         "original_title": title,
         "titles": [title] + pkg["titles"][:2],
         "thumbs": {
@@ -981,7 +983,7 @@ def on_longform_published(
         "locked_v40": False,
         "ab_version": "v31",
         "ab_status": "TESTING",
-        "variant_started_utc": _utcnow_iso(),
+        "variant_started_utc": publish_at_iso or _utcnow_iso(),
         "variant_start_views": 0,
         "ab_results": {},
         "active_variant": 0,
@@ -989,9 +991,13 @@ def on_longform_published(
         "swap_history": [],
     }
 
-    # 3) First-Hour Debate Comment
-    if post_debate_comment(yt, video_id, pkg["debate_comment"]):
+    # 3) First-Hour Debate Comment (defer until public if scheduled via publishAt!)
+    if publish_at_iso:
+        registry[video_id]["pending_debate_comment"] = pkg["debate_comment"]
+    elif post_debate_comment(yt, video_id, pkg["debate_comment"]):
         registry[video_id]["debate_comment_posted"] = True
+    else:
+        registry[video_id]["pending_debate_comment"] = pkg["debate_comment"]
     _save_json(AB_REGISTRY_PATH, registry)
 
     # 4) Bridge comment on Source Viral Short if Winner-Clone Flywheel fired!
@@ -1211,7 +1217,7 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
         print("[V30] No videos on channel yet.", flush=True)
         return
 
-    details = yt.videos().list(part="snippet,contentDetails,statistics", id=",".join(vids)).execute().get("items", [])
+    details = yt.videos().list(part="snippet,contentDetails,statistics,status", id=",".join(vids)).execute().get("items", [])
     registry = _load_json(AB_REGISTRY_PATH, {})
     reg_changed = False
     v40_synced = sync_v40_masterpiece_thumbs(yt, registry, brand)
@@ -1227,10 +1233,17 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
             continue  # Skip Shorts
 
         sn = v["snippet"]
+        st = v.get("status") or {}
+        if st.get("privacyStatus") and st.get("privacyStatus") != "public":
+            print(f"    [V31 A/B/C SCHEDULED] {vid} privacy={st.get('privacyStatus')} publishAt={st.get('publishAt','')} — waiting until live.", flush=True)
+            continue
         title = sn["title"]
         desc = sn.get("description", "")
         views = int(v.get("statistics", {}).get("viewCount", 0) or 0)
-        pub_dt = _parse_iso(sn["publishedAt"])
+        pub_dt = _parse_iso(st.get("publishAt") or sn["publishedAt"])
+        if (now - pub_dt).total_seconds() < 0:
+            print(f"    [V31 A/B/C SCHEDULED] {vid} goes live in {abs((now - pub_dt).total_seconds())/3600:.1f}h — waiting.", flush=True)
+            continue
         age_h = max(0.5, (now - pub_dt).total_seconds() / 3600.0)
         if age_h > 1080:
             continue  # Never touch legacy videos older than 45 days!
@@ -1309,6 +1322,11 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
         # V31 TRUE A/B/C TESTING ENGINE (REAL 24H WINDOWS + DISTINCT AI IDEA-1 THUMBS + AUTO WINNER LOCK!)
         # =========================================================================
         entry = registry[vid]
+        if not entry.get("debate_comment_posted") and entry.get("pending_debate_comment"):
+            if post_debate_comment(yt, vid, entry["pending_debate_comment"]):
+                entry["debate_comment_posted"] = True
+                entry.pop("pending_debate_comment", None)
+                reg_changed = True
         labels = ["A", "B", "C"]
 
         # Migrate legacy V30 entries cleanly to V31 (fixes old locked_v40 freeze & 60s rapid burn-through!)

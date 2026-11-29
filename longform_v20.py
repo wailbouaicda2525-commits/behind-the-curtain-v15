@@ -46,7 +46,7 @@ from renderer_v20_cinema import (
     pick_best_thumb_photos,
     generate_v20_thumbnail,
 )
-from uploader_v15 import upload_video_to_youtube, send_telegram
+from uploader_v15 import upload_video_to_youtube, send_telegram, pick_us_prime_publish_at
 from publisher_facebook_v21 import upload_fb_long_video
 
 SSL_CTX = ssl.create_default_context()
@@ -897,7 +897,10 @@ def main():
     )
 
     if not dry:
-        vid_id = upload_video_to_youtube(master_mp4, yt_title, yt_desc, doc_script["tags"], privacy=privacy, thumbnail_path=thumb_jpg)
+        pub_at_iso = pick_us_prime_publish_at("behind_the_curtain") if privacy == "public" else None
+        if pub_at_iso:
+            print(f"[US PRIME ROTATION] Scheduling native YouTube go-live at {pub_at_iso} (HD pre-processing ready!)", flush=True)
+        vid_id = upload_video_to_youtube(master_mp4, yt_title, yt_desc, doc_script["tags"], privacy=privacy, thumbnail_path=thumb_jpg, publish_at=pub_at_iso)
         try:
             upload_fb_long_video(master_mp4, yt_title, yt_desc, thumb_path=thumb_jpg)
         except Exception as _fe:
@@ -912,7 +915,7 @@ def main():
             on_longform_published(
                 brand="behind_the_curtain", video_id=vid_id, mp4_path=master_mp4, thumb_path=thumb_jpg,
                 title=yt_title, summary=dossier.get("summary", ""), total_dur_sec=cursor_t,
-                timed_segments=srt_segments, privacy=privacy, upload_wave1_teaser=False,
+                timed_segments=srt_segments, privacy=privacy, upload_wave1_teaser=False, publish_at_iso=pub_at_iso,
             )
         except Exception as _v30e:
             print(f"[V30 APEX HOOK WARN] {_v30e}", flush=True)
@@ -931,7 +934,7 @@ def main():
             f"⏱️ Duration: {fmt_ts(cursor_t)} ({total_ch} YouTube Chapters + Mid-Roll 2-Book Ad + Viral Split Thumb)\n"
             f"🎞️ Real Videos: {len(real_videos)} Story-Locked Clips | AI: {doc_script['provider']}\n"
             f"▶️ https://www.youtube.com/watch?v={vid_id}\n"
-            f"🔒 Privacy: <code>{privacy}</code>"
+            f"🔒 Privacy: <code>{privacy}</code>" + (f"\n⏰ US Prime Go-Live: <code>{pub_at_iso}</code>" if pub_at_iso else "")
         )
     else:
         print(f"[V20.5 LONGFORM DRY RUN OK] {master_mp4} ({fmt_ts(cursor_t)}, {total_ch} chapters) | Thumb: {thumb_jpg}")
