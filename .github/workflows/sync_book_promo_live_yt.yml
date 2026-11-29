@@ -1,6 +1,8 @@
 name: Sync Book Promo Across Live YouTube Videos (Remove Whop / Update Amazon)
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 9 * * *'
 
 jobs:
   sync-yt-descriptions:

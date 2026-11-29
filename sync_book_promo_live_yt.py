@@ -159,7 +159,13 @@ def main():
                 body["localizations"] = new_locs
                 parts.append("localizations")
 
-            yt.videos().update(part=",".join(parts), body=body).execute()
+            try:
+                yt.videos().update(part=",".join(parts), body=body).execute()
+            except Exception as _qerr:
+                if "quotaExceeded" in str(_qerr):
+                    print(f"[QUOTA PAUSE] Hit YouTube daily quota after {updated} updates; remaining videos will auto-sync after 08:00 UTC reset.", flush=True)
+                    break
+                raise
             updated += 1
             print(f"  [CLEANED] {vid} | {snip['title'][:58]}", flush=True)
             time.sleep(0.35)
