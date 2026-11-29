@@ -109,14 +109,15 @@ def _load_v40_font(sz: int) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default()
 
 
-def _cover_resize(img: Image.Image, target_w: int, target_h: int, y_anchor: float = 0.42, x_anchor: float = 0.50) -> Image.Image:
+def _cover_resize(im: Image.Image, W: int, H: int, y_anchor: float = 0.42, x_anchor: float = 0.50) -> Image.Image:
     iw, ih = im.size
     sc = max(W / float(max(1, iw)), H / float(max(1, ih)))
-    nw, nh = int(round(iw * sc)), int(round(ih * sc))
-    im = im.resize((nw, nh), Image.Resampling.LANCZOS)
-    top = max(0, min(nh - H, int((nh - H) * y_anchor)))
-    left = max(0, (nw - W) // 2)
-    return im.crop((left, top, left + W, top + H))
+    nw, nh = max(W, int(round(iw * sc))), max(H, int(round(ih * sc)))
+    resized = im.resize((nw, nh), Image.Resampling.LANCZOS)
+    x0 = max(0, min(nw - W, int((nw - W) * x_anchor)))
+    y0 = max(0, min(nh - H, int((nh - H) * y_anchor)))
+    return resized.crop((x0, y0, x0 + W, y0 + H))
+
 
 
 def split_idea1_headline(
