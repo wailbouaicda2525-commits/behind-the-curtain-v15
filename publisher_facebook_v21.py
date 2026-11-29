@@ -224,3 +224,25 @@ def _ensure_vertical_reel_cover(thumb_path):
     except Exception:
         pass
     return _P(thumb_path)
+
+
+def comment_on_fb_video(video_id: str, comment_text: str) -> Optional[str]:
+    """Post an engagement/book-link first comment on a published Facebook Reel (avoids main-caption link reach penalty!)."""
+    pid, tok = _fb_creds()
+    if not (pid and tok and video_id and comment_text):
+        return None
+    for attempt in range(3):
+        try:
+            time.sleep(3.5 if attempt == 0 else 6.0)
+            r = requests.post(
+                f"{GRAPH_URL}/{video_id}/comments",
+                data={"message": comment_text[:1900], "access_token": tok},
+                timeout=45,
+            )
+            data = _check_resp(r, "REEL_COMMENT")
+            cid = data.get("id")
+            print(f"[FB REEL FIRST COMMENT LIVE!] video_id={video_id} | comment_id={cid}", flush=True)
+            return cid
+        except Exception as e:
+            print(f"[FB REEL COMMENT WARN attempt={attempt+1}] {e}", flush=True)
+    return None

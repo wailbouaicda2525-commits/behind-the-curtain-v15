@@ -843,6 +843,18 @@ def generate_v41_story_scenes(
             "epic Hollywood documentary finale still, ultra-crisp hyper-real photography, "
             "full bleed edge-to-edge, NO black bars, NO letterbox, NO text, NO words, NO letters, NO watermark"
         ),
+        (
+            f"Ultra-detailed photorealistic 8K macro forensic archive photograph ({comp}): "
+            f"aged classified intelligence table with weathered brass compass, vintage dossier folder, and period artifacts "
+            f"connected to '{title}' ({era}, {loc}), warm tungsten side-lighting, shallow 85mm depth of field, "
+            "full bleed edge-to-edge, NO black bars, NO letterbox, NO text, NO words, NO letters, NO watermark"
+        ),
+        (
+            f"Ultra-detailed photorealistic 8K cinematic night turning-point exterior ({comp}): "
+            f"atmospheric storm-lit historical location in {loc} during '{title}' ({era}), "
+            "rain-slicked reflections, distant searchlights and volumetric mist, museum documentary 35mm film realism, "
+            "full bleed edge-to-edge, NO black bars, NO letterbox, NO text, NO words, NO letters, NO watermark"
+        ),
     ]
 
     results = []

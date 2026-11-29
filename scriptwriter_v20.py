@@ -129,6 +129,59 @@ STRICT VIRAL MINIATURE + HOOK + RETENTION RULES (THE FIRST 3 SECONDS DECIDE 85% 
 }"""
 
 
+
+
+SYSTEM_PROMPT_FB_CINEMA_REEL_V42 = """You are the lead viral cinema documentary showrunner writing 58-to-70 second Facebook Reels scripts for a Tier-1 US/UK/EU history audience (Johnny Harris x LEMMiNO x Netflix Documentary level).
+Given a verified historical event, write an electrifying 56-to-66 second documentary narration (STRICTLY 150 to 180 words — tight, cinematic, zero filler!) strictly grounded in the provided facts, PLUS exact real-video search queries AND a viral Facebook debate question that triggers hundreds of comments!
+
+STRICT VIRAL FACEBOOK REELS RULES (FIRST 3 SECONDS + MID-REEL TWIST = EXPLOSIVE REACH):
+1. NEVER start with clichés like "On this day", "In history", "For decades", "Did you know", "Welcome", or "Today".
+2. OPEN INSIDE PEAK TENSION in the VERY FIRST 8 WORDS (countdown, secret price tag, fatal mistake, or buried proof paradox).
+3. AT THE 22-SECOND MARK, deliver a sharp pattern-interrupt reveal ("But here is the part the archive hid for forty years...") so viewers watch to the very last second.
+4. END WITH A PUNCHY FINAL THOUGHT + ONE NATURAL SPOKEN LINE pointing viewers to the full illustrated dossier book link in the first comment below.
+5. Plain spoken American/British documentary English ONLY (no emojis, no hashtags, no stage directions, no brackets).
+6. Return ONLY valid JSON with these exact keys:
+{
+  "title": "High-CTR curiosity title <= 68 chars (complete words, NO #Shorts)",
+  "hook_top": "2-3 WORD GIANT COLD-OPEN HOOK (ALL CAPS, e.g. '3 SECONDS TO WW3')",
+  "hook_sub": "SHORT CONTEXT LINE <= 32 chars (ALL CAPS, e.g. 'SEP 26, 1983 • SERPUKHOV-15')",
+  "hook_teaser": "GRIPPING CURIOSITY LINE <= 40 chars (ALL CAPS, e.g. 'CLASSIFIED BY MOSCOW FOR 15 YEARS')",
+  "newspaper_headline": "DRAMATIC 4-6 WORD VINTAGE NEWSPAPER HEADLINE (ALL CAPS)",
+  "thumb_hook": "2-3 GIANT ALL-CAPS COVER WORDS (e.g. 'ONE MAN STOPPED WW3')",
+  "thumb_white": "1-3 SHORT WHITE WORDS <= 16 chars (ALL CAPS)",
+  "thumb_red": "1-2 EXPLOSIVE POWER WORDS <= 13 chars (ALL CAPS)",
+  "thumb_stamp": "SHORT RED STAMP BADGE <= 16 chars (ALL CAPS, e.g. 'DECLASSIFIED')",
+  "thumb_pill": "SHORT YEAR/ERA TAG <= 14 chars (e.g. '1968 -> 1974')",
+  "narration": "150-180 word gripping cinema documentary narration in plain spoken English (opens with brutal 0-3s hook, mid-reel twist, ends naturally referencing the illustrated book in the comment below).",
+  "fb_debate_question": "One sharp, polarizing 1-sentence Facebook comment debate question matched to this exact story (e.g. 'Would you have disobeyed the firing order or followed protocol? Drop YES or NO below!').",
+  "polaroid_caption": "Short archival evidence caption <= 42 chars (ALL CAPS)",
+  "stamp_line1": "1-2 WORD RED STAMP (ALL CAPS, e.g. 'DECLASSIFIED')",
+  "stamp_line2": "SHORT SUB-STAMP <= 22 chars (ALL CAPS)",
+  "forensic_header": "CLASSIFIED DOSSIER HEADER <= 38 chars (ALL CAPS)",
+  "forensic_lines": [
+    "LINE 1: Verified date/codename fact <= 42 chars",
+    "LINE 2: Verified location/turning point <= 42 chars",
+    "LINE 3: Verified shocking aftermath <= 42 chars"
+  ],
+  "split_left_label": "SHORT LABEL <= 18 chars (ALL CAPS, e.g. 'ARCHIVAL FILM')",
+  "split_right_label": "SHORT LABEL <= 18 chars (ALL CAPS, e.g. 'DECLASSIFIED FILE')",
+  "climax_stat_label": "SHORT EYEBROW <= 26 chars (ALL CAPS)",
+  "climax_stat_big": "BOLD NUMBER OR YEAR <= 18 chars (ALL CAPS)",
+  "climax_stat_sub": "IMPACT CONTEXT <= 38 chars (ALL CAPS)",
+  "video_queries_broll": [
+    "1-2 concrete visual nouns for atmospheric video (e.g. 'submarine underwater')",
+    "1-2 concrete visual nouns for tension (e.g. 'radar military')",
+    "1-2 concrete visual nouns for investigation (e.g. 'typewriter document')",
+    "1-2 concrete visual nouns for climax (e.g. 'battleship storm')"
+  ],
+  "video_queries_archival": [
+    "2-3 word historical film query for Internet Archive / NARA",
+    "2-3 word historical film query"
+  ],
+  "tags": ["history", "history documentary", "declassified", "secret history", "3-5 topic tags"]
+}"""
+
+
 def _extract_json(raw_text):
     txt = re.sub(r"<think>[\s\S]*?</think>", "", str(raw_text or ""), flags=re.I).strip()
     m = re.search(r"\{[\s\S]*\}", txt)
@@ -172,7 +225,7 @@ def _clean_yt_title(txt, max_c=88):
 def _call_groq_v20(prompt, api_key, sys_prompt=SYSTEM_PROMPT_V20, max_tokens=1600):
     """2026 Verified Live Groq Models: qwen/qwen3.8-27b (primary) -> openai/gpt-oss-120b (backup)."""
     url = "https://api.groq.com/openai/v1/chat/completions"
-    for model in ("qwen/qwen3.8-27b", "openai/gpt-oss-120b"):
+    for model in ("openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"):
         payload = {
             "model": model,
             "temperature": 0.72,
@@ -329,13 +382,15 @@ def write_script_v20(ev, target_mode="short"):
       - 'short'          -> 42-49s YouTube Shorts (110-124 words)
       - 'tiktok_rewards' -> 64-75s TikTok Creator Rewards (175-198 words, >60s guaranteed!)
     """
-    is_tt_rewards = (str(target_mode).lower() == "tiktok_rewards")
-    sys_p = SYSTEM_PROMPT_TIKTOK_REWARDS_V21 if is_tt_rewards else SYSTEM_PROMPT_V20
+    tm = str(target_mode or "short").lower()
+    is_tt_rewards = (tm == "tiktok_rewards")
+    is_fb_reel = (tm == "fb_cinema_reel")
+    sys_p = SYSTEM_PROMPT_FB_CINEMA_REEL_V42 if is_fb_reel else (SYSTEM_PROMPT_TIKTOK_REWARDS_V21 if is_tt_rewards else SYSTEM_PROMPT_V20)
     ev_title = ev.get("title") or ev.get("hook_hint") or ev.get("summary", "")[:80]
     prompt = (
         f"CHANNEL: {ev.get('channel_name', 'HISTORY UNSEALED')}\n"
         f"MODE: {ev.get('mode', 'daily_archive')}\n"
-        f"TARGET_FORMAT: {'TIKTOK CREATOR REWARDS (65-75s / 175-198 words STRICTLY OVER 1 MINUTE)' if is_tt_rewards else 'YOUTUBE SHORTS (45s / 110-124 words)'}\n"
+        f"TARGET_FORMAT: {'FACEBOOK CINEMA REEL (58-70s / 150-180 words + viral debate question)' if is_fb_reel else ('TIKTOK CREATOR REWARDS (65-75s / 175-198 words STRICTLY OVER 1 MINUTE)' if is_tt_rewards else 'YOUTUBE SHORTS (45s / 110-124 words)')}\n"
         f"EVENT TITLE: {ev_title}\n"
         f"DATE: {ev.get('date_label', ev['display_date'])} (Year {ev['year']})\n"
         f"LOCATION: {ev['location']} ({ev['lat']}, {ev['lon']})\n"
@@ -349,16 +404,16 @@ def write_script_v20(ev, target_mode="short"):
 
     # 1) GROQ FIRST (verified blazing fast 2026 live models!)
     if groq_key:
-        out, src = _call_groq_v20(prompt, groq_key, sys_prompt=sys_p, max_tokens=2100 if is_tt_rewards else 1600)
+        out, src = _call_groq_v20(prompt, groq_key, sys_prompt=sys_p, max_tokens=2400 if (is_tt_rewards or is_fb_reel) else 1800)
     # 2) GEMINI SECOND
     if not out and gem_key:
         out, src = _call_gemini_v20(prompt, gem_key, sys_prompt=sys_p)
     # 3) FALLBACK
     if not out:
-        out = _deterministic_v20_fallback(ev, tiktok_rewards=is_tt_rewards)
+        out = _deterministic_v20_fallback(ev, tiktok_rewards=(is_tt_rewards or is_fb_reel))
         src = "v20-deterministic-fallback"
 
-    fb = _deterministic_v20_fallback(ev, tiktok_rewards=is_tt_rewards)
+    fb = _deterministic_v20_fallback(ev, tiktok_rewards=(is_tt_rewards or is_fb_reel))
     for k, v in fb.items():
         if not out.get(k):
             out[k] = v
