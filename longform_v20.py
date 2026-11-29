@@ -103,7 +103,7 @@ VIRAL CTR THUMBNAIL + TITLE SYNERGY RULES:
 
 Return ONLY valid JSON:
 {
-  "video_title": "High-CTR US YouTube Documentary Title 48-76 chars (complete words, curiosity gap, authoritative)",
+  "video_title": "Ultra-CTR US YouTube Title 38-54 chars STRICT MAX (complete words, irresistible curiosity gap, never cut off on mobile)",
   "thumb_white": "FIRST 1-3 SHORT WHITE WORDS <= 16 chars (ALL CAPS, e.g. 'THE CIA STOLE A' or '3 SECONDS TO')",
   "thumb_red": "1-2 EXPLOSIVE POWER WORDS <= 13 chars (ALL CAPS, e.g. 'SOVIET SUB' or 'EXTINCTION')",
   "thumb_stamp": "SHORT ARCHIVAL STAMP <= 16 chars (ALL CAPS, e.g. 'CIA ARCHIVE' or 'DECLASSIFIED')",
@@ -701,7 +701,16 @@ def main():
     os.makedirs(args.work_dir, exist_ok=True)
 
     print(f"=== {cfg['channel_name']} [V20.5 CINEMA BEAST ADAPTIVE DOCUMENTARY — 16:9 1080p] (workers={workers}, dry_run={dry}) ===")
-    dossier = scout_deep_documentary_v20(cfg, topic_override=args.topic or None, forced_chapters=forced_ch, work_dir=args.work_dir)
+    topic_override_eff = args.topic or None
+    if not topic_override_eff and os.path.exists("state/v30_next_longform_brief.json"):
+        try:
+            _vb = json.load(open("state/v30_next_longform_brief.json", encoding="utf-8"))
+            if not _vb.get("consumed") and _vb.get("wiki_or_topic_keyword"):
+                topic_override_eff = _vb["wiki_or_topic_keyword"]
+                print(f"[V30 WINNER-CLONE] Auto-targeting viral Short topic: {topic_override_eff!r}", flush=True)
+        except Exception:
+            pass
+    dossier = scout_deep_documentary_v20(cfg, topic_override=topic_override_eff, forced_chapters=forced_ch, work_dir=args.work_dir)
     doc_script = build_longform_script_v20(dossier)
 
     # 🔥 SCOUT STRICTLY STORY-LOCKED REAL MOVING 16:9 VIDEO CLIPS (Groq Editor Verified!)
@@ -764,9 +773,22 @@ def main():
     render_midroll_book_commercial_16x9(cfg["mode"], cfg["channel_name"].upper(), ad_mp3, ad_vdur, ad_mp4, ad_dir)
     ad_actual_d = int(round(max(8.5, ad_vdur + 1.2) * 24)) / 24.0
 
-    # 🔥 ASSEMBLE MASTER MP4 + EXACT CLICKABLE YOUTUBE TIMELINE CHAPTERS (00:00 FORMAT!)
-    chapter_mp4s, chapter_lines = [], []
+    # 🔥 V30+ MOTION STUDIO: 12-SECOND COLD-OPEN SHOCK HOOK (Redaction Peel + Highlighter + 1962 Radio Voice!)
+    chapter_mp4s, chapter_lines, srt_segments = [], [], []
     cursor_t = 0.0
+    try:
+        from v30_motion_studio import render_v30_cold_open_16x9
+        co_mp4, co_dur, co_txt = render_v30_cold_open_16x9(
+            dossier, doc_script, cfg, os.path.join(args.work_dir, "v30_cold_open"), synthesize_voice_v15
+        )
+        chapter_mp4s.append(co_mp4)
+        chapter_lines.append("00:00 Declassified Preview")
+        srt_segments.append((0.0, co_dur, co_txt))
+        cursor_t += co_dur
+    except Exception as _coe:
+        print(f"[V30 COLD-OPEN WARN — continuing without cold-open] {_coe}", flush=True)
+
+    # 🔥 ASSEMBLE MASTER MP4 + EXACT CLICKABLE YOUTUBE TIMELINE CHAPTERS (00:00 FORMAT!)
     for idx in range(total_ch):
         if idx == mid_idx:
             chapter_mp4s.append(ad_mp4)
@@ -775,6 +797,7 @@ def main():
         ch_mp4, actual_d, ch_title = results[idx]
         chapter_mp4s.append(ch_mp4)
         chapter_lines.append(f"{fmt_ts(cursor_t)} {ch_title}")
+        srt_segments.append((cursor_t, cursor_t + actual_d, doc_script["chapters"][idx].get("narration", ch_title)))
         cursor_t += actual_d
 
     concat_txt = os.path.join(args.work_dir, "concat.txt")
@@ -787,7 +810,7 @@ def main():
         FFMPEG, "-y", "-f", "concat", "-safe", "0", "-i", concat_txt,
         "-c:v", "copy",
         "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
-        "-af", "aresample=async=1:first_pts=0",
+        "-af", "aresample=async=1:first_pts=0,loudnorm=I=-14:TP=-1.5:LRA=11",
         "-movflags", "+faststart", master_mp4,
     ], check=True)
 
@@ -802,7 +825,15 @@ def main():
         teaser=doc_script.get("thumb_teaser"),
     )
 
-    yt_title = doc_script["video_title"][:98]
+    try:
+        from PIL import Image as _PILImg
+        if os.path.exists(thumb_jpg):
+            _im500 = _PILImg.open(thumb_jpg).convert("RGB")
+            _im500.save(thumb_jpg, "JPEG", quality=93, optimize=True, progressive=True, dpi=(500, 500))
+    except Exception:
+        pass
+    _raw_yt_t = doc_script["video_title"].strip()
+    yt_title = (_raw_yt_t[:55].rsplit(" ", 1)[0].rstrip(":,-— ") if len(_raw_yt_t) > 55 else _raw_yt_t)
     sources_txt = "\n".join(s for s in dossier.get("sources", []) if s)
     yt_desc = (
         f"{cfg['description_footer']}\n\n"
@@ -826,6 +857,15 @@ def main():
             publish_doc_to_podcast_rss(master_mp4, yt_title, yt_desc, duration_sec=cursor_t, video_id=vid_id)
         except Exception as _pe:
             print(f"[PODCAST RSS] Non-fatal export warning: {_pe}", flush=True)
+        try:
+            from v30_apex_engine import on_longform_published
+            on_longform_published(
+                brand="behind_the_curtain", video_id=vid_id, mp4_path=master_mp4, thumb_path=thumb_jpg,
+                title=yt_title, summary=dossier.get("summary", ""), total_dur_sec=cursor_t,
+                timed_segments=srt_segments, privacy=privacy, upload_wave1_teaser=True,
+            )
+        except Exception as _v30e:
+            print(f"[V30 APEX HOOK WARN] {_v30e}", flush=True)
         os.makedirs("state", exist_ok=True)
         lf_p = "state/longform_log.json"
         hist = json.load(open(lf_p)) if os.path.exists(lf_p) else []
