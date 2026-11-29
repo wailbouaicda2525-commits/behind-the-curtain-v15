@@ -721,11 +721,23 @@ def main():
     n_imgs = len(all_imgs)
     total_ch = len(doc_script["chapters"])
 
+    # V41 LONG-FORM CINEMATIC ENGINE: Pre-generate bespoke 16:9 8K FLUX.1 hero scenes per chapter!
+    _v41_ch_pool = []
+    try:
+        import thumbnail_v40_idea1 as _v41_lf_mod
+        _v41_ch_pool = _v41_lf_mod.generate_v41_chapter_hero_scenes(
+            dossier, doc_script["chapters"], os.path.join(args.work_dir, "v41_chapter_scenes"), max_unique=5
+        )
+    except Exception as _v41_lfe:
+        print(f"[V41 LONG-FORM SCENE WARN] {_v41_lfe}", flush=True)
     jobs = []
     for idx, ch in enumerate(doc_script["chapters"]):
         cdir = os.path.join(args.work_dir, f"ch_{idx+1:02d}")
         ch_imgs = [all_imgs[(idx * 2 + k) % n_imgs] for k in range(4)]
         ch_ev = dict(dossier)
+        if _v41_ch_pool:
+            _n_p = len(_v41_ch_pool)
+            ch_ev["v41_ai_scenes"] = [_v41_ch_pool[(idx + k) % _n_p] for k in range(min(3, _n_p))]
         ch_ev["images"] = ch_imgs
         ch_ev["display_date"] = f"CH {idx+1:02d} • {ch['chapter_title'][:22].upper()}"
         # Rotate real verified videos across chapters so every chapter stays fresh!

@@ -424,9 +424,24 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
     print(f"[V20-RENDER] Loaded {len(vplates)} REAL MOVING VIDEO PLATES into compositor!")
 
     pw, ph = (1280, 2240) if vertical else (2240, 1260)
-    plates = [cover_plate(p, pw, ph) for p in ev["images"]]
+    # V41 CINEMATIC INSIDE-VIDEO ENGINE: Generate bespoke 8K FLUX.1 story scenes (replaces dull B&W Wikipedia stills!)
+    _v41_paths = list(ev.get("v41_ai_scenes") or [])
+    if not _v41_paths:
+        try:
+            import thumbnail_v40_idea1 as _v41_mod
+            _v41_dir = Path(out_mp4).resolve().parent / f"v41_scenes_{abs(hash(ev.get('title', ''))) % 100000}"
+            _v41_paths = _v41_mod.generate_v41_story_scenes(ev, script, _v41_dir, vertical=vertical, count=3)
+        except Exception as _v41_e:
+            print(f"[V41 SCENE GEN WARN] {_v41_e}", flush=True)
+            _v41_paths = []
+    _v41_active = [p for p in _v41_paths if p and os.path.exists(p)]
+    _src_images = _v41_active if _v41_active else list(ev["images"])
+    has_v41_ai = bool(_v41_active)
+    if has_v41_ai:
+        print(f"[V41 INSIDE-VIDEO ACTIVE] Loaded {len(_v41_active)} bespoke 8K FLUX.1 cinematic scenes into compositor!", flush=True)
+    plates = [cover_plate(p, pw, ph, sat=1.14 if has_v41_ai else 1.0, con=1.10 if has_v41_ai else 1.0) for p in _src_images]
     while len(plates) < 4:
-        plates.append(plates[len(plates) % len(ev["images"])])
+        plates.append(plates[len(plates) % len(plates)])
 
     def get_real_video_or_photo(slot_idx, fi, p_loc, darken=1.0, micro_zoom=0.05):
         """Return REAL MOVING VIDEO frame when available, else seamless 2.5D photo fallback."""
@@ -494,7 +509,7 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
     pol_card = Image.new("RGBA", (pol_w, pol_h), (0, 0, 0, 0))
     pdr = ImageDraw.Draw(pol_card)
     pdr.rounded_rectangle([10, 10, pol_w - 10, pol_h - 10], radius=8, fill=(240, 234, 222, 255), outline=(182, 174, 158, 255), width=2)
-    im0_bgr = cover_plate(ev["images"][0], pol_w - 68, pol_h - 196, sat=0.84, con=1.22, br=0.95)
+    im0_bgr = cover_plate(_src_images[1 % len(_src_images)], pol_w - 68, pol_h - 196, sat=1.12 if has_v41_ai else 0.84, con=1.16, br=1.0)
     pol_card.paste(Image.fromarray(cv2.cvtColor(im0_bgr, cv2.COLOR_BGR2RGB)), (34, 34))
     pdr.text((38, pol_h - 134), script["polaroid_caption"][:42], fill=(32, 30, 26, 248), font=f_m20)
     pdr.text((38, pol_h - 94), f"GPS: {ev['lat']}°N, {ev['lon']}°E  •  {ev['location'][:22]}", fill=(104, 94, 82, 242), font=f_m18)
@@ -513,7 +528,7 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
     dos_cx0 = 72 if vertical else 280
     dos_cx1 = W - 72 if vertical else W - 280
     dos_ph = 340 if vertical else 245
-    dos_img_bgr = cover_plate(ev["images"][1 % len(ev["images"])], dos_cx1 - dos_cx0 - 84, dos_ph, sat=0.58, con=1.24, br=0.92)
+    dos_img_bgr = cover_plate(_src_images[2 % len(_src_images)], dos_cx1 - dos_cx0 - 84, dos_ph, sat=1.10 if has_v41_ai else 0.58, con=1.16, br=0.98)
     dos_inset_pil = Image.fromarray(cv2.cvtColor(dos_img_bgr, cv2.COLOR_BGR2RGB))
 
     # Climax Glassmorphic Stat Card
@@ -550,7 +565,7 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
     mdr.text((tx_m + 205, 37), "OFFICIAL BOOK  •  OUT NOW ON AMAZON KINDLE", fill=(255, 252, 248, 255), font=load_font(FONT_MONO, 16, 700), anchor="mm")
     mdr.text((tx_m, 82), book_title_str, fill=(248, 208, 86, 255), font=load_font(FONT_SANS, 34 if vertical else 30, 800), anchor="lm")
     mdr.text((tx_m, 122), "86 FULL-COLOR PAGES  •  PAPERBACK & KINDLE", fill=(232, 236, 244, 250), font=load_font(FONT_MONO, 18 if vertical else 16, 700), anchor="lm")
-    mdr.text((tx_m, 152), "UNSEALED ARCHIVES PRESS  •  LAUNCHING SOON", fill=(166, 178, 198, 230), font=load_font(FONT_MONO, 15, 700), anchor="lm")
+    mdr.text((tx_m, 152), "OUT NOW ON AMAZON KINDLE  •  $8.99", fill=(166, 178, 198, 230), font=load_font(FONT_MONO, 15, 700), anchor="lm")
 
     # 2) FULL END-SCREEN 2-BOOK COLLECTOR'S OUTRO
     cw_o, ch_o = (940, 1080) if vertical else (1520, 680)
@@ -573,7 +588,7 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
         odr.text((cw_o // 2, 738), "86 FULL-COLOR PAGES  •  PAPERBACK & KINDLE", fill=(178, 190, 212, 245), font=f_m20, anchor="mm")
         odr.rounded_rectangle([90, 794, cw_o - 90, 888], radius=14, fill=(226, 32, 40, 255), outline=(248, 208, 86, 255), width=3)
         odr.text((cw_o // 2, 841), "OUT NOW ON AMAZON KINDLE", fill=(255, 252, 248, 255), font=load_font(FONT_SANS, 29, 800), anchor="mm")
-        odr.text((cw_o // 2, 944), "PAPERBACK & KINDLE  •  LAUNCHING SOON", fill=(248, 208, 86, 255), font=f_m20, anchor="mm")
+        odr.text((cw_o // 2, 944), "LINK IN DESCRIPTION  •  ONLY $8.99", fill=(248, 208, 86, 255), font=f_m20, anchor="mm")
         odr.text((cw_o // 2, 1004), f"UNSEALED ARCHIVES PRESS  •  {brand}", fill=(166, 174, 192, 235), font=f_m18, anchor="mm")
     else:
         if book_3d_comp is not None:
@@ -589,7 +604,7 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
         odr.text((rx, 328), "86 FULL-COLOR PAGES  •  25 ARCHIVAL PLATES  •  PAPERBACK & KINDLE", fill=(182, 192, 212, 245), font=f_m20, anchor="lm")
         odr.rounded_rectangle([rx, 392, rx + 820, 482], radius=14, fill=(226, 32, 40, 255), outline=(248, 208, 86, 255), width=3)
         odr.text((rx + 410, 437), "AVAILABLE NOW ON AMAZON KINDLE • $8.99", fill=(255, 252, 248, 255), font=load_font(FONT_SANS, 32, 800), anchor="mm")
-        odr.text((rx, 536), "2 OFFICIAL COLLECTOR'S EDITIONS  •  LAUNCHING SOON ON AMAZON", fill=(248, 208, 86, 255), font=f_m20, anchor="lm")
+        odr.text((rx, 536), "2 OFFICIAL COLLECTOR'S EDITIONS  •  OUT NOW ON AMAZON KINDLE", fill=(248, 208, 86, 255), font=f_m20, anchor="lm")
         odr.text((rx, 594), f"UNSEALED ARCHIVES PRESS  •  SUBSCRIBE TO {brand}", fill=(166, 174, 192, 235), font=f_m18, anchor="lm")
 
     # 🔥 V21 VIRAL COLD-OPEN HOOK CARD (Pre-built once -> instant Frame-0 clarity + zero per-frame PIL lag!)
@@ -626,7 +641,12 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
             hook_p_end = min(0.45, 4.35 / max(1.0, total_dur * 0.22)) if (vertical and total_dur > 60.0) else 0.45
             if p < hook_p_end:
                 q = p / max(0.05, hook_p_end)
-                fr, meta = get_real_video_or_photo(b0, fi, q, darken=0.72, micro_zoom=0.07)
+                if has_v41_ai:
+                    fr = sample_25d_beast(plates[0], W, H, q, style=0, flare_phase=q)
+                    fr = np.clip(fr.astype(np.float32) * 0.84, 0, 255).astype(np.uint8)
+                    meta = {"source": "v41_flux_8k", "is_archival": False, "tag": ""}
+                else:
+                    fr, meta = get_real_video_or_photo(b0, fi, q, darken=0.72, micro_zoom=0.07)
                 if meta.get("is_archival"):
                     fr = draw_archival_film_overlay(fr, vertical=vertical)
                 # Frame-0..140ms is 100% ROCK-STEADY CRISP (alpha=1.0, scale=1.0, ZERO camera shake) so
@@ -760,6 +780,8 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
                 if has_exact_archival_video:
                     fr, _ = get_real_video_or_photo(arch_slot, fi, q, darken=0.95, micro_zoom=0.05)
                     fr = draw_archival_film_overlay(fr, label="DECLASSIFIED FILM // REAL FOOTAGE", vertical=vertical)
+                elif has_v41_ai:
+                    fr = sample_25d_beast(plates[1 % len(plates)], W, H, q, style=1, flare_phase=q)
                 else:
                     fr = sample_25d_beast(plates[0], W, H, q, style=0, flare_phase=q)
                     fr = draw_archival_film_overlay(fr, label="VERIFIED ARCHIVAL PHOTOGRAPH", vertical=vertical)
@@ -926,8 +948,12 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
             return fr
 
         else:
-            # ACT 4: REAL DRAMATIC CINEMA VIDEO + VOLUMETRIC EMBERS + STAT CARD -> 🔥 3D BOOK COLLECTOR'S PROMO OUTRO!
-            fr, _ = get_real_video_or_photo(len(vplates) - 1 if vplates else 0, fi, p, darken=0.82, micro_zoom=0.06)
+            # ACT 4: V41 8K CINEMATIC CLIMAX SCENE + VOLUMETRIC EMBERS + STAT CARD -> 3D BOOK COLLECTOR'S PROMO OUTRO!
+            if has_v41_ai:
+                fr = sample_25d_beast(plates[2 % len(plates)], W, H, p, style=2, flare_phase=p)
+                fr = np.clip(fr.astype(np.float32) * 0.86, 0, 255).astype(np.uint8)
+            else:
+                fr, _ = get_real_video_or_photo(len(vplates) - 1 if vplates else 0, fi, p, darken=0.82, micro_zoom=0.06)
             for k in range(n_emb):
                 px = int((e_x[k] + e_vx[k] * t + 22 * math.sin(t * 1.5 + k)) % W)
                 py = int((e_y[k] + e_vy[k] * t) % H)
@@ -2041,7 +2067,7 @@ def render_midroll_book_commercial_16x9(mode, brand, voice_mp3, voice_dur, out_m
 
     dr.rounded_rectangle([rx, 552, rx + 870, 650], radius=16, fill=(226, 32, 40, 255), outline=(248, 208, 86, 255), width=3)
     dr.text((rx + 435, 601), "AVAILABLE NOW ON AMAZON KINDLE • $8.99", fill=(255, 252, 248, 255), font=f_cta, anchor="mm")
-    dr.text((rx, 714), "LARGE-FORMAT FULL-COLOR PAPERBACK & KINDLE  •  LAUNCHING SOON", fill=(248, 208, 86, 255), font=f_sub, anchor="lm")
+    dr.text((rx, 714), "LARGE-FORMAT FULL-COLOR LINK IN DESCRIPTION  •  ONLY $8.99", fill=(248, 208, 86, 255), font=f_sub, anchor="lm")
     dr.text((rx, 766), f"UNSEALED ARCHIVES PRESS  •  OFFICIAL SERIES OF {brand}", fill=(162, 174, 194, 235), font=load_font(FONT_MONO, 18, 700), anchor="lm")
 
     # Audio mix with subtle cinematic bed + warm gold shimmer sfx

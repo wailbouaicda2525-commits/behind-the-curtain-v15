@@ -10,6 +10,7 @@ YouTube Shorts 1280x720 Dual-Safe, AND TikTok/Reels/LMS Vertical 1080x1920):
     so NO TWO CONSECUTIVE VIDEOS EVER LOOK ALIKE!
 """
 from __future__ import annotations
+from __future__ import annotations
 
 import base64
 import hashlib
@@ -221,7 +222,7 @@ def _build_idea1_cinematic_prompt(topic_title: str, brand: str, aspect: str = "1
     )
 
 
-def _generate_hf_gradio_flux(prompt: str, aspect: str, out_path: Path) -> Optional[Path]:
+def _generate_hf_gradio_flux(prompt: str, aspect: str, out_path: Path, prefer_fast: bool = False) -> Optional[Path]:
     """
     100% FREE Zero-Key HuggingFace ZeroGPU FLUX.1 / SD 3.5 Turbo cinematic key-art generator.
     Generates true IDEA-1 8K photorealistic artwork in 4-10s directly from any GitHub Actions runner!
@@ -240,11 +241,10 @@ def _generate_hf_gradio_flux(prompt: str, aspect: str, out_path: Path) -> Option
         w_s, h_s = 1024, 576
 
     neg = "text, letters, words, watermark, signature, black bars, letterbox, border, blurry, lowres, cartoon, anime"
-    spaces = [
-        ("FLUX.1-merged", "https://multimodalart-flux-1-merged.hf.space", "/infer", [prompt, 0, True, w_m, h_m, 3.5, 8]),
-        ("FLUX.1-schnell", "https://black-forest-labs-flux-1-schnell.hf.space", "/infer", [prompt, 0, True, w_s, h_s, 4]),
-        ("SD-3.5-Turbo", "https://stabilityai-stable-diffusion-3-5-large-turbo.hf.space", "/infer", [prompt, neg, 0, True, w_s, h_s, 0.0, 4]),
-    ]
+    s_merged  = ("FLUX.1-merged",  "https://multimodalart-flux-1-merged.hf.space", "/infer", [prompt, 0, True, w_m, h_m, 3.5, 8])
+    s_schnell = ("FLUX.1-schnell", "https://black-forest-labs-flux-1-schnell.hf.space", "/infer", [prompt, 0, True, w_s, h_s, 4])
+    s_sd35    = ("SD-3.5-Turbo",   "https://stabilityai-stable-diffusion-3-5-large-turbo.hf.space", "/infer", [prompt, neg, 0, True, w_s, h_s, 0.0, 4])
+    spaces = [s_schnell, s_sd35, s_merged] if prefer_fast else [s_merged, s_schnell, s_sd35]
     hf_tok = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_TOKEN") or "").strip()
     hdrs = {"Authorization": f"Bearer {hf_tok}"} if hf_tok else {}
 
@@ -777,3 +777,179 @@ def render_idea1_vertical_9x16(
         rgb = final_rgba.convert("RGB").filter(ImageFilter.UnsharpMask(radius=0.85, percent=110, threshold=2))
         rgb.save(out_p, "JPEG", quality=93, optimize=True, progressive=True, dpi=(500, 500))
     return final_rgba
+
+
+# =====================================================================
+# V41 CINEMATIC INSIDE-VIDEO AI SCENE ENGINE (FLUX.1-schnell / SD3.5 / FLUX.1-merged)
+# Replaces dull static Wikipedia portraits & random stock photos INSIDE videos with
+# bespoke, beat-matched 8K Netflix/Fern-grade cinematic scenes!
+# =====================================================================
+def _generate_custom_prompt_ai_scene(prompt: str, aspect: str, out_path: Path, prefer_fast: bool = True) -> Optional[Path]:
+    """Generate one custom 8K cinematic scene via FREE Zero-Key FLUX.1 -> SD3.5 -> AI Horde."""
+    out_p = Path(out_path)
+    if out_p.exists() and out_p.stat().st_size > 15000:
+        return out_p
+    got = _generate_hf_gradio_flux(prompt, aspect=aspect, out_path=out_p, prefer_fast=prefer_fast)
+    if got:
+        return got
+    got = _generate_ai_horde_art(prompt, aspect=aspect, out_path=out_p, max_wait_s=40)
+    return got
+
+
+def generate_v41_story_scenes(
+    ev: dict,
+    script: dict,
+    out_dir: Path | str,
+    vertical: bool = True,
+    count: int = 3,
+) -> list:
+    """
+    Generate 3 distinct, story-beat-matched 8K cinematic photorealistic plates for INSIDE BTC/HU videos:
+      - Scene 0 (Act 0 Establishing / Cutaway): Wide architectural cutaway / dramatic twilight establishing shot
+      - Scene 1 (Act 1 & Polaroid / Forensic): Tense inside-the-room thriller scene matched to headline/dossier
+      - Scene 2 (Act 2 Dossier / Act 3 Split / Act 4 Climax): Dramatic high-stakes climax / consequence frame
+    """
+    od = Path(out_dir)
+    od.mkdir(parents=True, exist_ok=True)
+    aspect = "9:16" if vertical else "16:9"
+    comp = "vertical 9:16 cinematic frame" if vertical else "wide 16:9 widescreen 35mm cinema frame"
+
+    title = re.sub(r"[^A-Za-z0-9 ,:'\-]", " ", str(ev.get("title", "Secret History"))).strip()[:110]
+    loc = re.sub(r"[^A-Za-z0-9 ,:'\-]", " ", str(ev.get("location", ""))).strip()[:60]
+    year = str(ev.get("year", "")).strip()
+    news_h = re.sub(r"[^A-Za-z0-9 ,:'\-]", " ", str(script.get("newspaper_headline", ""))).strip()[:85]
+    forensic_h = re.sub(r"[^A-Za-z0-9 ,:'\-]", " ", str(script.get("forensic_header", ""))).strip()[:85]
+    climax_h = re.sub(r"[^A-Za-z0-9 ,:'\-]", " ", f"{script.get('climax_stat_label', '')} {script.get('climax_stat_sub', '')}").strip()[:90]
+    era = f"{year} historical era" if year else "20th century historical era"
+
+    prompts = [
+        (
+            f"Ultra-detailed photorealistic 8K cinematic documentary establishing cutaway key art ({comp}): "
+            f"dramatic scene of '{title}' in {loc} ({era}), atmospheric architectural cross-section or epic twilight vista, "
+            "vivid deep teal shadows and glowing warm amber volumetric light shafts, National Geographic high-budget film still, "
+            "full bleed edge-to-edge, NO black bars, NO letterbox, NO text, NO words, NO letters, NO watermark"
+        ),
+        (
+            f"Ultra-detailed photorealistic 8K cinematic historical thriller interior scene ({comp}): "
+            f"tense inside-the-room moment depicting '{news_h or forensic_h or title}' ({era}, {loc}), "
+            "dimly lit secret command room, bunker, or covert intelligence scene illuminated by glowing warm amber desk lamps, "
+            "dramatic radar or tactical map glow, volumetric dust motes, razor-sharp 35mm lens depth of field, "
+            "full bleed edge-to-edge, NO black bars, NO letterbox, NO text, NO words, NO letters, NO watermark"
+        ),
+        (
+            f"Ultra-detailed photorealistic 8K cinematic dramatic climax scene ({comp}): "
+            f"high-stakes turning point of '{title}' — '{climax_h or title}' ({era}, {loc}), "
+            "intense searchlights cutting through mist or stormy twilight horizon, dramatic crimson and blazing golden contrast, "
+            "epic Hollywood documentary finale still, ultra-crisp hyper-real photography, "
+            "full bleed edge-to-edge, NO black bars, NO letterbox, NO text, NO words, NO letters, NO watermark"
+        ),
+    ]
+
+    results = []
+    for i in range(min(count, len(prompts))):
+        out_p = od / f"v41_scene_{i}.jpg"
+        got = _generate_custom_prompt_ai_scene(prompts[i], aspect=aspect, out_path=out_p, prefer_fast=True)
+        if got and Path(got).exists():
+            results.append(str(got))
+    print(f"[V41 INSIDE-VIDEO ENGINE] Generated {len(results)}/{count} custom 8K FLUX.1 story scenes ({aspect})!", flush=True)
+    return results
+
+
+def generate_v41_chapter_hero_scenes(
+    dossier: dict,
+    chapters: list,
+    out_dir: Path | str,
+    max_unique: int = 5,
+) -> list:
+    """
+    Pre-generate up to `max_unique` bespoke 16:9 8K FLUX.1-schnell chapter hero scenes for Long-Form docs
+    BEFORE spawning parallel chapter workers (keeps total ZeroGPU time ~20-25s safely under 60s budget!).
+    """
+    od = Path(out_dir)
+    od.mkdir(parents=True, exist_ok=True)
+    title = re.sub(r"[^A-Za-z0-9 ,:'\-]", " ", str(dossier.get("title", "Documentary"))).strip()[:100]
+    loc = re.sub(r"[^A-Za-z0-9 ,:'\-]", " ", str(dossier.get("location", ""))).strip()[:50]
+    year = str(dossier.get("year", "")).strip()
+
+    total = len(chapters)
+    step = max(1, total // max(1, max_unique))
+    selected_indices = list(range(0, total, step))[:max_unique]
+
+    unique_paths = []
+    for k, ci in enumerate(selected_indices):
+        ch = chapters[ci]
+        ct = re.sub(r"[^A-Za-z0-9 ,:'\-]", " ", str(ch.get("chapter_title", ""))).strip()[:90]
+        c_snip = re.sub(r"[^A-Za-z0-9 ,:'\-]", " ", str(ch.get("narration", ""))).strip()[:120]
+        style_var = [
+            "dramatic architectural cross-section cutaway with warm glowing interior",
+            "tense covert twilight espionage establishing shot with volumetric floodlights",
+            "dramatic inside-the-war-room tactical briefing scene bathed in amber lamp light",
+            "sweeping aerial cinematic landscape at golden storm hour with crisp volumetric clouds",
+            "high-tension nocturnal climax scene with crimson emergency lighting and deep teal shadows",
+        ][k % 5]
+        prompt = (
+            f"Ultra-detailed photorealistic 8K widescreen 16:9 historical documentary cinema still: "
+            f"'{title}' — Chapter '{ct}' ({year}, {loc}), depicting {c_snip}. "
+            f"Visual style: {style_var}. National Geographic / Netflix high-budget documentary cinematography, "
+            "full bleed edge-to-edge, NO black bars, NO letterbox, NO text, NO words, NO letters, NO watermark"
+        )
+        out_p = od / f"v41_ch_hero_{k:02d}.jpg"
+        got = _generate_custom_prompt_ai_scene(prompt, aspect="16:9", out_path=out_p, prefer_fast=True)
+        if got and Path(got).exists():
+            unique_paths.append(str(got))
+
+    print(f"[V41 LONG-FORM ENGINE] Generated {len(unique_paths)}/{len(selected_indices)} bespoke 16:9 8K FLUX.1 chapter scenes!", flush=True)
+    return unique_paths
+
+
+def generate_v41_lms_disaster_scenes(
+    sc: dict,
+    out_dir: Path | str,
+    vertical: bool = True,
+    count: int = 3,
+) -> list:
+    """
+    Generate 3 bespoke 8K FLUX.1 photorealistic real-world impact/disaster scenes for INSIDE Last Map Standing
+    videos (both Tilted Polaroid evidence cards AND full-screen 2.2s-2.8s cinematic B-Roll cutaways!).
+    """
+    od = Path(out_dir)
+    od.mkdir(parents=True, exist_ok=True)
+    aspect = "9:16" if vertical else "16:9"
+    comp = "vertical 9:16 dramatic frame" if vertical else "wide 16:9 widescreen cinema frame"
+
+    title = re.sub(r"[^A-Za-z0-9 ,:'\-]", " ", str(sc.get("title", "Global Crisis"))).strip()[:110]
+    elim = re.sub(r"[^A-Za-z0-9 ,:'\-]", " ", str(sc.get("elim_tag", "collapse"))).strip()[:50]
+    arena = re.sub(r"[^A-Za-z0-9 ,:'\-]", " ", str(sc.get("arena", "world"))).strip()[:40]
+
+    prompts = [
+        (
+            f"Ultra-detailed photorealistic 8K cinematic disaster documentary still ({comp}): "
+            f"Day 1 shockwave of '{title}' ({elim}, {arena}) hitting a major modern metropolis at twilight — "
+            "dramatic aerial skyline view with darkened skyscrapers, glowing red taillights snaking across bridges, "
+            "volumetric mist and emergency beacons, vivid teal and amber contrast, National Geographic realism, "
+            "full bleed edge-to-edge, NO black bars, NO letterbox, NO text, NO words, NO letters, NO watermark"
+        ),
+        (
+            f"Ultra-detailed photorealistic 8K cinematic documentary still ({comp}): "
+            f"Day 30 infrastructure collapse during '{title}' ({elim}, {arena}) — "
+            "massive silent shipping port, stalled highways, or shuttered industrial energy grid under brooding storm clouds "
+            "pierced by dramatic golden sunset rays, crisp 35mm documentary photography, hyper-real textures, "
+            "full bleed edge-to-edge, NO black bars, NO letterbox, NO text, NO words, NO letters, NO watermark"
+        ),
+        (
+            f"Ultra-detailed photorealistic 8K cinematic documentary still ({comp}): "
+            f"Day 365 last surviving stronghold during '{title}' ({arena}) — "
+            "resilient modern town and glowing hydroelectric dam or sunlit green valley illuminated by warm golden power grids "
+            "standing brightly against dark surrounding mountains at dusk, inspiring high-budget cinema photography, "
+            "full bleed edge-to-edge, NO black bars, NO letterbox, NO text, NO words, NO letters, NO watermark"
+        ),
+    ]
+
+    results = []
+    for i in range(min(count, len(prompts))):
+        out_p = od / f"v41_lms_impact_{i}.jpg"
+        got = _generate_custom_prompt_ai_scene(prompts[i], aspect=aspect, out_path=out_p, prefer_fast=True)
+        if got and Path(got).exists():
+            results.append(str(got))
+    print(f"[V41 LMS INSIDE-VIDEO] Generated {len(results)}/{count} custom 8K FLUX.1 disaster cutaways ({aspect})!", flush=True)
+    return results
