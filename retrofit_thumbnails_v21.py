@@ -453,9 +453,21 @@ def main():
 
     ok_count, skip_count, err_count = 0, 0, 0
     for idx, (vid_id, title, is_short, dur_s) in enumerate(vids, 1):
-        if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "thumbs_v40", f"{vid_id}.jpg")):
-            print(f"  🔒 [{idx}/{len(vids)}] LOCKED V40 MASTERPIECE (skipping): {vid_id} | {title[:45]}")
-            skip_count += 1
+        _v40_locked_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "thumbs_v40", f"{vid_id}.jpg")
+        if os.path.exists(_v40_locked_p):
+            if not is_short:
+                print(f"  [SKIP LOCKED V40 LONG-FORM] {vid_id} | {title[:55]}", flush=True)
+                continue
+            if dry_run:
+                print(f"  [DRY-RUN V40 LOCKED SHORT] {vid_id} -> {os.path.basename(_v40_locked_p)} | {title[:55]}", flush=True)
+            else:
+                yt.thumbnails().set(
+                    videoId=vid_id,
+                    media_body=MediaFileUpload(_v40_locked_p, mimetype="image/jpeg"),
+                ).execute()
+                ok_count += 1
+                print(f"  [{idx}/{len(vids)}] UPDATED LIVE [V40-IDEA1 8K CINEMATIC SHORT]: {vid_id} | {title[:55]}", flush=True)
+                time.sleep(1.0)
             continue
         spec = CURATED_VIDEO_SPECS.get(vid_id) or _auto_spec_from_title(title, is_btc)
         if "is_short" in spec:
