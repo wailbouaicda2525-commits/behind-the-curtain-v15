@@ -458,7 +458,7 @@ def main():
             if not is_short:
                 print(f"  [SKIP LOCKED V40 LONG-FORM] {vid_id} | {title[:55]}", flush=True)
                 continue
-            if dry_run:
+            if args.dry_run:
                 print(f"  [DRY-RUN V40 LOCKED SHORT] {vid_id} -> {os.path.basename(_v40_locked_p)} | {title[:55]}", flush=True)
             else:
                 yt.thumbnails().set(
