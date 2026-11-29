@@ -935,15 +935,31 @@ def on_longform_published(
     # 1) Auto-Binge Playlist
     out["playlist_id"] = ensure_and_add_to_playlist(yt, brand, video_id)
 
-    # 2) Craft 3x <55-char Titles + 3x 500-DPI A/B/C Thumbnails + Debate Comment
+    # 2) Craft 3x <55-char Titles + 3x 500-DPI IDEA-1 A/B/C Thumbnails + Debate Comment
+    # V40 ZERO-DOUBLE-TEXT GUARD: ONLY pass a verified text-free clean backdrop (.clean_bg/.clean_sat),
+    # NEVER pass the already-text-stamped thumb_path!
     pkg = craft_abc_package(brand, title, summary)
+    clean_base = None
+    if thumb_path:
+        tp0 = Path(thumb_path)
+        for cand in (
+            tp0.with_suffix(".clean_bg.jpg"),
+            tp0.with_suffix(".clean_sat.jpg"),
+            tp0.with_suffix(".esri_clean.jpg"),
+            tp0.parent / "clean_shot.jpg",
+        ):
+            if cand.exists():
+                clean_base = cand
+                break
     ab_thumbs = generate_abc_thumbnails(
-        Path(thumb_path) if thumb_path else None,
+        clean_base,
         brand,
         pkg["thumb_hook_a"],
         pkg["thumb_hook_b"],
         pkg["thumb_stat_c"],
         AB_DIR / video_id,
+        clean_existing_text=False,
+        topic_title=title,
     )
     registry = _load_json(AB_REGISTRY_PATH, {})
     registry[video_id] = {
@@ -952,11 +968,12 @@ def on_longform_published(
         "original_title": title,
         "titles": [title] + pkg["titles"][:2],
         "thumbs": {
-            "A": ab_thumbs["A"],
-            "B": ab_thumbs["B"],
-            "C": ab_thumbs["C"],
+            "A": ab_thumbs.get("A", ""),
+            "B": ab_thumbs.get("B", ""),
+            "C": ab_thumbs.get("C", ""),
         },
-        "active_variant": 0,  # 0=A (current), 1=B (20h swap), 2=C (44h swap)
+        "locked_v40": not bool(ab_thumbs.get("B")),
+        "active_variant": 0,
         "debate_comment_posted": False,
         "swap_history": [],
     }

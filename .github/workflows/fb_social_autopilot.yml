@@ -53,13 +53,14 @@ jobs:
           cache: 'pip'
 
       - name: Install dependencies
-        run: pip install -q pillow requests
+        run: pip install -q pillow requests numpy
 
       - name: Generate & Publish Facebook Teaser / Engagement Post
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           ARGS="--mode ${{ github.event.inputs.mode || 'teaser_doc' }}"
           if [ "${{ github.event.inputs.dry_run || 'false' }}" = "true" ]; then

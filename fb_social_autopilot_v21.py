@@ -183,6 +183,28 @@ def _bg_canvas(W: int, H: int, theme: dict, blur: int = 0) -> Image.Image:
 
 def _render_teaser_poster(out_path: Path, theme: dict, is_doc: bool, year: str, loc: str, head1: str, head2: str, cliff: str, cta: str) -> Path:
     W, H = 1080, 1350
+    # V40 IDEA-1 PHOTO-BACKED PREMIERE TEASER POSTER (500 DPI)
+    try:
+        from fb_viral_single_cards import _build_idea1_fb_hero_backdrop, _stamp_idea1_fb_top_headline
+        brand_k = 'behind_the_curtain' if theme.get('is_btc') else 'history_unsealed'
+        im_rgba, has_ph = _build_idea1_fb_hero_backdrop(brand_k, f'{head1} {head2} {year} {loc}', theme['tint'], hero_h=720)
+        if has_ph:
+            _stamp_idea1_fb_top_headline(im_rgba, f'{head1} {head2}', left_color=(255, 255, 255), box_bg=(224, 24, 24), y_top=48)
+            dr0 = ImageDraw.Draw(im_rgba)
+            rib = 'FULL DOCUMENTARY PREMIERE  •  IN 2 HOURS!' if is_doc else 'NEW REEL DROPPING SOON!'
+            dr0.rounded_rectangle([54, 710, W - 54, 774], radius=14, fill=(224, 24, 24, 255))
+            dr0.text((W // 2, 742), rib, font=_fit_font(dr0, rib, FONT_BLACK, W - 140, 32, 22), fill=(255, 255, 255, 255), anchor='mm')
+            f_meta = _fit_font(dr0, f'{year}  •  {loc}', FONT_BLACK, W - 120, 34, 22)
+            dr0.text((W // 2, 816), f'{year}  •  {loc}', font=f_meta, fill=(245, 198, 66, 255), anchor='mm')
+            _draw_wrapped(dr0, cliff, _fit_font(dr0, cliff[:34], FONT_BOLD, W - 120, 38, 28), W // 2, 895, 34, (242, 245, 250, 255), 50, max_lines=4)
+            dr0.rounded_rectangle([54, 1185, W - 54, 1285], radius=18, fill=(245, 196, 48, 255))
+            dr0.text((W // 2, 1235), cta[:52], font=_fit_font(dr0, cta[:52], FONT_BLACK, W - 140, 30, 22), fill=(12, 14, 18, 255), anchor='mm')
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            im_rgba.convert('RGB').save(out_path, 'JPEG', quality=93, optimize=True, progressive=True, dpi=(500, 500))
+            print(f'[FB V40-IDEA1 TEASER POSTER] {out_path.name} (500 DPI)', flush=True)
+            return out_path
+    except Exception as _tp_exc:
+        print(f'[FB V40-IDEA1 TEASER FALLBACK] {_tp_exc}', flush=True)
     canvas = _bg_canvas(W, H, theme, blur=2)
 
     # Paste iconic circular brand seal / avatar cleanly in upper-center spotlight (y=216..536)

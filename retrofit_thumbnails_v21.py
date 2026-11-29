@@ -445,6 +445,10 @@ def main():
 
     ok_count, skip_count, err_count = 0, 0, 0
     for idx, (vid_id, title, is_short, dur_s) in enumerate(vids, 1):
+        if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "thumbs_v40", f"{vid_id}.jpg")):
+            print(f"  🔒 [{idx}/{len(vids)}] LOCKED V40 MASTERPIECE (skipping): {vid_id} | {title[:45]}")
+            skip_count += 1
+            continue
         spec = CURATED_VIDEO_SPECS.get(vid_id) or _auto_spec_from_title(title, is_btc)
         if "is_short" in spec:
             is_short = spec["is_short"]
