@@ -532,9 +532,9 @@ def craft_abc_package(brand: str, raw_title: str, summary: str) -> Dict[str, Any
         "Return strict JSON with:\n"
         "{\n"
         '  "titles": [\n'
-        '    "Variant A title: <= 54 chars, huge curiosity gap, plain US English, NO #Shorts",\n'
-        '    "Variant B title: <= 54 chars, different angle (stakes/consequence/secret), NO #Shorts",\n'
-        '    "Variant C title: <= 54 chars, ultra-punchy number/year or shocking question, NO #Shorts"\n'
+        '    "Complete <= 52 char curiosity-gap title (NO prefixes, NO trailing cutoffs)",\n'
+        '    "Complete <= 52 char stakes/secret title (NO prefixes, NO trailing cutoffs)",\n'
+        '    "Complete <= 52 char punchy question or year title (NO prefixes, NO trailing cutoffs)"\n'
         '  ],\n'
         '  "thumb_hook_a": "2-4 ALL-CAPS WORDS max <= 22 chars for Netflix close-up thumb",\n'
         '  "thumb_hook_b": "2-4 ALL-CAPS WORDS max <= 22 chars for Split-Reveal contrast thumb",\n'
@@ -546,7 +546,8 @@ def craft_abc_package(brand: str, raw_title: str, summary: str) -> Dict[str, Any
     if res and isinstance(res.get("titles"), list) and len(res["titles"]) >= 3:
         clean_titles = []
         for t in res["titles"][:3]:
-            ct = re.sub(r"#\w+", "", str(t)).strip()
+            ct = re.sub(r"^(?:Variant\s+[A-C]\s*(?:title)?\s*[:\-—]\s*)", "", str(t), flags=re.I).strip()
+            ct = re.sub(r"#\w+", "", ct).strip()
             if len(ct) > 55:
                 ct = ct[:55].rsplit(" ", 1)[0].rstrip(":,-— ")
             clean_titles.append(ct or raw_title[:54])
@@ -910,6 +911,8 @@ def run_winner_clone_flywheel(yt, brand: str) -> Optional[Dict[str, Any]]:
             views = int(v.get("statistics", {}).get("viewCount", 0) or 0)
             pub = _parse_iso(v["snippet"]["publishedAt"])
             age_days = max(0.25, (now - pub).total_seconds() / 86400.0)
+            if age_days > 45:
+                continue
             vpd = views / age_days
             shorts_ranked.append({
                 "id": vid,
@@ -1190,9 +1193,13 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
         ensure_and_add_to_playlist(yt, brand, vid)
 
         # Enroll unregistered existing Long-Form videos (or refresh fallback-truncated titles during retro_boost!)
+        _cur_live_t = sn["title"]
         _needs_refresh = (
-            retro_boost and vid in registry and views < 60
-            and registry[vid].get("titles", [""])[0].rstrip().endswith(("–", "-", ":", "The Nuclear", "D-Day's Hidden", "Fatal 14", "Nearly Aborted", "Soviet Nuclear"))
+            retro_boost and vid in registry and (
+                _cur_live_t.lower().startswith("variant ")
+                or _cur_live_t.startswith("The Truth Behind ")
+                or _cur_live_t.rstrip().endswith(("–", "-", ":", "Soviet Nuclear", "Fatal 14", "Almost", "in t", "That D"))
+            )
         )
         if vid not in registry or _needs_refresh:
             print(f"[V30 ENROLL LONG-FORM] {vid} | {views} views ({age_h:.1f}h old) | '{title}'", flush=True)
@@ -1237,8 +1244,8 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
             elif post_debate_comment(yt, vid, pkg["debate_comment"]):
                 entry["debate_comment_posted"] = True
 
-            # Immediate Retro-Boost for sleeping long-form videos (< 60 views)!
-            if retro_boost and views < 60:
+            # Immediate Retro-Boost for sleeping (< 60 views) or dirty-title refresh!
+            if retro_boost and (views < 60 or _needs_refresh):
                 if _apply_variant(yt, vid, pkg["titles"][0], ab_thumbs["A"]):
                     entry["active_variant"] = 0
                     entry["swap_history"].append({
