@@ -16,6 +16,8 @@ from typing import List, Optional
 
 import requests
 
+from supernova_core import assert_publish_unlocked
+
 GRAPH_VER = "v24.0"
 GRAPH_URL = f"https://graph.facebook.com/{GRAPH_VER}"
 GRAPH_VIDEO_URL = f"https://graph-video.facebook.com/{GRAPH_VER}"
@@ -41,6 +43,7 @@ def _check_resp(resp: requests.Response, label: str) -> dict:
 
 
 def upload_fb_reel(mp4_path: str | Path, title: str, description: str, thumb_path: Optional[str | Path] = None) -> Optional[str]:
+    assert_publish_unlocked("Facebook Reel upload")
     pid, tok = _fb_creds()
     if not (pid and tok):
         print("[FB REEL] Skipped (FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN secrets not set yet)", flush=True)
@@ -92,6 +95,7 @@ def upload_fb_reel(mp4_path: str | Path, title: str, description: str, thumb_pat
 
 
 def upload_fb_long_video(mp4_path: str | Path, title: str, description: str, thumb_path: Optional[str | Path] = None) -> Optional[str]:
+    assert_publish_unlocked("Facebook long-form video upload")
     pid, tok = _fb_creds()
     if not (pid and tok):
         print("[FB LONG VIDEO] Skipped (FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN secrets not set yet)", flush=True)

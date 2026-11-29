@@ -28,6 +28,7 @@ from video_scout_v20 import scout_real_videos_v20
 from voice_engine_v15 import synthesize_voice_v15, mix_cinema_audio_v15
 from renderer_v20_cinema import render_v20_cinema
 from uploader_v15 import send_telegram
+from supernova_core import assert_publish_unlocked
 
 BUFFER_GRAPHQL_URL = "https://api.buffer.com/graphql"
 RELEASE_TAG = "tiktok-media-buffer"
@@ -98,6 +99,7 @@ def find_btc_tiktok_channel():
 
 def upload_mp4_to_release(video_path):
     """Upload rendered MP4 to public GitHub Release (`tiktok-media-buffer`, auto-pruned >48h)."""
+    assert_publish_unlocked("TikTok public video staging")
     repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
     gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
     if not repo or not gh_token:
@@ -220,6 +222,7 @@ def generate_random_us_peak_delays(n_batch):
 
 
 def publish_to_buffer(channel_id, video_path, caption, delay_minutes):
+    assert_publish_unlocked("TikTok Buffer video publish")
     public_url = upload_mp4_to_release(video_path)
     due = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=max(10, int(delay_minutes)))
     due_iso = due.strftime("%Y-%m-%dT%H:%M:%S.000Z")

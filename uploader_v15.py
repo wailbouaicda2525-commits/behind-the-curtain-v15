@@ -8,6 +8,7 @@ import urllib.request
 import urllib.parse
 
 from v100_living_archive import assert_upload_allowed
+from supernova_core import assert_publish_unlocked
 
 
 def send_telegram(text):
@@ -120,8 +121,9 @@ def pick_us_prime_publish_at(channel_key: str, now_utc=None):
 
 
 def upload_video_to_youtube(mp4_path, title, description, tags, privacy="public", thumbnail_path=None, publish_at=None):
-    # Fail closed even if another workflow bypasses the orchestrator-level gate.
+    # Two independent fail-closed gates: historical date floor + explicit owner SUPERNOVA unlock.
     assert_upload_allowed()
+    assert_publish_unlocked("YouTube video upload")
     from googleapiclient.http import MediaFileUpload
     yt = get_youtube_service()
     body = {

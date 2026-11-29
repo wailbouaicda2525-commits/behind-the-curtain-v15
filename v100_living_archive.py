@@ -5,7 +5,7 @@ Hard rules:
 - Every episode receives a different narrative grammar; no six-act visual template repetition.
 - AI reconstruction is last resort and must be labeled DRAMATIC RECONSTRUCTION.
 - A source ledger is emitted for every episode.
-- A temporary release gate guarantees the approved rollout cannot publish before 2026-11-25 UTC.
+- A temporary release gate guarantees the approved rollout cannot publish before 2026-11-30 UTC.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-DEFAULT_RELEASE_NOT_BEFORE_UTC = "2026-11-25T00:00:00Z"
+DEFAULT_RELEASE_NOT_BEFORE_UTC = "2026-11-30T00:00:00Z"
 
 _ARCHITECTURES = {
     "behind_the_curtain": [
