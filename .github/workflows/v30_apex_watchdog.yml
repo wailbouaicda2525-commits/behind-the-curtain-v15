@@ -2,8 +2,8 @@ name: V30+ Sovereign Apex Engine — Daily A/B/C Watchdog, Winner-Clone & Search
 
 on:
   schedule:
-    - cron: '05 9 * * *'   # Post-quota-reset morning IDEA-1 thumbnail sync (10:05 DZ)
-    - cron: '15 11 * * *'
+    - cron: '05 9 * * *'
+    - cron: '05 21 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -24,6 +24,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Human Anti-Bot Random Timing Jitter (45s-180s)
+        if: github.event_name == 'schedule'
+        shell: python3 {0}
+        run: |
+          import random, time
+          d = random.randint(45, 180)
+          print(f'[HUMAN JITTER] Sleeping {d}s before V31 A/B/C check...', flush=True)
+          time.sleep(d)
+
       - name: Checkout repository
         uses: actions/checkout@v4
 

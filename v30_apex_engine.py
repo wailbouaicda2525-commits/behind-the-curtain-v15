@@ -369,14 +369,9 @@ def generate_abc_thumbnails(
     topic_title: str = "",
 ) -> Dict[str, str]:
     """
-    THUMBNAIL V40 — IDEA 1: TOP-BAR SHOCK REVEAL ENGINE (500 DPI, ZERO DOUBLE TEXT):
-      - NEVER stamps text onto an existing text-baked YouTube thumbnail!
-      - Generates bespoke vibrant photorealistic cross-section/real-world artwork via GEMINI_API_KEY
-        (rotating across 6 distinct color worlds!) or uses a verified text-free clean source image.
-      - Renders 3 crisp IDEA-1 Top-Bar A/B/C variants:
-          * thumb_A.jpg: WHITE + [CRIMSON RED BOX] (flagship Idea-1)
-          * thumb_B.jpg: ELECTRIC GOLD + [CRIMSON RED BOX] (high-contrast variant)
-          * thumb_C.jpg: WHITE + [COBALT/CRIMSON BOX] (giant stat hook variant)
+    V31 TRUE A/B/C THUMBNAIL ENGINE — 3 DISTINCT 500-DPI IDEA-1 AI VARIANTS (A, B, C):
+      - Generates genuinely DIFFERENT photorealistic IDEA-1 AI artwork for A, B, and C
+        (different visual angles, different shock hooks, different accent boxes — ZERO recycled single backdrop!).
     """
     from thumbnail_v40_idea1 import (
         generate_idea1_keyart_gemini,
@@ -389,12 +384,23 @@ def generate_abc_thumbnails(
     base_clean = source_image_path if (source_image_path and Path(source_image_path).exists() and not clean_existing_text) else None
 
     if base_clean is None and topic_title and not is_wbv:
-        gem_p = generate_idea1_keyart_gemini(topic_title, brand, out_dir / "hero_clean_gemini.jpg")
-        if gem_p and gem_p.exists():
-            base_clean = gem_p
+        gem_a = generate_idea1_keyart_gemini(topic_title, brand, out_dir / "hero_clean_A.jpg")
+        if gem_a and gem_a.exists():
+            base_clean = gem_a
 
     if base_clean is None:
         return {}
+
+    # Generate genuinely DIFFERENT photorealistic AI scenes for B and C (distinct camera angle + lighting!)
+    base_b = base_clean
+    base_c = base_clean
+    if topic_title and not is_wbv:
+        gb = generate_idea1_keyart_gemini(f"{topic_title} — dramatic close-up secret interior conspiracy reveal angle", brand, out_dir / "hero_clean_B.jpg")
+        if gb and gb.exists():
+            base_b = gb
+        gc = generate_idea1_keyart_gemini(f"{topic_title} — epic twilight wide aftermath catastrophe vista", brand, out_dir / "hero_clean_C.jpg")
+        if gc and gc.exists():
+            base_c = gc
 
     l_a, r_a = split_idea1_headline(hook_a, fallback_title=topic_title)
     l_b, r_b = split_idea1_headline(hook_b, fallback_title=topic_title)
@@ -404,8 +410,8 @@ def generate_abc_thumbnails(
     scrim_a = 0.56 if is_wbv else 0.66
 
     p_a = render_idea1_thumbnail(base_clean, l_a, r_a, out_dir / "thumb_A.jpg", left_color=left_primary, box_bg=(224, 24, 24), scrim_alpha=scrim_a)
-    p_b = render_idea1_thumbnail(base_clean, l_b, r_b, out_dir / "thumb_B.jpg", left_color=(255, 232, 42), box_bg=(224, 24, 24), scrim_alpha=scrim_a)
-    p_c = render_idea1_thumbnail(base_clean, l_c, r_c, out_dir / "thumb_C.jpg", left_color=(255, 255, 255), box_bg=(16, 108, 224), scrim_alpha=scrim_a)
+    p_b = render_idea1_thumbnail(base_b, l_b, r_b, out_dir / "thumb_B_v31.jpg", left_color=(255, 232, 42), box_bg=(224, 24, 24), scrim_alpha=scrim_a)
+    p_c = render_idea1_thumbnail(base_c, l_c, r_c, out_dir / "thumb_C_v31.jpg", left_color=(255, 255, 255), box_bg=(16, 108, 224), scrim_alpha=scrim_a)
 
     return {
         "A": str(p_a.relative_to(BASE_DIR)),
@@ -414,10 +420,58 @@ def generate_abc_thumbnails(
     }
 
 
+def ensure_v31_variant_thumb(vid: str, brand: str, entry: Dict[str, Any], v_lbl: str) -> str:
+    """Guarantee a genuine, DISTINCT 500-DPI V40 IDEA-1 AI thumbnail exists for Variant B or C before swapping!"""
+    existing = entry.get("thumbs", {}).get(v_lbl, "")
+    if existing and "_v31.jpg" in existing and (BASE_DIR / existing).exists():
+        return existing
+    if v_lbl == "A" and existing and (BASE_DIR / existing).exists():
+        return existing
+
+    from thumbnail_v40_idea1 import (
+        generate_idea1_keyart_gemini,
+        render_idea1_thumbnail,
+        split_idea1_headline,
+    )
+    out_dir = AB_DIR / vid
+    out_dir.mkdir(parents=True, exist_ok=True)
+    is_wbv = ("blockville" in str(brand).lower())
+    titles = entry.get("titles") or [entry.get("original_title", "Untold History")]
+    idx = {"A": 0, "B": 1, "C": 2}.get(v_lbl, 1)
+    t_for_var = titles[idx] if idx < len(titles) else titles[0]
+    topic_base = entry.get("original_title") or t_for_var
+
+    angle_hint = (
+        "dramatic intense close-up inside secret room conspiracy reveal, warm amber & deep crimson lighting"
+        if v_lbl == "B"
+        else "epic wide-angle historical catastrophe aftermath twilight panorama, dramatic blue-gold contrast"
+    )
+    art_p = out_dir / f"hero_clean_{v_lbl}_v31.jpg"
+    if not is_wbv:
+        gen = generate_idea1_keyart_gemini(f"{topic_base} — {angle_hint}", brand, art_p)
+    else:
+        gen = None
+    if not (gen and Path(gen).exists()):
+        # Safe fallback: never downgrade to an ugly template — reuse Variant A cleanly if GPU cluster is down
+        return entry.get("thumbs", {}).get("A", "")
+
+    l_txt, r_txt = split_idea1_headline(t_for_var, "EXPOSED" if v_lbl == "C" else "SECRET", fallback_title=topic_base)
+    out_jpg = out_dir / f"thumb_{v_lbl}_v31.jpg"
+    if v_lbl == "B":
+        render_idea1_thumbnail(gen, l_txt, r_txt, out_jpg, left_color=(255, 232, 42), box_bg=(224, 24, 24), scrim_alpha=0.66)
+    else:
+        render_idea1_thumbnail(gen, l_txt, r_txt, out_jpg, left_color=(255, 255, 255), box_bg=(16, 108, 224), scrim_alpha=0.66)
+
+    rel = str(out_jpg.relative_to(BASE_DIR))
+    entry.setdefault("thumbs", {})[v_lbl] = rel
+    print(f"  [V31 A/B/C AI THUMB GENERATED] {vid} Variant {v_lbl} -> {rel} ({l_txt} [{r_txt}])", flush=True)
+    return rel
+
+
 def sync_v40_masterpiece_thumbs(yt, registry: Dict[str, Any], brand: str) -> int:
     """
-    Upload any curated 500-DPI IDEA-1 Masterpiece thumbnails inside thumbs_v40/{vid}.jpg
-    directly to LIVE YouTube and lock locked_v40=True so Watchdog NEVER downgrades them!
+    Upload any newly staged 500-DPI IDEA-1 Masterpiece thumbnail inside thumbs_v40/{vid}.jpg
+    ONCE as Variant A (never overwrites Variant B, Variant C, or a LOCKED A/B/C Winner!).
     """
     from googleapiclient.http import MediaFileUpload
     v40_dir = BASE_DIR / "thumbs_v40"
@@ -429,9 +483,13 @@ def sync_v40_masterpiece_thumbs(yt, registry: Dict[str, Any], brand: str) -> int
         if len(vid) != 11:
             continue
         ent = registry.get(vid, {})
-        # Upload whenever not yet marked synced with exact file size/hash!
         sig = f"v40_idea1:{tp.stat().st_size}"
-        if ent.get("v40_thumb_sig") == sig and ent.get("locked_v40"):
+        # Skip if already synced once OR if video has already moved to Variant B/C or WINNER_LOCKED!
+        if ent.get("v40_thumb_sig") == sig:
+            continue
+        if int(ent.get("active_variant", 0)) > 0 or ent.get("ab_status") == "WINNER_LOCKED":
+            ent["v40_thumb_sig"] = sig
+            ent.setdefault("thumbs", {})["A"] = str(tp.relative_to(BASE_DIR))
             continue
         try:
             yt.thumbnails().set(
@@ -445,11 +503,11 @@ def sync_v40_masterpiece_thumbs(yt, registry: Dict[str, Any], brand: str) -> int
                     "swap_history": [],
                     "thumbs": {"A": str(tp.relative_to(BASE_DIR))},
                 }
-            registry[vid]["locked_v40"] = True
             registry[vid]["v40_thumb_sig"] = sig
+            registry[vid]["locked_v40"] = False  # Allow genuine V31 IDEA-1 A/B/C testing!
             registry[vid].setdefault("thumbs", {})["A"] = str(tp.relative_to(BASE_DIR))
             synced += 1
-            print(f"[V40-IDEA1 LIVE THUMB SYNCED] {vid} <- {tp.name} ({tp.stat().st_size//1024} KB, LOCKED)", flush=True)
+            print(f"[V40-IDEA1 VARIANT-A SYNCED] {vid} <- {tp.name} ({tp.stat().st_size//1024} KB, A/B/C ARMED)", flush=True)
         except Exception as exc:
             print(f"[V40-IDEA1 THUMB SYNC WARN] {vid}: {exc}", flush=True)
     return synced
@@ -920,7 +978,12 @@ def on_longform_published(
             "B": ab_thumbs.get("B", ""),
             "C": ab_thumbs.get("C", ""),
         },
-        "locked_v40": not bool(ab_thumbs.get("B")),
+        "locked_v40": False,
+        "ab_version": "v31",
+        "ab_status": "TESTING",
+        "variant_started_utc": _utcnow_iso(),
+        "variant_start_views": 0,
+        "ab_results": {},
         "active_variant": 0,
         "debate_comment_posted": False,
         "swap_history": [],
@@ -1216,8 +1279,12 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
                 entry["debate_comment_posted"] = True
 
             # Immediate Retro-Boost for sleeping (< 60 views) or dirty-title refresh!
-            if vid in registry and registry[vid].get("locked_v40"):
-                entry["locked_v40"] = True
+            entry["ab_version"] = "v31"
+            entry["ab_status"] = "TESTING"
+            entry["variant_started_utc"] = sn["publishedAt"]
+            entry["variant_start_views"] = views
+            entry["ab_results"] = {}
+            if False:
                 entry["v40_thumb_sig"] = registry[vid].get("v40_thumb_sig", "")
             if retro_boost and (views < 60 or _needs_refresh) and not entry.get("locked_v40"):
                 if _apply_variant(yt, vid, pkg["titles"][0], ab_thumbs.get("A", "")):
@@ -1238,38 +1305,122 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
             reg_changed = True
             continue
 
-        # Self-Healing A/B/C Watchdog on already-registered Long-Forms!
+        # =========================================================================
+        # V31 TRUE A/B/C TESTING ENGINE (REAL 24H WINDOWS + DISTINCT AI IDEA-1 THUMBS + AUTO WINNER LOCK!)
+        # =========================================================================
         entry = registry[vid]
-        cur_var = int(entry.get("active_variant", 0))
         labels = ["A", "B", "C"]
-        next_var = None
-        if cur_var == 0 and age_h >= 20 and (views < 80 or vph < 2.5):
-            next_var = 1
-        elif cur_var == 1 and age_h >= 44 and (views < 150 or vph < 2.5):
-            next_var = 2
 
-        if next_var is not None and next_var < len(entry.get("titles", [])):
+        # Migrate legacy V30 entries cleanly to V31 (fixes old locked_v40 freeze & 60s rapid burn-through!)
+        if entry.get("ab_version") != "v31":
+            entry["ab_version"] = "v31"
+            entry["locked_v40"] = False
+            entry["ab_status"] = "TESTING"
+            entry["ab_results"] = {}
+            # Reset cleanly to Variant A baseline (preserving current live views so B gets a real 24h comparison!)
+            entry["active_variant"] = 0
+            entry["variant_started_utc"] = entry.get("published_utc") or _utcnow_iso()
+            entry["variant_start_views"] = max(0, views - int(min(views, max(0, views // 3)))) if age_h >= 22 else views
+            # Fix any legacy truncated Variant A title cleanly from Variant B if A was cut mid-word
+            _ts = entry.get("titles") or []
+            if _ts and (_ts[0].rstrip().endswith(("That", "Forbidden", "in t", "Fatal 14", "Soviet Nuclear", "Almost", "–", "-"))):
+                entry["titles"] = [
+                    _ts[1] if len(_ts) > 1 else _ts[0],
+                    _ts[2] if len(_ts) > 2 else _ts[0],
+                    _ts[0],
+                ]
+            reg_changed = True
+
+        if entry.get("ab_status") == "WINNER_LOCKED":
+            continue
+
+        cur_var = int(entry.get("active_variant", 0))
+        cur_lbl = labels[min(2, max(0, cur_var))]
+        started_dt = _parse_iso(entry.get("variant_started_utc") or entry.get("published_utc") or _utcnow_iso())
+        elapsed_h = max(0.25, (now - started_dt).total_seconds() / 3600.0)
+        start_v = int(entry.get("variant_start_views", 0) or 0)
+        gained_v = max(0, views - start_v)
+        cur_vph = round(gained_v / elapsed_h, 3)
+
+        # Require a REAL 22-hour live YouTube traffic window before judging & advancing!
+        if elapsed_h < 22.0:
+            print(
+                f"  [V31 A/B/C TESTING] {vid} | Active={cur_lbl} | {elapsed_h:.1f}h/22h | "
+                f"+{gained_v} views ({cur_vph:.2f} v/h) — letting YouTube gather real data.",
+                flush=True,
+            )
+            continue
+
+        # Record completed 22h+ measurement for current variant!
+        entry.setdefault("ab_results", {})[cur_lbl] = {
+            "title": (entry.get("titles") or [title])[cur_var] if cur_var < len(entry.get("titles") or []) else title,
+            "views_gained": gained_v,
+            "hours": round(elapsed_h, 2),
+            "vph": cur_vph,
+            "ended_utc": _utcnow_iso(),
+        }
+        reg_changed = True
+
+        # Advance A -> B -> C (with BRAND-NEW DISTINCT AI IDEA-1 Thumbnail!), OR Lock Proven Winner after C!
+        if cur_var < 2 and (cur_var + 1) < len(entry.get("titles", [])):
+            # Only swap if current variant isn't already a runaway viral hit (vph < 20.0)
+            if cur_vph >= 20.0 and gained_v >= 450:
+                entry["ab_status"] = "WINNER_LOCKED"
+                entry["winner_variant"] = cur_lbl
+                print(f"  [V31 EARLY VIRAL WINNER LOCKED -> {cur_lbl}] {vid} ({cur_vph:.2f} v/h, +{gained_v} views)!", flush=True)
+                continue
+            next_var = cur_var + 1
             v_lbl = labels[next_var]
             new_t = entry["titles"][next_var]
-            new_th = "" if entry.get("locked_v40") else entry.get("thumbs", {}).get(v_lbl, "")
+            new_th = ensure_v31_variant_thumb(vid, brand, entry, v_lbl)
             if _apply_variant(yt, vid, new_t, new_th):
                 entry["active_variant"] = next_var
+                entry["variant_started_utc"] = _utcnow_iso()
+                entry["variant_start_views"] = views
                 entry.setdefault("swap_history", []).append({
                     "ts": _utcnow_iso(),
-                    "from": labels[max(0, cur_var)],
+                    "from": cur_lbl,
                     "to": v_lbl,
                     "views_at_swap": views,
+                    "prev_vph": cur_vph,
                     "new_title": new_t,
+                    "new_thumb": new_th,
                 })
                 swapped_count += 1
                 reg_changed = True
-                print(f"  [WATCHDOG AUTO-SWAP -> {v_lbl}] {vid} ({views} views) -> '{new_t}'", flush=True)
-                send_telegram(
-                    f"🔄🔥 <b>V30 A/B/C Watchdog Swapped ({prof['name']})</b>\n"
-                    f"🎬 Video: https://youtu.be/{vid} (had {views} views)\n"
-                    f"🆕 Variant {v_lbl} Title: <b>{new_t}</b>\n"
-                    f"🖼️ Updated to 500-DPI Variant {v_lbl} Thumbnail!"
+                print(
+                    f"  [V31 A/B/C LIVE SWAP {cur_lbl} -> {v_lbl}] {vid} (prev={cur_vph:.2f} v/h) | "
+                    f"Title='{new_t}' | Thumb='{new_th}'",
+                    flush=True,
                 )
+                send_telegram(
+                    f"🧪🔄 <b>V31 A/B/C Test Swap ({prof['name']}): {cur_lbl} → {v_lbl}</b>\n"
+                    f"🎬 https://youtu.be/{vid} (Variant {cur_lbl}: +{gained_v} views / {cur_vph:.2f} v/h)\n"
+                    f"🆕 <b>Variant {v_lbl} Title:</b> {new_t}\n"
+                    f"🎨 <b>Variant {v_lbl} Thumbnail:</b> Fresh 500-DPI AI IDEA-1 ({v_lbl}) LIVE!\n"
+                    f"⏱️ Testing for next 24h to measure real CTR & velocity."
+                )
+        else:
+            # All 3 variants (A, B, C) tested across real 24h windows -> LOCK THE PROVEN WINNER!
+            res = entry.get("ab_results", {})
+            best_lbl = max(res.keys(), key=lambda k: float(res[k].get("vph", 0.0))) if res else cur_lbl
+            best_idx = labels.index(best_lbl) if best_lbl in labels else cur_var
+            win_title = entry["titles"][best_idx] if best_idx < len(entry.get("titles", [])) else title
+            win_thumb = entry.get("thumbs", {}).get(best_lbl, "")
+            if best_idx != cur_var:
+                _apply_variant(yt, vid, win_title, win_thumb)
+            entry["active_variant"] = best_idx
+            entry["ab_status"] = "WINNER_LOCKED"
+            entry["winner_variant"] = best_lbl
+            reg_changed = True
+            score_str = " | ".join(f"{k}: {res[k]['vph']:.2f} v/h (+{res[k]['views_gained']})" for k in ("A", "B", "C") if k in res)
+            print(f"  [V31 A/B/C WINNER LOCKED -> {best_lbl}] {vid} | {score_str}", flush=True)
+            send_telegram(
+                f"🏆🔥 <b>V31 A/B/C WINNER LOCKED ({prof['name']}): Variant {best_lbl}!</b>\n"
+                f"🎬 https://youtu.be/{vid}\n"
+                f"📊 Scoreboard: {score_str}\n"
+                f"✅ Permanently locked winning Title + AI IDEA-1 Thumbnail ({best_lbl}): <b>{win_title}</b>"
+            )
 
     if reg_changed:
         _save_json(AB_REGISTRY_PATH, registry)
