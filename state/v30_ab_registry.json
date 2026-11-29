@@ -79,7 +79,7 @@
       "B": "state/v30_ab/38E1tY_YJuE/thumb_B.jpg",
       "C": "state/v30_ab/38E1tY_YJuE/thumb_C.jpg"
     },
-    "active_variant": 1,
+    "active_variant": 2,
     "debate_comment_posted": true,
     "swap_history": [
       {
@@ -95,6 +95,13 @@
         "to": "B",
         "views_at_swap": 27,
         "new_title": "Secret $500M Ship Hid the Cold War's Biggest Heist"
+      },
+      {
+        "ts": "2026-11-29T09:37:15Z",
+        "from": "B",
+        "to": "C",
+        "views_at_swap": 27,
+        "new_title": "Could a 1974 Ship Lift a Nuclear Sub?"
       }
     ]
   },
@@ -112,7 +119,7 @@
       "B": "state/v30_ab/3Vo8RHfifHc/thumb_B.jpg",
       "C": "state/v30_ab/3Vo8RHfifHc/thumb_C.jpg"
     },
-    "active_variant": 1,
+    "active_variant": 2,
     "debate_comment_posted": true,
     "swap_history": [
       {
@@ -128,6 +135,13 @@
         "to": "B",
         "views_at_swap": 106,
         "new_title": "The Hidden Struggles Behind Soviet Propaganda"
+      },
+      {
+        "ts": "2026-11-29T09:37:19Z",
+        "from": "B",
+        "to": "C",
+        "views_at_swap": 106,
+        "new_title": "Did Soviet Kids Really Share One Bedroom?"
       }
     ]
   }
