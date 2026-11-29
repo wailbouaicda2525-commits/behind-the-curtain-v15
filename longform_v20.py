@@ -906,13 +906,13 @@ def main():
         print("YOUTUBE CHAPTERS:\n" + "\n".join(chapter_lines))
 
 
-if __name__ == "__main__":
-    main()
-
-
 def _empire_v30_boost() -> str:
     try:
         from empire_brain_core import get_brain_prompt_boost
         return get_brain_prompt_boost()
     except Exception:
         return ""
+
+
+if __name__ == "__main__":
+    main()
