@@ -455,7 +455,7 @@ def ensure_v31_variant_thumb(vid: str, brand: str, entry: Dict[str, Any], v_lbl:
         # Safe fallback: never downgrade to an ugly template — reuse Variant A cleanly if GPU cluster is down
         return entry.get("thumbs", {}).get("A", "")
 
-    l_txt, r_txt = split_idea1_headline(t_for_var, "EXPOSED" if v_lbl == "C" else "SECRET", fallback_title=topic_base)
+    l_txt, r_txt = split_idea1_headline(t_for_var, fallback_title=topic_base)
     out_jpg = out_dir / f"thumb_{v_lbl}_v31.jpg"
     if v_lbl == "B":
         render_idea1_thumbnail(gen, l_txt, r_txt, out_jpg, left_color=(255, 232, 42), box_bg=(224, 24, 24), scrim_alpha=0.66)
