@@ -1,14 +1,18 @@
 {
   "brand": "behind_the_curtain",
-  "updated_utc": "2026-11-29T08:23:28Z",
+  "updated_utc": "2026-11-29T08:28:41Z",
   "source_short_id": "UFASu1GdEXU",
   "source_short_title": "They Never Left Alcatraz: The Impossible Escape #Shorts",
   "source_short_views": 1113,
-  "source_short_vpd": 724.2,
+  "source_short_vpd": 722.5,
   "consumed": false,
-  "wiki_or_topic_keyword": "They Never Left Alcatraz: The Impossible",
-  "expanded_angle": "Full 15-minute deep dive expanding our hit Short: They Never Left Alcatraz: The Impossible Escape #Shorts",
-  "cold_open_12s_script": "",
-  "titles_abc": [],
-  "bridge_comment_for_short": "🔥 You loved this Short — watch the FULL 15-Minute Deep-Dive Episode right here: {LONG_URL}"
+  "wiki_or_topic_keyword": "Alcatraz 1962 Escape",
+  "expanded_angle": "Explore the meticulous engineering, covert communications, and CIA-era surveillance that enabled Frank Morris and the Anglin brothers to craft an audacious breakout, and examine newly declassified documents that suggest possible government involvement. The documentary also contrasts the escape myth with forensic oceanography and modern investigative techniques to determine whether the fugitives truly survived the Bay’s treacherous waters.",
+  "cold_open_12s_script": "On a foggy June night in 1962, three inmates vanished from the \"Rock,\" leaving only paper‑mâché heads behind—was it a flawless escape or a clever illusion? The truth may rewrite prison history.",
+  "titles_abc": [
+    "Alcatraz 1962: The Great Escape Uncovered",
+    "Inside the Ducts: How Morris & Anglins Vanished",
+    "Beyond the Legend: Truth Behind Alcatraz's Escape"
+  ],
+  "bridge_comment_for_short": "Can't miss the full deep‑dive into the Alcatraz mystery—watch now! {LONG_URL}"
 }

@@ -2,11 +2,11 @@
   "nIC1ZnfUyrk": {
     "brand": "behind_the_curtain",
     "published_utc": "2026-11-28T22:19:26Z",
-    "original_title": "The 5 Minutes That Saved The World: The Nuclear False Alarm (1983)",
+    "original_title": "The 5 Minutes That Saved The World: The Nuclear",
     "titles": [
-      "The 5 Minutes That Saved The World: The Nuclear",
-      "The Truth Behind The 5 Minutes That Saved The World:",
-      "How The 5 Minutes That Saved The World: The Nuclear Ch"
+      "What If 5 Minutes Had Ended Humanity?",
+      "The Near-Atomic Disaster No One Knew About",
+      "1983: 5 MINUTES THAT COULD HAVE KILLED US?"
     ],
     "thumbs": {
       "A": "state/v30_ab/nIC1ZnfUyrk/thumb_A.jpg",
@@ -17,22 +17,22 @@
     "debate_comment_posted": true,
     "swap_history": [
       {
-        "ts": "2026-11-29T08:23:35Z",
+        "ts": "2026-11-29T08:28:48Z",
         "from": "PRE_V30",
         "to": "A",
         "views_at_swap": 12,
-        "new_title": "The 5 Minutes That Saved The World: The Nuclear"
+        "new_title": "What If 5 Minutes Had Ended Humanity?"
       }
     ]
   },
   "BEd7cVf__bk": {
     "brand": "behind_the_curtain",
     "published_utc": "2026-11-26T14:16:10Z",
-    "original_title": "The CIA’s Secret Tunnel Beneath Soviet Berlin – Operation Gold Exposed",
+    "original_title": "The CIA’s Secret Tunnel Beneath Soviet Berlin –",
     "titles": [
-      "The CIA’s Secret Tunnel Beneath Soviet Berlin –",
-      "The Truth Behind The CIA’s Secret Tunnel Beneath Sovi",
-      "How The CIA’s Secret Tunnel Beneath Soviet Berlin – Ch"
+      "CIA’s Secret Berlin Tunnel: Spying the Soviets",
+      "If the Tunnel Was Exposed: Berlin’s Hidden War",
+      "1956: How Deep Was the CIA’s Berlin Tunnel?"
     ],
     "thumbs": {
       "A": "state/v30_ab/BEd7cVf__bk/thumb_A.jpg",
@@ -43,18 +43,18 @@
     "debate_comment_posted": true,
     "swap_history": [
       {
-        "ts": "2026-11-29T08:23:41Z",
+        "ts": "2026-11-29T08:28:56Z",
         "from": "PRE_V30",
         "to": "A",
         "views_at_swap": 7,
-        "new_title": "The CIA’s Secret Tunnel Beneath Soviet Berlin –"
+        "new_title": "CIA’s Secret Berlin Tunnel: Spying the Soviets"
       }
     ]
   },
   "38E1tY_YJuE": {
     "brand": "behind_the_curtain",
     "published_utc": "2026-11-26T08:50:09Z",
-    "original_title": "The $500M CIA Ship Built to Steal a Soviet Nuclear Sub (1974)",
+    "original_title": "The $500M CIA Ship Built to Steal a Soviet Nuclear",
     "titles": [
       "The $500M CIA Ship Built to Steal a Soviet Nuclear",
       "The Truth Behind The $500M CIA Ship Built to Steal a",
@@ -69,7 +69,7 @@
     "debate_comment_posted": true,
     "swap_history": [
       {
-        "ts": "2026-11-29T08:23:48Z",
+        "ts": "2026-11-29T08:29:00Z",
         "from": "PRE_V30",
         "to": "A",
         "views_at_swap": 27,
@@ -91,8 +91,16 @@
       "B": "state/v30_ab/3Vo8RHfifHc/thumb_B.jpg",
       "C": "state/v30_ab/3Vo8RHfifHc/thumb_C.jpg"
     },
-    "active_variant": 0,
+    "active_variant": 1,
     "debate_comment_posted": true,
-    "swap_history": []
+    "swap_history": [
+      {
+        "ts": "2026-11-29T08:29:04Z",
+        "from": "A",
+        "to": "B",
+        "views_at_swap": 106,
+        "new_title": "The Truth Behind What Daily Life Was Really Like in t"
+      }
+    ]
   }
 }
