@@ -472,9 +472,9 @@ def craft_abc_package(brand: str, raw_title: str, summary: str) -> Dict[str, Any
         "Return strict JSON with:\n"
         "{\n"
         '  "titles": [\n'
-        '    "Complete <= 52 char curiosity-gap title (NO prefixes, NO trailing cutoffs)",\n'
-        '    "Complete <= 52 char stakes/secret title (NO prefixes, NO trailing cutoffs)",\n'
-        '    "Complete <= 52 char punchy question or year title (NO prefixes, NO trailing cutoffs)"\n'
+        '    "Complete 40-54 char vivid insider/everyday-life shock title (e.g. What Life Was ACTUALLY Like Inside... — NO vague clichés, NO textbook trivia questions)",\n'
+        '    "Complete 40-54 char high-stakes survival/consequence title with concrete nouns (e.g. Why Surviving ... Was Nearly Impossible — NO boring quiz questions)",\n'
+        '    "Complete 40-54 char shocking secret/scale reveal title with specific entity/price/place (NEVER generic like How One Morning Changed a Nation)"\n'
         '  ],\n'
         '  "thumb_hook_a": "2-4 ALL-CAPS WORDS max <= 22 chars for Netflix close-up thumb",\n'
         '  "thumb_hook_b": "2-4 ALL-CAPS WORDS max <= 22 chars for Split-Reveal contrast thumb",\n'
@@ -922,7 +922,7 @@ def on_longform_published(
     total_dur_sec: float = 720.0,
     timed_segments: Optional[List[Tuple[float, float, str]]] = None,
     privacy: str = "public",
-    upload_wave1_teaser: bool = True,
+    upload_wave1_teaser: bool = False,  # Pure Long-Form mode: keep channel 100% focused on Long-Form Browse!
 ) -> Dict[str, Any]:
     """Single unified V30 post-upload superpower called by BTC, HU, LMS, and WBV!"""
     out: Dict[str, Any] = {"video_id": video_id, "brand": brand}

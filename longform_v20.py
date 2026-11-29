@@ -103,7 +103,7 @@ VIRAL CTR THUMBNAIL + TITLE SYNERGY RULES:
 
 Return ONLY valid JSON:
 {
-  "video_title": "Ultra-CTR US YouTube Title 38-54 chars STRICT MAX (complete words, irresistible curiosity gap, never cut off on mobile)",
+  "video_title": "Ultra-CTR US YouTube Browse Title 40-54 chars STRICT MAX — MUST use vivid concrete stakes or everyday-life shock (e.g. 'What Life Was ACTUALLY Like Inside...', 'Why Surviving ... Was Nearly Impossible', 'The Terrifying Truth About...'). STRICTLY FORBID vague clichés ('Changed the Fate of a Nation') or boring textbook quiz questions ('1956: How Deep Was...')!",
   "thumb_white": "FIRST 1-3 SHORT WHITE WORDS <= 16 chars (ALL CAPS, e.g. 'THE CIA STOLE A' or '3 SECONDS TO')",
   "thumb_red": "1-2 EXPLOSIVE POWER WORDS <= 13 chars (ALL CAPS, e.g. 'SOVIET SUB' or 'EXTINCTION')",
   "thumb_stamp": "SHORT ARCHIVAL STAMP <= 16 chars (ALL CAPS, e.g. 'CIA ARCHIVE' or 'DECLASSIFIED')",
@@ -206,21 +206,16 @@ def _fetch_linked_titles(wiki_title, limit=10):
 
 
 def compute_adaptive_chapters(sections, forced_chapters=0):
+    # High-Retention 11-14 Min Long-Form Sweet Spot (5-7 punchy chapters = higher AVD & Browse push!)
     if forced_chapters and forced_chapters >= 3:
-        return min(16, forced_chapters)
+        return min(10, forced_chapters)
     total_chars = sum(len(b) for _, b in sections)
     n_sec = len(sections)
-    if total_chars >= 45000 and n_sec >= 12:
-        return 14  # ~26-29 min epic
-    if total_chars >= 32000 and n_sec >= 10:
-        return 12  # ~22-25 min epic
-    if total_chars >= 22000 and n_sec >= 8:
-        return 10  # ~18-21 min deep doc
-    if total_chars >= 14000 and n_sec >= 6:
-        return 9   # ~16-19 min deep doc
-    if total_chars >= 8000:
-        return 8   # ~14-16 min focused doc
-    return 7       # ~12-14 min focused dossier
+    if total_chars >= 28000 and n_sec >= 8:
+        return 7  # ~12-14 min high-retention cinema doc
+    if total_chars >= 14000 and n_sec >= 5:
+        return 6  # ~11-12 min high-retention doc
+    return 5      # ~9-11 min ultra-tight dossier
 
 
 def scout_deep_documentary_v20(cfg, topic_override=None, forced_chapters=0, history_path="state/longform_log.json", work_dir="/tmp/v20_longform"):
