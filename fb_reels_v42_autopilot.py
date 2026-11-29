@@ -110,7 +110,7 @@ def main() -> int:
 
     dry = args.dry_run or (os.environ.get("DRY_RUN", "false").lower() == "true")
     if args.jitter_max_sec > 0 and not dry:
-        delay = random.randint(35, max(40, args.jitter_max_sec))
+        delay = random.randint(90, max(120, args.jitter_max_sec))
         print(f"[FB WARM-UP JITTER] Waiting {delay}s for organic human cadence...", flush=True)
         time.sleep(delay)
 

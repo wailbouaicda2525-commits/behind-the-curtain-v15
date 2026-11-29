@@ -41,8 +41,21 @@ concurrency:
 jobs:
   publish-fb-engagement:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
+      - name: Human Anti-Bot Random Timing Jitter (60s-360s)
+        shell: python3 {0}
+        env:
+          DRY_FLAG: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          import os, random, time
+          if str(os.environ.get('DRY_FLAG', 'false')).lower() in ('1', 'true', 'yes'):
+              print('[HUMAN JITTER] Dry-run mode — skipping delay.')
+          else:
+              d = random.randint(60, 360)
+              print(f'[HUMAN JITTER] Organic anti-bot delay: sleeping {d}s ({d/60:.1f} min)...', flush=True)
+              time.sleep(d)
+
       - name: Checkout repository
         uses: actions/checkout@v4
 

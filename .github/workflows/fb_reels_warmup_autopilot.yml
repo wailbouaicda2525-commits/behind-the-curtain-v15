@@ -78,10 +78,10 @@ jobs:
 
           if mode != "auto":
               run_now = "true"
-              jitter = "0"
+              jitter = "180"
               phase = f"MANUAL FORCE REEL (slot={slot} UTC)"
           else:
-              jitter = "240"
+              jitter = "480"
               if day_num <= 5:
                   allowed = {'16:15'}
                   phase = f"Stage 1 Cold Warm-Up (Day {day_num}/5 — Nov 29-Dec 4: 1 Reel/day)"
