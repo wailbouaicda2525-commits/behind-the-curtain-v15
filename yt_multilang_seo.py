@@ -133,26 +133,27 @@ def _groq_translate_batch(
         "Content-Type": "application/json",
         "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36",
     }
-    payload = {
-        "model": GROQ_MODEL,
-        "temperature": 0.3,
-        "max_tokens": 4500,
-        "response_format": {"type": "json_object"},
-        "messages": [
-            {"role": "system", "content": "Return strictly valid JSON containing EVERY requested language key."},
-            {"role": "user", "content": prompt},
-        ],
-    }
-
+    models = ("openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b")
     for attempt in range(3):
+        mdl = models[attempt % len(models)]
+        payload = {
+            "model": mdl,
+            "temperature": 0.3,
+            "max_tokens": 4500,
+            **({"reasoning_effort": "low"} if mdl.startswith("openai/gpt-oss") else {"response_format": {"type": "json_object"}}),
+            "messages": [
+                {"role": "system", "content": "Return strictly valid JSON containing EVERY requested language key. Output raw JSON only, no markdown."},
+                {"role": "user", "content": prompt},
+            ],
+        }
         try:
             r = requests.post(GROQ_URL, headers=headers, json=payload, timeout=55)
             if r.status_code == 429:
                 time.sleep(6 + attempt * 5)
                 continue
             if r.status_code >= 400:
-                print(f"[MULTILANG] Groq HTTP {r.status_code}: {r.text[:200]}", flush=True)
-                time.sleep(3)
+                print(f"[MULTILANG] Groq {mdl} HTTP {r.status_code}: {r.text[:200]}", flush=True)
+                time.sleep(2)
                 continue
             data = _extract_json_block(r.json()["choices"][0]["message"]["content"])
             if isinstance(data, dict) and data:

@@ -1,6 +1,9 @@
 name: Global 7-Language SEO Retroactive Localization
 
 on:
+  schedule:
+    # Daily post-quota-reset catchup (09:30 UTC = 10:30 DZ) — skips already-localized videos cleanly!
+    - cron: '30 9 * * *'
   workflow_dispatch:
     inputs:
       max_videos:
