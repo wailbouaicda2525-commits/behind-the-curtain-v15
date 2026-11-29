@@ -39,7 +39,7 @@
       "B": "state/v30_ab/BEd7cVf__bk/thumb_B.jpg",
       "C": "state/v30_ab/BEd7cVf__bk/thumb_C.jpg"
     },
-    "active_variant": 0,
+    "active_variant": 1,
     "debate_comment_posted": true,
     "swap_history": [
       {
@@ -48,6 +48,13 @@
         "to": "A",
         "views_at_swap": 7,
         "new_title": "CIA’s Secret Berlin Tunnel: Spying the Soviets"
+      },
+      {
+        "ts": "2026-11-29T08:30:35Z",
+        "from": "A",
+        "to": "B",
+        "views_at_swap": 7,
+        "new_title": "If the Tunnel Was Exposed: Berlin’s Hidden War"
       }
     ]
   },
@@ -56,9 +63,9 @@
     "published_utc": "2026-11-26T08:50:09Z",
     "original_title": "The $500M CIA Ship Built to Steal a Soviet Nuclear",
     "titles": [
-      "The $500M CIA Ship Built to Steal a Soviet Nuclear",
-      "The Truth Behind The $500M CIA Ship Built to Steal a",
-      "How The $500M CIA Ship Built to Steal a Soviet Nucle C"
+      "The $500M CIA Ship That Could Lift a Sunken Sub",
+      "Secret $500M Ship Hid the Cold War's Biggest Heist",
+      "Could a 1974 Ship Lift a Nuclear Sub?"
     ],
     "thumbs": {
       "A": "state/v30_ab/38E1tY_YJuE/thumb_A.jpg",
@@ -69,37 +76,37 @@
     "debate_comment_posted": true,
     "swap_history": [
       {
-        "ts": "2026-11-29T08:29:00Z",
+        "ts": "2026-11-29T08:30:41Z",
         "from": "PRE_V30",
         "to": "A",
         "views_at_swap": 27,
-        "new_title": "The $500M CIA Ship Built to Steal a Soviet Nuclear"
+        "new_title": "The $500M CIA Ship That Could Lift a Sunken Sub"
       }
     ]
   },
   "3Vo8RHfifHc": {
     "brand": "behind_the_curtain",
     "published_utc": "2026-11-25T21:46:17Z",
-    "original_title": "What Daily Life Was Really Like in the Soviet Union (1950–1985)",
+    "original_title": "The Truth Behind What Daily Life Was Really Like in t",
     "titles": [
-      "What Daily Life Was Really Like in the Soviet Union",
-      "The Truth Behind What Daily Life Was Really Like in t",
-      "How What Daily Life Was Really Like in the Soviet Un C"
+      "Inside Soviet Homes: Daily Life 1950‑1985",
+      "The Hidden Struggles Behind Soviet Propaganda",
+      "Did Soviet Kids Really Share One Bedroom?"
     ],
     "thumbs": {
       "A": "state/v30_ab/3Vo8RHfifHc/thumb_A.jpg",
       "B": "state/v30_ab/3Vo8RHfifHc/thumb_B.jpg",
       "C": "state/v30_ab/3Vo8RHfifHc/thumb_C.jpg"
     },
-    "active_variant": 1,
+    "active_variant": 0,
     "debate_comment_posted": true,
     "swap_history": [
       {
-        "ts": "2026-11-29T08:29:04Z",
-        "from": "A",
-        "to": "B",
+        "ts": "2026-11-29T08:30:48Z",
+        "from": "PRE_V30",
+        "to": "A",
         "views_at_swap": 106,
-        "new_title": "The Truth Behind What Daily Life Was Really Like in t"
+        "new_title": "Inside Soviet Homes: Daily Life 1950‑1985"
       }
     ]
   }
