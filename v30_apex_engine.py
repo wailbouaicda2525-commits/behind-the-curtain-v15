@@ -199,11 +199,11 @@ def send_telegram(text: str) -> None:
         print(f"[V30 TG WARN] {exc}", flush=True)
 
 
-def call_groq_json(system_prompt: str, user_prompt: str, max_tokens: int = 1200) -> Optional[Dict[str, Any]]:
+def call_groq_json(system_prompt: str, user_prompt: str, max_tokens: int = 2400) -> Optional[Dict[str, Any]]:
     api_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not api_key:
         return None
-    for model in ("openai/gpt-oss-120b", "llama-3.3-70b-versatile"):
+    for model in ("openai/gpt-oss-120b", "qwen/qwen3-32b"):
         try:
             r = requests.post(
                 "https://api.groq.com/openai/v1/chat/completions",
@@ -211,12 +211,11 @@ def call_groq_json(system_prompt: str, user_prompt: str, max_tokens: int = 1200)
                 json={
                     "model": model,
                     "messages": [
-                        {"role": "system", "content": system_prompt},
+                        {"role": "system", "content": system_prompt + " Output STRICT valid JSON only, no markdown fences."},
                         {"role": "user", "content": user_prompt},
                     ],
-                    "temperature": 0.72,
-                    "max_tokens": max_tokens,
-                    "response_format": {"type": "json_object"},
+                    "temperature": 0.65,
+                    "max_tokens": max(2400, max_tokens),
                 },
                 timeout=35,
             )
@@ -590,6 +589,7 @@ def ensure_and_add_to_playlist(yt, brand: str, video_id: str) -> Optional[str]:
             if p["snippet"]["title"].strip().lower() == pl_title.lower():
                 pl_id = p["id"]
                 break
+        just_created = False
         if not pl_id:
             created = yt.playlists().insert(
                 part="snippet,status",
@@ -599,11 +599,14 @@ def ensure_and_add_to_playlist(yt, brand: str, video_id: str) -> Optional[str]:
                 },
             ).execute()
             pl_id = created["id"]
+            just_created = True
             print(f"[V30 PLAYLIST CREATED] '{pl_title}' -> {pl_id}", flush=True)
+            time.sleep(2.5)
 
-        # Check if video already inside playlist
-        items = yt.playlistItems().list(part="contentDetails", playlistId=pl_id, maxResults=50).execute().get("items", [])
-        existing_vids = {it["contentDetails"]["videoId"] for it in items}
+        existing_vids = set()
+        if not just_created:
+            items = yt.playlistItems().list(part="contentDetails", playlistId=pl_id, maxResults=50).execute().get("items", [])
+            existing_vids = {it["contentDetails"]["videoId"] for it in items}
         if video_id not in existing_vids:
             yt.playlistItems().insert(
                 part="snippet",
@@ -1179,13 +1182,19 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
         views = int(v.get("statistics", {}).get("viewCount", 0) or 0)
         pub_dt = _parse_iso(sn["publishedAt"])
         age_h = max(0.5, (now - pub_dt).total_seconds() / 3600.0)
+        if age_h > 1080:
+            continue  # Never touch legacy videos older than 45 days!
         vph = views / age_h
 
         # Ensure EVERY long-form video sits inside the flagship Auto-Binge Playlist!
         ensure_and_add_to_playlist(yt, brand, vid)
 
-        # Enroll unregistered existing Long-Form videos (Retro-Booster!)
-        if vid not in registry:
+        # Enroll unregistered existing Long-Form videos (or refresh fallback-truncated titles during retro_boost!)
+        _needs_refresh = (
+            retro_boost and vid in registry and views < 60
+            and registry[vid].get("titles", [""])[0].rstrip().endswith(("–", "-", ":", "The Nuclear", "D-Day's Hidden", "Fatal 14", "Nearly Aborted", "Soviet Nuclear"))
+        )
+        if vid not in registry or _needs_refresh:
             print(f"[V30 ENROLL LONG-FORM] {vid} | {views} views ({age_h:.1f}h old) | '{title}'", flush=True)
             # Grab existing thumbnail as high-res base canvas
             src_img_path = None
@@ -1202,7 +1211,8 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
                     except Exception:
                         pass
 
-            pkg = craft_abc_package(brand, title, desc[:450])
+            orig_for_llm = registry[vid].get("original_title", title) if vid in registry else title
+            pkg = craft_abc_package(brand, orig_for_llm, desc[:450])
             ab_thumbs = generate_abc_thumbnails(
                 src_img_path, brand, pkg["thumb_hook_a"], pkg["thumb_hook_b"], pkg["thumb_stat_c"], AB_DIR / vid,
                 clean_existing_text=True,
@@ -1221,7 +1231,10 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
                 "debate_comment_posted": False,
                 "swap_history": [],
             }
-            if post_debate_comment(yt, vid, pkg["debate_comment"]):
+            already_commented = (vid in registry and registry[vid].get("debate_comment_posted"))
+            if already_commented:
+                entry["debate_comment_posted"] = True
+            elif post_debate_comment(yt, vid, pkg["debate_comment"]):
                 entry["debate_comment_posted"] = True
 
             # Immediate Retro-Boost for sleeping long-form videos (< 60 views)!
