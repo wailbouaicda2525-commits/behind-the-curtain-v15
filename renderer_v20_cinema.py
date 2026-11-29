@@ -542,7 +542,7 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
         midroll_ad.alpha_composite(book_3d_mini, (26, (mh_a - book_3d_mini.height) // 2))
     tx_m = 202 if vertical else 188
     mdr.rounded_rectangle([tx_m, 22, tx_m + 410, 52], radius=6, fill=(198, 26, 34, 255))
-    mdr.text((tx_m + 205, 37), "OFFICIAL BOOK  •  COMING SOON TO AMAZON", fill=(255, 252, 248, 255), font=load_font(FONT_MONO, 16, 700), anchor="mm")
+    mdr.text((tx_m + 205, 37), "OFFICIAL BOOK  •  OUT NOW ON AMAZON KINDLE", fill=(255, 252, 248, 255), font=load_font(FONT_MONO, 16, 700), anchor="mm")
     mdr.text((tx_m, 82), book_title_str, fill=(248, 208, 86, 255), font=load_font(FONT_SANS, 34 if vertical else 30, 800), anchor="lm")
     mdr.text((tx_m, 122), "86 FULL-COLOR PAGES  •  PAPERBACK & KINDLE", fill=(232, 236, 244, 250), font=load_font(FONT_MONO, 18 if vertical else 16, 700), anchor="lm")
     mdr.text((tx_m, 152), "UNSEALED ARCHIVES PRESS  •  LAUNCHING SOON", fill=(166, 178, 198, 230), font=load_font(FONT_MONO, 15, 700), anchor="lm")
@@ -567,7 +567,7 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
         odr.text((cw_o // 2, 686), book_sub_str, fill=(224, 226, 232, 250), font=f_m20, anchor="mm")
         odr.text((cw_o // 2, 738), "86 FULL-COLOR PAGES  •  PAPERBACK & KINDLE", fill=(178, 190, 212, 245), font=f_m20, anchor="mm")
         odr.rounded_rectangle([90, 794, cw_o - 90, 888], radius=14, fill=(226, 32, 40, 255), outline=(248, 208, 86, 255), width=3)
-        odr.text((cw_o // 2, 841), "COMING SOON TO AMAZON", fill=(255, 252, 248, 255), font=load_font(FONT_SANS, 29, 800), anchor="mm")
+        odr.text((cw_o // 2, 841), "OUT NOW ON AMAZON KINDLE", fill=(255, 252, 248, 255), font=load_font(FONT_SANS, 29, 800), anchor="mm")
         odr.text((cw_o // 2, 944), "PAPERBACK & KINDLE  •  LAUNCHING SOON", fill=(248, 208, 86, 255), font=f_m20, anchor="mm")
         odr.text((cw_o // 2, 1004), f"UNSEALED ARCHIVES PRESS  •  {brand}", fill=(166, 174, 192, 235), font=f_m18, anchor="mm")
     else:
@@ -583,7 +583,7 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
         odr.text((rx, 268), book_sub_str, fill=(235, 238, 244, 255), font=f_h3, anchor="lm")
         odr.text((rx, 328), "86 FULL-COLOR PAGES  •  25 ARCHIVAL PLATES  •  PAPERBACK & KINDLE", fill=(182, 192, 212, 245), font=f_m20, anchor="lm")
         odr.rounded_rectangle([rx, 392, rx + 820, 482], radius=14, fill=(226, 32, 40, 255), outline=(248, 208, 86, 255), width=3)
-        odr.text((rx + 410, 437), "COMING SOON TO AMAZON — PAPERBACK & KINDLE", fill=(255, 252, 248, 255), font=load_font(FONT_SANS, 32, 800), anchor="mm")
+        odr.text((rx + 410, 437), "AVAILABLE NOW ON AMAZON KINDLE • $8.99", fill=(255, 252, 248, 255), font=load_font(FONT_SANS, 32, 800), anchor="mm")
         odr.text((rx, 536), "2 OFFICIAL COLLECTOR'S EDITIONS  •  LAUNCHING SOON ON AMAZON", fill=(248, 208, 86, 255), font=f_m20, anchor="lm")
         odr.text((rx, 594), f"UNSEALED ARCHIVES PRESS  •  SUBSCRIBE TO {brand}", fill=(166, 174, 192, 235), font=f_m18, anchor="lm")
 
@@ -1940,7 +1940,7 @@ def render_midroll_book_commercial_16x9(mode, brand, voice_mp3, voice_dur, out_m
     f_cta = load_font(FONT_SANS, 27, 800)
 
     dr.rounded_rectangle([rx, 88, rx + 710, 142], radius=10, fill=(208, 26, 36, 255))
-    dr.text((rx + 355, 115), "OFFICIAL COLLECTOR'S EDITIONS  •  COMING SOON", fill=(255, 252, 248, 255), font=f_badge, anchor="mm")
+    dr.text((rx + 355, 115), "OFFICIAL COLLECTOR'S EDITIONS  •  OUT NOW", fill=(255, 252, 248, 255), font=f_badge, anchor="mm")
     dr.text((rx, 215), "OWN THE COMPLETE", fill=(250, 250, 248, 255), font=f_h1, anchor="lm")
     dr.text((rx, 286), "DECLASSIFIED ARCHIVES", fill=(248, 208, 86, 255), font=f_h1, anchor="lm")
     dr.text((rx, 368), f"BOOK 1: {main_title}", fill=(235, 238, 246, 255), font=f_h2, anchor="lm")
@@ -1948,7 +1948,7 @@ def render_midroll_book_commercial_16x9(mode, brand, voice_mp3, voice_dur, out_m
     dr.text((rx, 488), "172 FULL-COLOR PAGES  •  50 SECRET DOSSIERS  •  PAPERBACK & KINDLE", fill=(176, 190, 212, 245), font=f_sub, anchor="lm")
 
     dr.rounded_rectangle([rx, 552, rx + 870, 650], radius=16, fill=(226, 32, 40, 255), outline=(248, 208, 86, 255), width=3)
-    dr.text((rx + 435, 601), "COMING SOON TO AMAZON — PAPERBACK & KINDLE", fill=(255, 252, 248, 255), font=f_cta, anchor="mm")
+    dr.text((rx + 435, 601), "AVAILABLE NOW ON AMAZON KINDLE • $8.99", fill=(255, 252, 248, 255), font=f_cta, anchor="mm")
     dr.text((rx, 714), "LARGE-FORMAT FULL-COLOR PAPERBACK & KINDLE  •  LAUNCHING SOON", fill=(248, 208, 86, 255), font=f_sub, anchor="lm")
     dr.text((rx, 766), f"UNSEALED ARCHIVES PRESS  •  OFFICIAL SERIES OF {brand}", fill=(162, 174, 194, 235), font=load_font(FONT_MONO, 18, 700), anchor="lm")
 

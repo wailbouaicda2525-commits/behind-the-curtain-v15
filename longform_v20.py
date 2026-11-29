@@ -759,12 +759,12 @@ def main():
         "Enjoying this declassified investigation? Go deeper with our official collector's books, "
         "The Declassified Vault and History Unsealed. One hundred seventy-two full-color illustrated pages "
         "covering fifty hidden operations and historical turning points. "
-        "Coming soon to Amazon in full-color large-format paperback and Kindle editions. Subscribe so you do not miss the launch. "
+        "Available right now on Amazon Kindle for $8.99, or read free with Kindle Unlimited. Grab both books using the Amazon links in the description below. "
         "Now, back to the investigation."
     ) if is_btc else (
         "Enjoying this deep historical investigation? Own the full collector's archive with our two official illustrated books, "
         "History Unsealed and The Declassified Vault. One hundred seventy-two full-color pages packed with fifty archival stories. "
-        "Coming soon to Amazon in full-color large-format paperback and Kindle editions. Subscribe so you do not miss the launch. "
+        "Available right now on Amazon Kindle for $8.99, or read free with Kindle Unlimited. Grab both books using the Amazon links in the description below. "
         "Now, let's return to the story."
     )
     ad_mp3 = os.path.join(ad_dir, "ad_voice.mp3")
@@ -792,7 +792,7 @@ def main():
     for idx in range(total_ch):
         if idx == mid_idx:
             chapter_mp4s.append(ad_mp4)
-            chapter_lines.append(f"{fmt_ts(cursor_t)} Official Illustrated Collector's Books (Coming Soon to Amazon)")
+            chapter_lines.append(f"{fmt_ts(cursor_t)} Official Illustrated Collector's Books (Available Now on Amazon Kindle)")
             cursor_t += ad_actual_d
         ch_mp4, actual_d, ch_title = results[idx]
         chapter_mp4s.append(ch_mp4)
