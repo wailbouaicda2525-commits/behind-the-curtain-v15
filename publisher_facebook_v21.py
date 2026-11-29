@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
 """
-V21 EMPIRE FACEBOOK PUBLISHER — publisher_facebook_v21.py
-100% Direct Meta Graph API v24.0 Publisher ($0/mo, ZERO Buffer!) for Behind The Curtain & History Unsealed:
-  1) Facebook Reels (9:16 Cinema Shorts -> /{page_id}/video_reels 3-phase rupload + V21 cover)
-  2) Facebook Watch Long-Form Documentaries (16:9 12-30m MP4 -> chunked graph-video upload + V21 thumb)
-  3) Facebook 1080x1350 Suspense Teaser Posters (/{page_id}/photos)
-  4) Facebook 4-Slide 1080x1350 Archival Dossier Carousels (/{page_id}/photos + /feed)
-  5) Facebook Viral History Debate Text Polls (/{page_id}/feed)
+V21 FACEBOOK PUBLISHER — publisher_facebook_v21.py
+Direct Meta Graph API v24.0 publisher for Behind The Curtain and History Unsealed.
+Owner policy: scheduled Facebook Reels warm-up only. Long-form videos, photos,
+carousels, and text posts are hard-blocked even though legacy helpers are retained.
 """
 import json
 import os
@@ -161,6 +158,7 @@ def upload_fb_long_video(mp4_path: str | Path, title: str, description: str, thu
 
 
 def publish_fb_photo_post(image_path: str | Path, caption: str) -> Optional[str]:
+    assert_publish_unlocked("Facebook photo post")
     pid, tok = _fb_creds()
     if not (pid and tok):
         print("[FB PHOTO] Skipped (FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN secrets not set yet)", flush=True)
@@ -179,6 +177,7 @@ def publish_fb_photo_post(image_path: str | Path, caption: str) -> Optional[str]
 
 
 def publish_fb_carousel(image_paths: List[str | Path], caption: str) -> Optional[str]:
+    assert_publish_unlocked("Facebook carousel post")
     pid, tok = _fb_creds()
     if not (pid and tok):
         print("[FB CAROUSEL] Skipped (FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN secrets not set yet)", flush=True)
@@ -202,6 +201,7 @@ def publish_fb_carousel(image_paths: List[str | Path], caption: str) -> Optional
 
 
 def publish_fb_text_post(message: str) -> Optional[str]:
+    assert_publish_unlocked("Facebook text post")
     pid, tok = _fb_creds()
     if not (pid and tok):
         print("[FB TEXT] Skipped (FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN secrets not set yet)", flush=True)
@@ -231,7 +231,8 @@ def _ensure_vertical_reel_cover(thumb_path):
 
 
 def comment_on_fb_video(video_id: str, comment_text: str) -> Optional[str]:
-    """Post an engagement/book-link first comment on a published Facebook Reel (avoids main-caption link reach penalty!)."""
+    """Comment only on an owner-approved Reel; never create a separate Facebook post."""
+    assert_publish_unlocked("Facebook Reel comment")
     pid, tok = _fb_creds()
     if not (pid and tok and video_id and comment_text):
         return None

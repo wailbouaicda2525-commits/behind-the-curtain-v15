@@ -1,104 +1,96 @@
-name: Behind The Curtain — V42 Cinema Facebook Reels ONLY (4-Stage Page Warm-Up 1->2->3->4/Day • ZERO YT Shorts)
+name: Behind The Curtain — Facebook Reels ONLY (Owner-Approved Warm-Up 1->2->3/Day)
 
 on:
   schedule:
-    # 4-STAGE PROGRESSIVE FACEBOOK PAGE WARM-UP RAMP (anchor: 2026-11-29):
-    #   - Stage 1 (Days 0-5:   Nov 29 - Dec 04): 1 FB Reel / day  (slot 16:15 UTC — Safe Cold-Page Warm-Up)
-    #   - Stage 2 (Days 6-12:  Dec 05 - Dec 11): 2 FB Reels / day (slots 16:15, 20:15 UTC — Level-Up #1)
-    #   - Stage 3 (Days 13-20: Dec 12 - Dec 19): 3 FB Reels / day (slots 12:15, 16:15, 20:15 UTC — Level-Up #2)
-    #   - Stage 4 (Day  21+:   Dec 20 onward):   4 FB Reels / day (slots 12:15, 16:15, 20:15, 00:15 UTC — Full Pro Cruise)
-    - cron: '15 12 * * *'
-    - cron: '15 16 * * *'
-    - cron: '15 20 * * *'
-    - cron: '15 0 * * *'
+    # Universal cautious Facebook warm-up, anchored 2026-11-30:
+    #   Days 1-7   (Nov 30-Dec 06): 1 Reel/day
+    #   Days 8-14  (Dec 07-Dec 13): 2 Reels/day
+    #   Day 15+    (Dec 14 onward): 3 Reels/day maximum
+    - cron: '15 12 * * *'  # 12:15 UTC / local Algeria +1
+    - cron: '15 16 * * *'  # 16:15 UTC / local Algeria +1
+    - cron: '15 20 * * *'  # 20:15 UTC / local Algeria +1
   workflow_dispatch:
     inputs:
-      mode:
-        description: "Gate mode: 'auto' (4-Stage Warm-Up 1->2->3->4/day) or 'force' (publish 1 Reel now)"
-        required: false
-        default: 'force'
-        type: choice
-        options:
-          - 'auto'
-          - 'force'
       topic:
-        description: 'Optional topic override'
+        description: 'Optional topic override (dry-run only for manual dispatch)'
         required: false
         default: ''
       dry_run:
-        description: 'Dry run only (render without publishing to Facebook)'
+        description: 'Manual dispatch is QA-only; render without publishing'
         required: false
-        default: 'false'
+        default: 'true'
         type: choice
         options:
-          - 'false'
           - 'true'
+          - 'false'
 
 permissions:
   contents: write
 
 concurrency:
-  group: btc-fb-reels-v42
+  group: btc-facebook-reels-warmup
   cancel-in-progress: false
 
 jobs:
-  publish_fb_cinema_reel:
+  publish_facebook_reel:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Evaluate 4-Stage Facebook Page Warm-Up Gate (1 -> 2 -> 3 -> 4 Reels/Day)
+      - name: Evaluate owner-approved Facebook Reels warm-up gate
         id: warmup
         shell: python3 {0}
         env:
-          EV_NAME: ${{ github.event_name }}
-          REQ_MODE: ${{ github.event.inputs.mode || 'auto' }}
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_EXPR: ${{ github.event.schedule || '' }}
+          DRY_FLAG: ${{ github.event.inputs.dry_run || 'false' }}
         run: |
-          import os, datetime
-          ev = os.environ.get("EV_NAME", "")
-          mode = "auto" if ev == "schedule" else (os.environ.get("REQ_MODE") or "force").strip().lower()
-          now = datetime.datetime.now(datetime.timezone.utc)
+          import datetime as dt
+          import os
+
+          event = os.environ.get('EVENT_NAME', '')
+          schedule = os.environ.get('SCHEDULE_EXPR', '')
+          dry = os.environ.get('DRY_FLAG', 'false').lower() == 'true'
+          now = dt.datetime.now(dt.timezone.utc)
           today = now.date()
-          hr = now.hour
-          anchor = datetime.date(2026, 11, 29)
-          day_num = max(0, (today - anchor).days)
+          anchor = dt.date(2026, 11, 30)
+          slot_map = {
+              '15 12 * * *': '12:15',
+              '15 16 * * *': '16:15',
+              '15 20 * * *': '20:15',
+          }
+          slot = slot_map.get(schedule, 'manual')
+          delta = (today - anchor).days
+          run_now = False
+          cap = 0
+          jitter = 480
 
-          def near(h, target):
-              return min(abs(h - target), 24 - abs(h - target)) <= 1
-
-          if near(hr, 12):
-              slot = "12:15"
-          elif near(hr, 16):
-              slot = "16:15"
-          elif near(hr, 20):
-              slot = "20:15"
-          elif near(hr, 0):
-              slot = "00:15"
+          if event != 'schedule':
+              run_now = dry
+              slot = 'dry-run'
+              phase = 'MANUAL QA DRY-RUN' if dry else 'HOLD — manual live dispatch is disabled; scheduled warm-up only'
+          elif delta < 0:
+              phase = f'HOLD — Facebook warm-up begins {anchor.isoformat()}'
           else:
-              slot = "manual"
-
-          if mode != "auto":
-              run_now = "true"
-              jitter = "180"
-              phase = f"MANUAL FORCE REEL (slot={slot} UTC)"
-          else:
-              jitter = "480"
-              if day_num <= 5:
+              day = delta + 1
+              if day <= 7:
                   allowed = {'16:15'}
-                  phase = f"Stage 1 Cold Warm-Up (Day {day_num}/5 — Nov 29-Dec 4: 1 Reel/day)"
-              elif day_num <= 12:
+                  cap = 1
+                  phase = f'Stage 1 cautious warm-up (Day {day}/7 — 1 Reel/day)'
+              elif day <= 14:
                   allowed = {'16:15', '20:15'}
-                  phase = f"Stage 2 Level-Up #1 (Day {day_num}/12 — Dec 5-Dec 11: 2 Reels/day)"
-              elif day_num <= 20:
-                  allowed = {'16:15', '20:15', '12:15'}
-                  phase = f"Stage 3 Level-Up #2 (Day {day_num}/20 — Dec 12-Dec 19: 3 Reels/day)"
+                  cap = 2
+                  phase = f'Stage 2 cautious warm-up (Day {day}/14 — 2 Reels/day)'
               else:
-                  allowed = {'00:15', '16:15', '20:15', '12:15'}
-                  phase = f"Stage 4 Full Pro Cruise (Day {day_num} — Dec 20+: 4 Reels/day)"
-              run_now = "true" if slot in allowed else "false"
+                  allowed = {'12:15', '16:15', '20:15'}
+                  cap = 3
+                  phase = f'Stage 3 capped cruise (Day {day} — 3 Reels/day maximum)'
+              run_now = slot in allowed
 
-          print(f"[FB WARM-UP GATE] Date={today} UTC={now.strftime('%H:%M')} slot={slot} | {phase} -> run={run_now}")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write(f"run={run_now}\n")
+          print(f'[FB REELS WARM-UP] {today} UTC={now:%H:%M} slot={slot} | {phase} -> run={run_now}')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write(f"run={str(run_now).lower()}\n")
+              out.write(f"slot={slot}\n")
+              out.write(f"cap={cap}\n")
               out.write(f"jitter={jitter}\n")
               out.write(f"phase={phase}\n")
 
@@ -118,7 +110,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install --no-cache-dir -r requirements.txt
 
-      - name: Generate & Publish V42 8K AI Cinema Facebook Reel ONLY (ZERO YouTube Shorts)
+      - name: Generate and publish one Facebook Reel only
         if: steps.warmup.outputs.run == 'true'
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -129,21 +121,27 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          FACEBOOK_REELS_JOB: '1'
+          FACEBOOK_REELS_PUBLISH_ENABLED: 'true'
+          FACEBOOK_REELS_APPROVAL_TOKEN: 'OWNER-APPROVED-FACEBOOK-REELS-WARMUP-2026-11-30'
+          FACEBOOK_REELS_FIRST_DATE_UTC: '2026-11-30'
+          FB_WARMUP_SLOT: ${{ steps.warmup.outputs.slot }}
+          FB_WARMUP_DAILY_CAP: ${{ steps.warmup.outputs.cap }}
         run: |
-          EXTRA=""
           if [ -n "${{ github.event.inputs.topic }}" ]; then
-            EXTRA="--topic \"${{ github.event.inputs.topic }}\" "
+            python3 fb_reels_v42_autopilot.py --jitter-max-sec "${{ steps.warmup.outputs.jitter }}" --topic "${{ github.event.inputs.topic }}"
+          else
+            python3 fb_reels_v42_autopilot.py --jitter-max-sec "${{ steps.warmup.outputs.jitter }}"
           fi
-          python3 fb_reels_v42_autopilot.py --jitter-max-sec "${{ steps.warmup.outputs.jitter }}" $EXTRA
 
-      - name: Persist Facebook Reels History State
+      - name: Persist Facebook Reels warm-up history
         if: steps.warmup.outputs.run == 'true' && github.event.inputs.dry_run != 'true'
         run: |
           git config user.name "Unsealed Cinema Bot"
           git config user.email "bot@unsealed.local"
-          git add state/fb_reels_history.json || true
+          git add state/fb_reels_history.json
           if ! git diff --staged --quiet; then
-            git commit -m "📘 Log V42 Cinema Facebook Reel [skip ci]"
+            git commit -m "chore(btc): log Facebook Reels warm-up slot [skip ci]"
             git pull --rebase --autostash origin main
-            git push
+            git push origin main
           fi

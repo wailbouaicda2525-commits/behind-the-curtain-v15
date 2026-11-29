@@ -47,7 +47,6 @@ from renderer_v20_cinema import (
     generate_v20_thumbnail,
 )
 from uploader_v15 import upload_video_to_youtube, send_telegram, pick_us_prime_publish_at
-from publisher_facebook_v21 import upload_fb_long_video
 from supernova_core import force_dry_run, scheduled_build_is_held, write_build_manifest
 from supernova_renderer import render_supernova_chapter
 from v100_living_archive import (
@@ -942,10 +941,7 @@ def main():
         if pub_at_iso:
             print(f"[US PRIME ROTATION] Scheduling native YouTube go-live at {pub_at_iso} (HD pre-processing ready!)", flush=True)
         vid_id = upload_video_to_youtube(master_mp4, yt_title, yt_desc, doc_script["tags"], privacy=privacy, thumbnail_path=thumb_jpg, publish_at=pub_at_iso)
-        try:
-            upload_fb_long_video(master_mp4, yt_title, yt_desc, thumb_path=thumb_jpg)
-        except Exception as _fe:
-            print(f"[FB LONG DOC] Non-fatal cross-post warning: {_fe}", flush=True)
+        print("[FACEBOOK REELS-ONLY] Documentary cross-post is disabled by owner policy.", flush=True)
         try:
             from podcast_rss_builder import publish_doc_to_podcast_rss
             publish_doc_to_podcast_rss(master_mp4, yt_title, yt_desc, duration_sec=cursor_t, video_id=vid_id)

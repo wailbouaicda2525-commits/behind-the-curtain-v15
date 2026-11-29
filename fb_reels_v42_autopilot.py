@@ -109,6 +109,31 @@ def main() -> int:
     args = ap.parse_args()
 
     dry = args.dry_run or (os.environ.get("DRY_RUN", "false").lower() == "true")
+    now = datetime.now(timezone.utc)
+    warmup_slot = os.environ.get("FB_WARMUP_SLOT", "").strip()
+    try:
+        daily_cap = max(0, int(os.environ.get("FB_WARMUP_DAILY_CAP", "0") or 0))
+    except ValueError:
+        daily_cap = 0
+
+    if not dry:
+        first_date = os.environ.get("FACEBOOK_REELS_FIRST_DATE_UTC", "2026-11-30").strip()
+        try:
+            first_day = datetime.strptime(first_date, "%Y-%m-%d").date()
+        except ValueError as exc:
+            raise RuntimeError(f"Invalid FACEBOOK_REELS_FIRST_DATE_UTC={first_date!r}") from exc
+        if now.date() < first_day:
+            raise RuntimeError(f"[FB WARM-UP HOLD] First publication date is {first_day}; today is {now.date()}")
+
+        existing = json.load(open(HIST_PATH, encoding="utf-8")) if HIST_PATH.exists() else []
+        today_rows = [r for r in existing if r.get("date") == now.strftime("%Y-%m-%d")]
+        if warmup_slot and any(r.get("warmup_slot") == warmup_slot for r in today_rows):
+            print(f"[FB WARM-UP GUARD] Slot {warmup_slot} already published today — clean no-op.", flush=True)
+            return 0
+        if daily_cap and len(today_rows) >= daily_cap:
+            print(f"[FB WARM-UP GUARD] Daily cap {daily_cap} already reached — clean no-op.", flush=True)
+            return 0
+
     if args.jitter_max_sec > 0 and not dry:
         delay = random.randint(90, max(120, args.jitter_max_sec))
         print(f"[FB WARM-UP JITTER] Waiting {delay}s for organic human cadence...", flush=True)
@@ -122,7 +147,6 @@ def main() -> int:
     os.makedirs(work_dir, exist_ok=True)
     os.makedirs("state", exist_ok=True)
 
-    now = datetime.now(timezone.utc)
     print(f"=== {cfg['channel_name']} [V42 FB REEL WARM-UP] — {now.strftime('%Y-%m-%d %H:%M UTC')} (dry={dry}) ===", flush=True)
 
     ev = scout_event(
@@ -221,13 +245,16 @@ def main() -> int:
         return 0
 
     fb_vid = upload_fb_reel(args.out_mp4, script["title"], fb_caption, thumb_path=reel_cover)
-    comment_id = None  # Keep caption 100% URL-free for max Meta Reels reach (page token is publish-only)
+    if not fb_vid:
+        raise RuntimeError("Facebook Reel upload returned no video id; warm-up pointer will not advance")
+    comment_id = None  # Reels-only policy: no separate engagement post is created.
 
     hist = json.load(open(HIST_PATH, encoding="utf-8")) if HIST_PATH.exists() else []
     hist.append({
         "id": ev["id"],
         "date": now.strftime("%Y-%m-%d"),
         "utc": now.strftime("%H:%M"),
+        "warmup_slot": warmup_slot,
         "title": script["title"],
         "fb_reel_id": fb_vid,
         "fb_comment_id": comment_id,

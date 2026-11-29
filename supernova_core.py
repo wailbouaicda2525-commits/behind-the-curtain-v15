@@ -1,8 +1,8 @@
-"""SUPERNOVA — shared visual policy, build lock, and publication safety.
+"""SUPERNOVA — shared visual policy, scoped publication locks, and safety.
 
-The owner has approved the design direction but has NOT approved publishing.  Every
-publisher must call assert_publish_unlocked() immediately before its first network
-write.  The default is deliberately fail-closed.
+General publishing remains fail-closed. The only scoped exception is the owner-approved
+Facebook Reels warm-up beginning 2026-11-30; non-Reel Facebook formats stay blocked.
+Every publisher must call assert_publish_unlocked() before its first network write.
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from typing import Any, Dict
 SYSTEM_NAME = "SUPERNOVA"
 SYSTEM_VERSION = "1.0-build"
 UNLOCK_TOKEN = "OWNER-APPROVED-SUPERNOVA-GO-LIVE"
+FB_REELS_UNLOCK_TOKEN = "OWNER-APPROVED-FACEBOOK-REELS-WARMUP-2026-11-30"
 
 DESIGN: Dict[str, Any] = {
     "language": "en",
@@ -43,23 +44,45 @@ def publishing_enabled() -> bool:
     return flag in {"1", "true", "yes", "on"} and token == UNLOCK_TOKEN
 
 
+def facebook_reels_publishing_enabled() -> bool:
+    """Scoped owner unlock: Facebook Reels warm-up only, never other surfaces."""
+    flag = os.environ.get("FACEBOOK_REELS_PUBLISH_ENABLED", "0").strip().lower()
+    token = os.environ.get("FACEBOOK_REELS_APPROVAL_TOKEN", "").strip()
+    return flag in {"1", "true", "yes", "on"} and token == FB_REELS_UNLOCK_TOKEN
+
+
+def _is_facebook_reel_surface(surface: str) -> bool:
+    return str(surface or "").strip().lower().startswith("facebook reel")
+
+
 def assert_publish_unlocked(surface: str = "video") -> None:
-    """Fail closed before any YouTube/Meta/TikTok/Buffer video network write."""
+    """Fail closed; Facebook is permanently Reels-only and uses a scoped warm-up unlock."""
+    normalized = str(surface or "").strip().lower()
+    if normalized.startswith("facebook") and not _is_facebook_reel_surface(surface):
+        raise RuntimeError(f"[FACEBOOK REELS-ONLY POLICY] {surface} is disabled; only Reels may publish")
+    if _is_facebook_reel_surface(surface) and facebook_reels_publishing_enabled():
+        return
     if not publishing_enabled():
         raise RuntimeError(
-            f"[SUPERNOVA PUBLISH LOCK] {surface} is blocked. Build/QA only; "
-            "the owner has not issued the explicit go-live unlock."
+            f"[SUPERNOVA PUBLISH LOCK] {surface} is blocked. Only the owner-approved "
+            "Facebook Reels warm-up is unlocked; all other publication surfaces remain locked."
         )
 
 
 def force_dry_run(requested_dry_run: bool = False) -> bool:
-    """While locked, all orchestrators behave as dry runs even if a workflow says public."""
+    """Keep every surface dry-run except an explicitly scoped Facebook Reels job."""
+    is_fb_job = os.environ.get("FACEBOOK_REELS_JOB", "0").strip().lower() in {"1", "true", "yes", "on"}
+    if is_fb_job and facebook_reels_publishing_enabled():
+        return bool(requested_dry_run)
     return bool(requested_dry_run) or not publishing_enabled()
 
 
 def scheduled_build_is_held(event_name: str | None = None) -> bool:
-    """Do not burn production compute on scheduled jobs while SUPERNOVA is still locked."""
+    """Hold locked scheduled builds, except the owner-approved Facebook Reels warm-up."""
     event = (event_name if event_name is not None else os.environ.get("GITHUB_EVENT_NAME", "")).strip()
+    is_fb_job = os.environ.get("FACEBOOK_REELS_JOB", "0").strip().lower() in {"1", "true", "yes", "on"}
+    if is_fb_job and facebook_reels_publishing_enabled():
+        return False
     return event == "schedule" and not publishing_enabled()
 
 
