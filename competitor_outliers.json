@@ -1,51 +1,51 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-11-28T22:57:24Z",
+  "updated_utc": "2026-11-29T15:45:59Z",
   "outliers": [
     {
       "channel": "The Infographics Show",
       "video_id": "JnP0pahxRt8",
       "title": "Karma Just Hit HP Printers. Hard.",
-      "views": 1303290,
-      "median": 168500,
-      "multiplier": 7.73
+      "views": 1326927,
+      "median": 252029,
+      "multiplier": 5.26
     },
     {
       "channel": "The Infographics Show",
       "video_id": "IgWZXOQV7Ys",
       "title": "Cosmologists are rethinking the Big Bang now...",
-      "views": 835635,
-      "median": 168500,
-      "multiplier": 4.96
+      "views": 842640,
+      "median": 252029,
+      "multiplier": 3.34
     },
     {
       "channel": "The Infographics Show",
       "video_id": "dfELHX3VuJc",
       "title": "You NEED to STOP Using Windows 11 Right Now. Microsoft is OVER",
-      "views": 778039,
-      "median": 168500,
-      "multiplier": 4.62
+      "views": 782479,
+      "median": 252029,
+      "multiplier": 3.1
     },
     {
       "channel": "The Infographics Show",
       "video_id": "mYfm059EHHU",
       "title": "Boeing and Airbus Are Facing a Windowless Challenger",
-      "views": 717217,
-      "median": 168500,
-      "multiplier": 4.26
+      "views": 743890,
+      "median": 252029,
+      "multiplier": 2.95
     },
     {
-      "channel": "The Infographics Show",
-      "video_id": "Df0v8WoVscI",
-      "title": "AI researchers are freaking out now...",
-      "views": 412440,
-      "median": 168500,
-      "multiplier": 2.45
+      "channel": "History Matters",
+      "video_id": "rxV9Jx7fx3c",
+      "title": "Why didn't Napoleon just stop? (Short Animated Documentary)",
+      "views": 1618701,
+      "median": 714317,
+      "multiplier": 2.27
     }
   ],
   "top_outlier_patterns": [
-    "(7.73x) Karma Just Hit HP Printers. Hard.",
-    "(4.96x) Cosmologists are rethinking the Big Bang now...",
-    "(4.62x) You NEED to STOP Using Windows 11 Right Now. Microsoft is OVER"
+    "(5.26x) Karma Just Hit HP Printers. Hard.",
+    "(3.34x) Cosmologists are rethinking the Big Bang now...",
+    "(3.1x) You NEED to STOP Using Windows 11 Right Now. Microsoft is OVER"
   ]
 }
