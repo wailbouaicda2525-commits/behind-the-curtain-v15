@@ -1564,7 +1564,8 @@ def generate_v20_thumbnail(hero_img_path, second_img_path, brand, headline_white
         from thumbnail_v40_idea1 import generate_idea1_keyart_gemini, render_idea1_thumbnail, split_idea1_headline
         l_txt, r_txt = split_idea1_headline(headline_white, headline_red, fallback_title=str(teaser or stamp_badge or ""))
         topic_hint = f"{headline_white or ''} {headline_red or ''} {teaser or ''}".strip()
-        gem_bg = generate_idea1_keyart_gemini(topic_hint, str(brand or ""), Path(out_jpg).with_suffix(".clean_bg.jpg"), aspect="16:9", allow_stock_fallback=False)
+        _pre_clean = Path(out_jpg).with_suffix(".clean_bg.jpg")
+        gem_bg = _pre_clean if (_pre_clean.exists() and _pre_clean.stat().st_size > 20000) else generate_idea1_keyart_gemini(topic_hint, str(brand or ""), _pre_clean, aspect="16:9", allow_stock_fallback=False)
         bg_src = gem_bg if (gem_bg and gem_bg.exists()) else hero_img_path
         if bg_src and os.path.exists(str(bg_src)) and not Path(out_jpg).with_suffix('.clean_bg.jpg').exists():
             import shutil as _sh40

@@ -434,7 +434,7 @@ def generate_idea1_keyart_gemini(
     prompt = _build_idea1_cinematic_prompt(topic_title, brand, aspect=aspect)
 
     # TIERS 1-3: FREE FLUX.1-merged -> FLUX.1-schnell -> SD 3.5 Turbo (TRUE IDEA-1 CINEMATIC AI ART!)
-    got = _generate_hf_gradio_flux(prompt, aspect=aspect, out_path=out_p)
+    got = _generate_hf_gradio_flux(prompt, aspect=aspect, out_path=out_p, prefer_fast=True)
     if got:
         return got
 
@@ -474,7 +474,7 @@ def generate_idea1_keyart_gemini(
                 continue
 
     # TIER 5: Unlimited Free AI Horde GPU Cluster
-    got = _generate_ai_horde_art(prompt, aspect=aspect, out_path=out_p, max_wait_s=45)
+    got = _generate_ai_horde_art(prompt, aspect=aspect, out_path=out_p, max_wait_s=95)
     if got:
         return got
 

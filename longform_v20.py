@@ -737,6 +737,27 @@ def main():
     n_imgs = len(all_imgs)
     total_ch = len(doc_script["chapters"])
 
+    # 🎨 PRIORITY #1 — DEDICATED AI-GENERATED IDEA-1 THUMBNAIL KEY-ART (runs FIRST while ZeroGPU FLUX.1 is 100% fresh!)
+    _priority_ai_thumb_bg = os.path.join(args.work_dir, "v20_viral_thumb_1280x720.clean_bg.jpg")
+    try:
+        from pathlib import Path as _PThumb
+        import thumbnail_v40_idea1 as _v40_tmod
+        _thumb_topic_prompt = (
+            f"{dossier.get('wiki_title', '')} ({dossier.get('year', '')}, {dossier.get('location', '')}) — "
+            f"{doc_script.get('video_title', '')} {doc_script.get('thumb_white', '')} {doc_script.get('thumb_red', '')}"
+        ).strip()
+        _got_ai_bg = _v40_tmod.generate_idea1_keyart_gemini(
+            _thumb_topic_prompt,
+            cfg["channel_name"],
+            _PThumb(_priority_ai_thumb_bg),
+            aspect="16:9",
+            allow_stock_fallback=False,
+        )
+        if _got_ai_bg and _got_ai_bg.exists():
+            print(f"[PRIORITY #1 AI THUMBNAIL ART READY] {_got_ai_bg} (dedicated AI key-art!)", flush=True)
+    except Exception as _ai_te:
+        print(f"[PRIORITY #1 AI THUMBNAIL WARN] {_ai_te}", flush=True)
+
     # V41 LONG-FORM CINEMATIC ENGINE: Pre-generate bespoke 16:9 8K FLUX.1 hero scenes per chapter!
     _v41_ch_pool = []
     try:
