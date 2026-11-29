@@ -426,7 +426,7 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
     pw, ph = (1280, 2240) if vertical else (2240, 1260)
     # V41 CINEMATIC INSIDE-VIDEO ENGINE: Generate bespoke 8K FLUX.1 story scenes (replaces dull B&W Wikipedia stills!)
     _v41_paths = list(ev.get("v41_ai_scenes") or [])
-    if not _v41_paths:
+    if not _v41_paths and not ev.get("v100_archive_first"):
         try:
             import thumbnail_v40_idea1 as _v41_mod
             _v41_dir = Path(out_mp4).resolve().parent / f"v41_scenes_{abs(hash(ev.get('title', ''))) % 100000}"
@@ -454,7 +454,7 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
         fr = sample_25d_beast(plates[slot_idx % len(plates)], W, H, p_loc, style=slot_idx % 3)
         if darken < 0.99:
             fr = np.clip(fr.astype(np.float32) * darken, 0, 255).astype(np.uint8)
-        return fr, {"source": "photo", "is_archival": False, "tag": ""}
+        return fr, {"source": "verified_archival_photo" if not has_v41_ai else "v41_reconstruction", "is_archival": not has_v41_ai, "reconstruction": has_v41_ai, "tag": ""}
 
     # Prefer EXACT-STORY real archival video (e.g. from Wikipedia article / NARA exact match / NASA exact match)
     arch_slot = next((i for i, m in enumerate(vmeta) if m.get("exact_story")), None)
@@ -762,6 +762,7 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
                     fr = draw_archival_film_overlay(fr, label="DECLASSIFIED FILM // REAL FOOTAGE", vertical=vertical)
                 elif has_v41_ai:
                     fr = sample_25d_beast(plates[1 % len(plates)], W, H, q, style=1, flare_phase=q)
+                    fr = draw_archival_film_overlay(fr, label="DRAMATIC RECONSTRUCTION // SOURCE-BASED", vertical=vertical)
                 else:
                     fr = sample_25d_beast(plates[0], W, H, q, style=0, flare_phase=q)
                     fr = draw_archival_film_overlay(fr, label="VERIFIED ARCHIVAL PHOTOGRAPH", vertical=vertical)
@@ -932,6 +933,7 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
             if has_v41_ai:
                 fr = sample_25d_beast(plates[2 % len(plates)], W, H, p, style=2, flare_phase=p)
                 fr = np.clip(fr.astype(np.float32) * 0.86, 0, 255).astype(np.uint8)
+                fr = draw_archival_film_overlay(fr, label="DRAMATIC RECONSTRUCTION // SOURCE-BASED", vertical=vertical)
             else:
                 fr, _ = get_real_video_or_photo(len(vplates) - 1 if vplates else 0, fi, p, darken=0.82, micro_zoom=0.06)
             for k in range(n_emb):

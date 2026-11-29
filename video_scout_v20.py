@@ -71,13 +71,19 @@ def _verify_video_clip(path, min_frames=36):
 
 def _transcode_clip(src_url_or_path, out_mp4, W, H, fps, start_sec=0.0, dur_sec=7.5, archival_grade=False, is_remote=True):
     if archival_grade:
-        vf = (
-            f"scale={W}:{H}:force_original_aspect_ratio=increase,"
-            f"crop={W}:{H},fps={fps},"
-            f"eq=contrast=1.20:saturation=0.52:brightness=-0.02,"
-            f"colorbalance=rs=0.03:gs=0.01:bs=-0.03"
+        # V100: preserve every pixel of authentic 4:3 film. A dark blurred duplicate fills 16:9/9:16;
+        # the original frame remains unstretched in front, exactly like a premium museum presentation.
+        vf = None
+        fc = (
+            f"[0:v]split=2[bg][fg];"
+            f"[bg]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+            f"gblur=sigma=22,eq=brightness=-0.34:saturation=0.25[back];"
+            f"[fg]scale={W}:{H}:force_original_aspect_ratio=decrease,"
+            f"eq=contrast=1.16:saturation=0.54:brightness=-0.01[front];"
+            f"[back][front]overlay=(W-w)/2:(H-h)/2,fps={fps},format=yuv420p[v]"
         )
     else:
+        fc = None
         vf = (
             f"scale={W}:{H}:force_original_aspect_ratio=increase,"
             f"crop={W}:{H},fps={fps},"
@@ -94,10 +100,12 @@ def _transcode_clip(src_url_or_path, out_mp4, W, H, fps, start_sec=0.0, dur_sec=
     cmd += ["-i", src_url_or_path]
     if start_sec > 0 and is_ogg_or_webm:
         cmd += ["-ss", f"{start_sec:.2f}"]
+    cmd += ["-t", f"{dur_sec:.2f}", "-an"]
+    if fc:
+        cmd += ["-filter_complex", fc, "-map", "[v]"]
+    else:
+        cmd += ["-vf", vf]
     cmd += [
-        "-t", f"{dur_sec:.2f}",
-        "-an",
-        "-vf", vf,
         "-c:v", "libx264", "-preset", "ultrafast", "-crf", "22", "-pix_fmt", "yuv420p",
         out_mp4,
     ]
@@ -437,6 +445,37 @@ def _default_broll_queries(ev):
     return ["old map compass", "typewriter document", "clock ticking macro", "storm clouds dark"]
 
 
+def _expand_exact_archive_cuts(candidates, target_clips, dur_sec):
+    """Turn each verified long archival film into several non-overlapping editorial cuts.
+
+    One 10-minute NARA/TNA film is not one visual: it may contain aircraft, crowds, control rooms,
+    maps and unloading. V100 samples distinct positions while keeping one source identity/ledger.
+    """
+    exact = [c for c in candidates if c and c.get("exact_story") and c.get("is_archival")]
+    if not exact:
+        return []
+    per_source = max(2, min(14, (target_clips + len(exact) - 1) // len(exact)))
+    expanded = []
+    for src in exact:
+        total = max(float(src.get("dur", dur_sec) or dur_sec), dur_sec)
+        max_start = max(0.0, total - dur_sec - 1.0)
+        count = min(per_source, max(1, int(max(1.0, total - 4.0) // max(dur_sec + 3.0, 14.0))))
+        if count <= 1:
+            positions = [min(float(src.get("ss", 0.0) or 0.0), max_start)]
+        else:
+            lo = min(max_start, max(2.0, total * 0.05))
+            hi = max(lo, min(max_start, total * 0.88))
+            positions = [lo + (hi - lo) * i / (count - 1) for i in range(count)]
+        for i, ss in enumerate(positions):
+            c = dict(src)
+            c["ss"] = round(ss, 2)
+            c["id"] = f"{src.get('id', 'archive')}_c{i+1:02d}"
+            c["desc"] = f"{src.get('desc', 'authentic archive')} [distinct cut {i+1}/{len(positions)} @ {ss:.1f}s]"
+            c["editor_score"] = 10.0
+            expanded.append(c)
+    return expanded[:target_clips]
+
+
 def scout_real_videos_v20(ev, script, work_dir, vertical=True, target_clips=5, dur_sec=7.5):
     """
     Master V20.5 STRICT STORY-LOCKED Real Video Scout:
@@ -459,11 +498,18 @@ def scout_real_videos_v20(ev, script, work_dir, vertical=True, target_clips=5, d
     exact_arch = _gather_exact_archive_and_nasa(ev)
     px_cands = _gather_pixabay_candidates(broll_queries, px_key, W, H)
 
-    all_cands = exact_wiki + exact_arch + px_cands
-    print(f"  Candidates gathered: exact_wiki={len(exact_wiki)}, exact_arch={len(exact_arch)}, pixabay={len(px_cands)}")
+    exact_expanded = _expand_exact_archive_cuts(exact_wiki + exact_arch, target_clips, dur_sec)
+    print(
+        f"  Candidates gathered: exact_wiki={len(exact_wiki)}, exact_arch={len(exact_arch)}, "
+        f"distinct_exact_cuts={len(exact_expanded)}, pixabay={len(px_cands)}"
+    )
 
-    # 2) Groq AI Picture Editor filters OUT every single off-topic / wrong-era clip!
-    approved = _groq_picture_editor_judge(ev, all_cands, max_keep=target_clips + 2)
+    # V100 ordering is fail-closed: exact-event archive comes first and bypasses stock competition.
+    # Pixabay may fill at most 10% of the moving-clip pool; if archive is scarce, verified photos,
+    # documents and maps fill the chapter instead of unrelated lookalike footage.
+    stock_cap = max(0, min(target_clips - len(exact_expanded), max(2, int(round(target_clips * 0.10)))))
+    approved_stock = _groq_picture_editor_judge(ev, px_cands, max_keep=stock_cap) if stock_cap else []
+    approved = exact_expanded + approved_stock
 
     # 3) Download & normalize ONLY the approved clips!
     results = []
@@ -482,7 +528,10 @@ def scout_real_videos_v20(ev, script, work_dir, vertical=True, target_clips=5, d
             results.append({
                 "path": out_path,
                 "source": c["source"],
-                "tag": c["desc"][:65],
+                "source_url": c.get("url", ""),
+                "source_start_sec": float(c.get("ss", 0.0) or 0.0),
+                "source_duration_sec": float(c.get("dur", dur_sec) or dur_sec),
+                "tag": c["desc"][:180],
                 "is_archival": c.get("is_archival", False),
                 "exact_story": c.get("exact_story", False),
                 "editor_score": c.get("editor_score", 9.0),

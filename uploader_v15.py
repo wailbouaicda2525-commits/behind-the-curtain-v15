@@ -7,6 +7,8 @@ import json
 import urllib.request
 import urllib.parse
 
+from v100_living_archive import assert_upload_allowed
+
 
 def send_telegram(text):
     tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -88,8 +90,12 @@ _US_PRIME_WINDOWS_UTC = {
 
 
 def pick_us_prime_publish_at(channel_key: str, now_utc=None):
-    """Return an ISO-8601 UTC publishAt string inside today's varied US/EU Prime Window,
-    or None to publish immediately (on manual workflow_dispatch or if slot already passed)."""
+    """Return the next future rotating US/EU Prime slot.
+
+    Scheduled workflows NEVER fall back to an immediate public release when rendering finishes late;
+    they roll safely into the following day's prime window. Manual workflow_dispatch keeps its
+    intentional immediate fallback, subject to the final V100 not-before upload guard.
+    """
     import random
     from datetime import datetime, timedelta, timezone
 
@@ -100,23 +106,22 @@ def pick_us_prime_publish_at(channel_key: str, now_utc=None):
 
     now = now_utc or datetime.now(timezone.utc)
     windows = _US_PRIME_WINDOWS_UTC.get(channel_key, _US_PRIME_WINDOWS_UTC["behind_the_curtain"])
-    h, m, span = windows[now.weekday()]
-    base_dt = now.replace(hour=h, minute=m, second=0, microsecond=0)
-    offset_min = random.randint(2, max(10, span))
-    target_dt = base_dt + timedelta(minutes=offset_min)
-
-    # Cap inside 23:49 UTC same day
-    day_cap = now.replace(hour=23, minute=49, second=0, microsecond=0)
-    if target_dt > day_cap:
-        target_dt = day_cap - timedelta(minutes=random.randint(3, 18))
-
-    # YouTube requires publishAt to be safely in the future; if slot already passed, go live now
-    if target_dt <= now + timedelta(minutes=18):
-        return None
-    return target_dt.strftime("%Y-%m-%dT%H:%M:00Z")
+    for day_offset in (0, 1):
+        day = now + timedelta(days=day_offset)
+        h, m, span = windows[day.weekday()]
+        base_dt = day.replace(hour=h, minute=m, second=0, microsecond=0)
+        target_dt = base_dt + timedelta(minutes=random.randint(2, max(10, span)))
+        day_cap = day.replace(hour=23, minute=49, second=0, microsecond=0)
+        if target_dt > day_cap:
+            target_dt = day_cap - timedelta(minutes=random.randint(3, 18))
+        if target_dt > now + timedelta(minutes=18):
+            return target_dt.strftime("%Y-%m-%dT%H:%M:00Z")
+    return (now + timedelta(days=1, hours=1)).strftime("%Y-%m-%dT%H:%M:00Z")
 
 
 def upload_video_to_youtube(mp4_path, title, description, tags, privacy="public", thumbnail_path=None, publish_at=None):
+    # Fail closed even if another workflow bypasses the orchestrator-level gate.
+    assert_upload_allowed()
     from googleapiclient.http import MediaFileUpload
     yt = get_youtube_service()
     body = {

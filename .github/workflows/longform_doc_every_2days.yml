@@ -1,4 +1,4 @@
-name: Behind The Curtain — V20.5 CINEMA Adaptive Documentary (Every 2 Days)
+name: Behind The Curtain — V100 Living Archive Documentary (Daily Prime)
 
 on:
   schedule:
@@ -63,7 +63,7 @@ jobs:
           pip install -q --upgrade pip
           pip install -q -r requirements.txt
 
-      - name: Produce & Upload V20.5 CINEMA 16:9 Documentary (12-30 min + Chapters + Book Ads + Viral Thumb)
+      - name: Produce & Schedule V100 Living Archive Documentary (32–45 min)
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -78,17 +78,18 @@ jobs:
           TARGET_CHAPTERS: ${{ github.event.inputs.chapters || '0' }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
           PRIVACY_STATUS: ${{ github.event.inputs.privacy || 'public' }}
+          V100_RELEASE_NOT_BEFORE_UTC: '2026-11-25T00:00:00Z'
         run: |
           python3 longform_v20.py --topic "${{ github.event.inputs.topic || '' }}" --chapters "${{ github.event.inputs.chapters || '0' }}"
 
       - name: Save updated long-form state
         if: ${{ (github.event.inputs.dry_run || 'false') != 'true' }}
         run: |
-          git config user.name "V20.5 Cinema Autopilot"
+          git config user.name "V100 Living Archive Autopilot"
           git config user.email "autopilot@behindthecurtain.local"
           git add state/ docs/ thumbs_v40/
           if ! git diff --staged --quiet; then
-            git commit -m "chore(btc): log published V20.5 Cinema Documentary [skip ci]"
+            git commit -m "chore(btc): log published V100 Living Archive Documentary [skip ci]"
             git pull --rebase origin main || git pull --rebase origin master || true
             git push
           fi

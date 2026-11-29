@@ -48,6 +48,12 @@ from renderer_v20_cinema import (
 )
 from uploader_v15 import upload_video_to_youtube, send_telegram, pick_us_prime_publish_at
 from publisher_facebook_v21 import upload_fb_long_video
+from v100_living_archive import (
+    build_episode_plan,
+    release_gate_allows,
+    script_directive,
+    write_source_ledger,
+)
 
 SSL_CTX = ssl.create_default_context()
 UA = "UnsealedArchivesV20/2.5 (https://youtube.com/@behindthecurtainworld)"
@@ -554,7 +560,9 @@ def build_longform_script_v20(dossier):
         return fb
 
     sec_index = "\n".join(f"- {h}: {b[:220]}" for h, b in dossier["sections"][:18])
+    _v100_dir = script_directive(dossier.get("v100_plan", {})) if dossier.get("v100_plan") else ""
     outline_prompt = (
+        f"{_v100_dir}\n"
         f"CHANNEL: {dossier['channel_name']}\n"
         f"SUBJECT: {dossier['wiki_title']} ({dossier['year']})\n"
         f"LOCATION: {dossier['location']}\n"
@@ -578,6 +586,7 @@ def build_longform_script_v20(dossier):
         slice_txt = " ".join(f"[{h}] {s}" for h, s in buckets[i])[:4200]
         ch_plan = outline[i]
         ch_prompt = (
+            f"{_v100_dir}\n"
             f"DOCUMENTARY TITLE: {bp.get('video_title', fb['video_title'])}\n"
             f"CHANNEL: {dossier['channel_name']} | SUBJECT: {dossier['wiki_title']} ({dossier['year']})\n"
             f"CHAPTER {i+1} OF {n_ch}: {ch_plan.get('chapter_title', fb['chapters'][i]['chapter_title'])}\n"
@@ -705,8 +714,12 @@ def main():
     forced_ch = args.chapters or int(os.environ.get("TARGET_CHAPTERS", "0") or "0")
     workers = args.workers if args.workers > 0 else min(3, max(1, (os.cpu_count() or 2) - 1))
     os.makedirs(args.work_dir, exist_ok=True)
+    # V100 launch safety: user approved the engine, but explicitly forbade any video launch before tomorrow.
+    if not release_gate_allows(dry_run=dry):
+        print("[V100] Production held cleanly; the next scheduled run will start after the release gate.")
+        return
 
-    print(f"=== {cfg['channel_name']} [V20.5 CINEMA BEAST ADAPTIVE DOCUMENTARY — 16:9 1080p] (workers={workers}, dry_run={dry}) ===")
+    print(f"=== {cfg['channel_name']} [V100 LIVING ARCHIVE — SOURCE-LOCKED 16:9 1080p] (workers={workers}, dry_run={dry}) ===")
     # Same-day UTC dedupe guard on scheduled runs (prevents cron-job.org + GitHub schedule double-upload!)
     today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     if (not dry) and (not (args.topic or "").strip()) and os.environ.get("GITHUB_EVENT_NAME") == "schedule":
@@ -727,11 +740,22 @@ def main():
         except Exception:
             pass
     dossier = scout_deep_documentary_v20(cfg, topic_override=topic_override_eff, forced_chapters=forced_ch, work_dir=args.work_dir)
+    v100_plan = build_episode_plan(
+        dossier["wiki_title"], dossier["year"], "behind_the_curtain", args.work_dir,
+        history_path="state/v100_narrative_history.json",
+    )
+    dossier["v100_plan"] = v100_plan
+    dossier["v100_archive_first"] = True
     doc_script = build_longform_script_v20(dossier)
 
-    # 🔥 SCOUT STRICTLY STORY-LOCKED REAL MOVING 16:9 VIDEO CLIPS (Groq Editor Verified!)
+    # V100 ARCHIVE-FIRST: many distinct exact-event cuts; stock atmosphere is a strictly capped fallback.
     vdir = os.path.join(args.work_dir, "real_videos_16x9")
-    real_videos = scout_real_videos_v20(dossier, doc_script, vdir, vertical=False, target_clips=7, dur_sec=9.0)
+    v100_clip_target = min(48, max(28, dossier["target_chapters"] * 2))
+    real_videos = scout_real_videos_v20(
+        dossier, doc_script, vdir, vertical=False,
+        target_clips=v100_clip_target, dur_sec=11.5,
+    )
+    write_source_ledger(real_videos, "state/v100_source_ledger_last.json", v100_plan)
 
     all_imgs = dossier["images"]
     n_imgs = len(all_imgs)
@@ -758,15 +782,19 @@ def main():
     except Exception as _ai_te:
         print(f"[PRIORITY #1 AI THUMBNAIL WARN] {_ai_te}", flush=True)
 
-    # V41 LONG-FORM CINEMATIC ENGINE: Pre-generate bespoke 16:9 8K FLUX.1 hero scenes per chapter!
+    # V100: reconstruction is LAST RESORT. Generate labeled AI hero scenes only when real archive coverage is genuinely thin.
     _v41_ch_pool = []
-    try:
-        import thumbnail_v40_idea1 as _v41_lf_mod
-        _v41_ch_pool = _v41_lf_mod.generate_v41_chapter_hero_scenes(
-            dossier, doc_script["chapters"], os.path.join(args.work_dir, "v41_chapter_scenes"), max_unique=8
-        )
-    except Exception as _v41_lfe:
-        print(f"[V41 LONG-FORM SCENE WARN] {_v41_lfe}", flush=True)
+    if len(real_videos) < max(10, total_ch):
+        try:
+            import thumbnail_v40_idea1 as _v41_lf_mod
+            _v41_ch_pool = _v41_lf_mod.generate_v41_chapter_hero_scenes(
+                dossier, doc_script["chapters"], os.path.join(args.work_dir, "v41_chapter_scenes"), max_unique=5
+            )
+            print("[V100 RECONSTRUCTION] Sparse archive detected; generated scenes will be labeled DRAMATIC RECONSTRUCTION.", flush=True)
+        except Exception as _v41_lfe:
+            print(f"[V100 RECONSTRUCTION WARN] {_v41_lfe}", flush=True)
+    else:
+        print(f"[V100 ARCHIVE-FIRST] {len(real_videos)} verified moving clips found — inside-video AI reconstruction disabled.", flush=True)
     jobs = []
     for idx, ch in enumerate(doc_script["chapters"]):
         cdir = os.path.join(args.work_dir, f"ch_{idx+1:02d}")
@@ -779,7 +807,8 @@ def main():
         ch_ev["display_date"] = f"CH {idx+1:02d} • {ch['chapter_title'][:22].upper()}"
         # Rotate real verified videos across chapters so every chapter stays fresh!
         if real_videos:
-            ch_vids = [real_videos[(idx + k) % len(real_videos)] for k in range(min(4, len(real_videos)))]
+            # Eight distinct moving archive plates per chapter: enough coverage to avoid a repeating four-clip loop.
+            ch_vids = [real_videos[(idx * 5 + k) % len(real_videos)] for k in range(min(8, len(real_videos)))]
         else:
             ch_vids = []
         jobs.append((idx, total_ch, ch, ch_ev, ch_vids, cfg, cdir))
