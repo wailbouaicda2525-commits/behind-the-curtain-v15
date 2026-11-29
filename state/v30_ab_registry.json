@@ -9,7 +9,7 @@
       "1983: 5 MINUTES THAT COULD HAVE KILLED US?"
     ],
     "thumbs": {
-      "A": "state/v30_ab/nIC1ZnfUyrk/thumb_A.jpg",
+      "A": "thumbs_v40/nIC1ZnfUyrk.jpg",
       "B": "state/v30_ab/nIC1ZnfUyrk/thumb_B.jpg",
       "C": "state/v30_ab/nIC1ZnfUyrk/thumb_C.jpg"
     },
@@ -23,7 +23,9 @@
         "views_at_swap": 12,
         "new_title": "What If 5 Minutes Had Ended Humanity?"
       }
-    ]
+    ],
+    "locked_v40": true,
+    "v40_thumb_sig": "v40_idea1:219434"
   },
   "BEd7cVf__bk": {
     "brand": "behind_the_curtain",
@@ -35,7 +37,7 @@
       "1956: How Deep Was the CIA’s Berlin Tunnel?"
     ],
     "thumbs": {
-      "A": "state/v30_ab/BEd7cVf__bk/thumb_A.jpg",
+      "A": "thumbs_v40/BEd7cVf__bk.jpg",
       "B": "state/v30_ab/BEd7cVf__bk/thumb_B.jpg",
       "C": "state/v30_ab/BEd7cVf__bk/thumb_C.jpg"
     },
@@ -63,7 +65,9 @@
         "views_at_swap": 7,
         "new_title": "1956: How Deep Was the CIA’s Berlin Tunnel?"
       }
-    ]
+    ],
+    "locked_v40": true,
+    "v40_thumb_sig": "v40_idea1:468946"
   },
   "38E1tY_YJuE": {
     "brand": "behind_the_curtain",
@@ -75,7 +79,7 @@
       "Could a 1974 Ship Lift a Nuclear Sub?"
     ],
     "thumbs": {
-      "A": "state/v30_ab/38E1tY_YJuE/thumb_A.jpg",
+      "A": "thumbs_v40/38E1tY_YJuE.jpg",
       "B": "state/v30_ab/38E1tY_YJuE/thumb_B.jpg",
       "C": "state/v30_ab/38E1tY_YJuE/thumb_C.jpg"
     },
@@ -103,7 +107,9 @@
         "views_at_swap": 27,
         "new_title": "Could a 1974 Ship Lift a Nuclear Sub?"
       }
-    ]
+    ],
+    "locked_v40": true,
+    "v40_thumb_sig": "v40_idea1:341466"
   },
   "3Vo8RHfifHc": {
     "brand": "behind_the_curtain",
@@ -115,7 +121,7 @@
       "Did Soviet Kids Really Share One Bedroom?"
     ],
     "thumbs": {
-      "A": "state/v30_ab/3Vo8RHfifHc/thumb_A.jpg",
+      "A": "thumbs_v40/3Vo8RHfifHc.jpg",
       "B": "state/v30_ab/3Vo8RHfifHc/thumb_B.jpg",
       "C": "state/v30_ab/3Vo8RHfifHc/thumb_C.jpg"
     },
@@ -143,6 +149,8 @@
         "views_at_swap": 106,
         "new_title": "Did Soviet Kids Really Share One Bedroom?"
       }
-    ]
+    ],
+    "locked_v40": true,
+    "v40_thumb_sig": "v40_idea1:458822"
   }
 }
