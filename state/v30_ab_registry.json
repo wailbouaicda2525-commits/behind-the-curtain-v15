@@ -39,7 +39,7 @@
       "B": "state/v30_ab/BEd7cVf__bk/thumb_B.jpg",
       "C": "state/v30_ab/BEd7cVf__bk/thumb_C.jpg"
     },
-    "active_variant": 1,
+    "active_variant": 2,
     "debate_comment_posted": true,
     "swap_history": [
       {
@@ -55,6 +55,13 @@
         "to": "B",
         "views_at_swap": 7,
         "new_title": "If the Tunnel Was Exposed: Berlin’s Hidden War"
+      },
+      {
+        "ts": "2026-11-29T09:36:01Z",
+        "from": "B",
+        "to": "C",
+        "views_at_swap": 7,
+        "new_title": "1956: How Deep Was the CIA’s Berlin Tunnel?"
       }
     ]
   },
@@ -72,7 +79,7 @@
       "B": "state/v30_ab/38E1tY_YJuE/thumb_B.jpg",
       "C": "state/v30_ab/38E1tY_YJuE/thumb_C.jpg"
     },
-    "active_variant": 0,
+    "active_variant": 1,
     "debate_comment_posted": true,
     "swap_history": [
       {
@@ -81,6 +88,13 @@
         "to": "A",
         "views_at_swap": 27,
         "new_title": "The $500M CIA Ship That Could Lift a Sunken Sub"
+      },
+      {
+        "ts": "2026-11-29T09:36:06Z",
+        "from": "A",
+        "to": "B",
+        "views_at_swap": 27,
+        "new_title": "Secret $500M Ship Hid the Cold War's Biggest Heist"
       }
     ]
   },
@@ -98,7 +112,7 @@
       "B": "state/v30_ab/3Vo8RHfifHc/thumb_B.jpg",
       "C": "state/v30_ab/3Vo8RHfifHc/thumb_C.jpg"
     },
-    "active_variant": 0,
+    "active_variant": 1,
     "debate_comment_posted": true,
     "swap_history": [
       {
@@ -107,6 +121,13 @@
         "to": "A",
         "views_at_swap": 106,
         "new_title": "Inside Soviet Homes: Daily Life 1950‑1985"
+      },
+      {
+        "ts": "2026-11-29T09:36:10Z",
+        "from": "A",
+        "to": "B",
+        "views_at_swap": 106,
+        "new_title": "The Hidden Struggles Behind Soviet Propaganda"
       }
     ]
   }
