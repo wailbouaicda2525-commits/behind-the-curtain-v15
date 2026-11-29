@@ -355,10 +355,10 @@ Return ONLY valid JSON with exact keys:
     parsed = extract_json_object(raw)
     if parsed and parsed.get("title") and parsed.get("description") and parsed.get("alt_text"):
         raw_t = " ".join(str(parsed["title"]).split())
-        title = raw_t if len(raw_t) <= 98 else raw_t[:98].rsplit(" ", 1)[0].rstrip(" -–:|,")
+        title = raw_t if len(raw_t) <= 98 else raw_t[:98].rsplit(' ', 1)[0].rstrip(" -–:|,")
         desc = " ".join(str(parsed["description"]).split())
         if len(desc) > 498:
-            desc = desc[:495].rsplit(" ", 1)[0]
+            desc = desc[:495].rsplit(' ', 1)[0]
         alt = " ".join(str(parsed["alt_text"]).split())[:490]
         return {
             "title": title,
@@ -374,11 +374,11 @@ Return ONLY valid JSON with exact keys:
     kw3 = top_kws[2] if len(top_kws) > 2 else "illustrated nonfiction books"
 
     title_variants = [
-        f"{poster_headline[:54].rsplit(" ", 1)[0]} | {book_name} ({year})" if year else f"{poster_headline[:62].rsplit(" ", 1)[0]} | {book_name}",
+        f"{poster_headline[:54].rsplit(' ', 1)[0]} | {book_name} ({year})" if year else f"{poster_headline[:62].rsplit(' ', 1)[0]} | {book_name}",
         f"{book_name}: {dossier_code} ({year}) — {price_str}",
-        f"Inside {book_name}: {poster_headline[:58].rsplit(" ", 1)[0]}",
+        f"Inside {book_name}: {poster_headline[:58].rsplit(' ', 1)[0]}",
         f"{kw1.title()[:44]} — {dossier_code} ({year}) | {book_name}",
-        f"{dossier_code} ({year}): {poster_headline[:50].rsplit(" ", 1)[0]} | Amazon",
+        f"{dossier_code} ({year}): {poster_headline[:50].rsplit(' ', 1)[0]} | Amazon",
         f"Best {s_hook.title()[:46]} — {book_name}",
     ]
     desc_variants = [
@@ -390,7 +390,7 @@ Return ONLY valid JSON with exact keys:
     t = title_variants[seed_idx % len(title_variants)][:100]
     d = desc_variants[seed_idx % len(desc_variants)]
     if len(d) > 498:
-        d = d[:495].rsplit(" ", 1)[0]
+        d = d[:495].rsplit(' ', 1)[0]
     alt = (
         f"Editorial book poster displaying {book_name} with headline '{poster_headline}' "
         f"highlighting {dossier_code} ({year}), {kw1}, available on Amazon ({price_str})."
