@@ -61,6 +61,7 @@ jobs:
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
           ARGS="--mode ${{ github.event.inputs.mode || 'teaser_doc' }}"
           if [ "${{ github.event.inputs.dry_run || 'false' }}" = "true" ]; then

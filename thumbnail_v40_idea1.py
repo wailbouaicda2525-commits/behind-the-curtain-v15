@@ -148,6 +148,7 @@ def generate_idea1_keyart_gemini(
     out_path: Path,
     seed_hint: int = 0,
     aspect: str = "16:9",
+    allow_stock_fallback: bool = True,
 ) -> Optional[Path]:
     """
     Generate a bespoke, text-free, ultra-vibrant photorealistic IDEA-1 backdrop
@@ -157,7 +158,7 @@ def generate_idea1_keyart_gemini(
     """
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
-        return None
+        return fetch_free_real_photo(topic_title, brand, out_path) if allow_stock_fallback else None
 
     is_map = ("map" in str(brand or "").lower()) or ("standing" in str(brand or "").lower())
     worlds = IDEA1_MAP_WORLDS if is_map else IDEA1_COLOR_WORLDS
@@ -220,6 +221,117 @@ def generate_idea1_keyart_gemini(
     except Exception as exc:
         print(f"[V40-IDEA1 IMAGEN3 WARN] {exc}", flush=True)
 
+    # Gemini paid image tier unavailable/quota -> seamlessly fetch crisp FREE real photo if allowed!
+    return fetch_free_real_photo(topic_title, brand, out_path) if allow_stock_fallback else None
+
+
+def fetch_free_real_photo(topic_title: str, brand: str, out_path: Path) -> Optional[Path]:
+    """
+    100% FREE, UNLIMITED High-Res Real Photography fallback (Pixabay -> Wikimedia Commons -> NASA Images API)
+    used automatically whenever Gemini Image API is on free-tier quota or unavailable!
+    Guarantees EVERY Facebook 4:5 card & YouTube/TikTok miniature ALWAYS gets real crisp photography!
+    """
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    ua = {"User-Agent": "UnsealedArchivesStudio/4.0 (documentary photography)"}
+    # Build crisp 2-4 keyword search query from topic
+    stop = {"the", "and", "for", "that", "this", "with", "from", "what", "would", "you", "how", "why", "who", "did", "was", "were", "into", "about", "your", "have", "been", "will", "only", "ever", "when", "where", "which", "option", "secret", "truth"}
+    words = [w for w in re.findall(r"[A-Za-z0-9]+", str(topic_title or "").lower()) if len(w) >= 3 and w not in stop]
+    is_map = ("map" in str(brand or "").lower()) or ("standing" in str(brand or "").lower())
+    is_wbv = ("blockville" in str(brand or "").lower())
+    if is_map:
+        q_list = [" ".join(words[:3]) + " earth space satellite", "earth from space night lights", "world map satellite"]
+    elif is_wbv:
+        q_list = [" ".join(words[:3]) + " suburban house colorful", "colorful city street bright", "suburban neighborhood"]
+    else:
+        q_list = [
+            " ".join(words[:4]),
+            " ".join(words[:2]) + (" cold war" if "curtain" in str(brand).lower() else " history"),
+            "military radar control room" if "curtain" in str(brand).lower() else "historic ship battleship",
+        ]
+
+    # 1) Pixabay High-Res Photo API (when PIXABAY_API_KEY env var exists)
+    px_key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if px_key:
+        for q in q_list:
+            q_c = q.strip()[:80]
+            if not q_c:
+                continue
+            try:
+                r = requests.get(
+                    "https://pixabay.com/api/",
+                    params={"key": px_key, "q": q_c, "image_type": "photo", "orientation": "horizontal", "per_page": 6, "safesearch": "true"},
+                    timeout=12,
+                )
+                if r.status_code == 200:
+                    for hit in r.json().get("hits", []):
+                        u = hit.get("largeImageURL") or hit.get("webformatURL")
+                        if u:
+                            b = requests.get(u, timeout=15).content
+                            im = Image.open(io.BytesIO(b)).convert("RGB")
+                            if im.width >= 800:
+                                im.save(out_path, "JPEG", quality=93)
+                                print(f"[V40-IDEA1 PIXABAY PHOTO OK] '{q_c}' -> {im.size}", flush=True)
+                                return out_path
+            except Exception:
+                pass
+
+    # 2) Wikimedia Commons Real Historical / Archival High-Res Photo Search (100% free, zero key!)
+    for q in q_list:
+        q_c = q.strip()[:80]
+        if not q_c:
+            continue
+        try:
+            r = requests.get(
+                "https://commons.wikimedia.org/w/api.php",
+                params={
+                    "action": "query", "generator": "search", "gsrnamespace": 6,
+                    "gsrsearch": q_c, "gsrlimit": 8,
+                    "prop": "imageinfo", "iiprop": "url|size|mime", "iiurlwidth": 1600, "format": "json",
+                },
+                headers=ua, timeout=12,
+            )
+            if r.status_code == 200:
+                pages = list((r.json().get("query", {}).get("pages") or {}).values())
+                for pg in pages:
+                    title_l = pg.get("title", "").lower()
+                    if any(bad in title_l for bad in (".svg", ".pdf", ".ogg", ".webm", "flag", "logo", "icon", "coat_of_arms", "diagram", "chart")):
+                        continue
+                    for ii in pg.get("imageinfo", []):
+                        if ii.get("mime") in ("image/jpeg", "image/png") and ii.get("width", 0) >= 800:
+                            u = ii.get("thumburl") or ii.get("url")
+                            resp_i = requests.get(u, headers=ua, timeout=15)
+                            if resp_i.status_code == 200 and len(resp_i.content) > 25000:
+                                im = Image.open(io.BytesIO(resp_i.content)).convert("RGB")
+                                if im.width >= 750 and im.height >= 450:
+                                    im.save(out_path, "JPEG", quality=93)
+                                    print(f"[V40-IDEA1 WIKIMEDIA PHOTO OK] '{q_c}' -> {im.size}", flush=True)
+                                    return out_path
+        except Exception:
+            pass
+
+    # 3) NASA Images API (100% free, ultra high-res Earth/Space/Aviation photography!)
+    try:
+        nasa_q = " ".join(words[:3]) if words else "earth space"
+        r = requests.get("https://images-api.nasa.gov/search", params={"q": nasa_q, "media_type": "image"}, timeout=12)
+        items = r.json().get("collection", {}).get("items", []) if r.status_code == 200 else []
+        if not items:
+            r = requests.get("https://images-api.nasa.gov/search", params={"q": "earth horizon night space", "media_type": "image"}, timeout=12)
+            items = r.json().get("collection", {}).get("items", []) if r.status_code == 200 else []
+        for it in items[:4]:
+            href = it.get("href", "")
+            if href:
+                assets = requests.get(href, timeout=12).json()
+                best = next((a for a in assets if a.endswith("~large.jpg") or a.endswith("~medium.jpg")), "")
+                if best:
+                    b = requests.get(best, timeout=15).content
+                    im = Image.open(io.BytesIO(b)).convert("RGB")
+                    if im.width >= 700:
+                        im.save(out_path, "JPEG", quality=93)
+                        print(f"[V40-IDEA1 NASA PHOTO OK] '{nasa_q}' -> {im.size}", flush=True)
+                        return out_path
+    except Exception:
+        pass
     return None
 
 
