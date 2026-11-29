@@ -39,8 +39,9 @@ def clean_description(desc, new_promo):
     orig = desc
 
     # 1) Fix documentary midroll chapter label if present
-    desc = desc.replace("Official Illustrated Collector's Books (Save 33%)", "Official Illustrated Collector's Books (Available Now on Amazon Kindle)")
-    desc = desc.replace("Official Illustrated Collector's Books (Coming Soon to Amazon)", "Official Illustrated Collector's Books (Available Now on Amazon Kindle)")
+    desc = desc.replace("Official Illustrated Collector's Books (Save 33%)", "Official Illustrated Collector's Books (Available Now on Amazon)")
+    desc = desc.replace("Official Illustrated Collector's Books (Coming Soon to Amazon)", "Official Illustrated Collector's Books (Available Now on Amazon)")
+    desc = desc.replace("Official Illustrated Collector's Books (Available Now on Amazon Kindle)", "Official Illustrated Collector's Books (Available Now on Amazon)")
 
     # 2) Replace existing 📚 promo block right up to channel bio (or end of block)
     pattern_bio = re.compile(

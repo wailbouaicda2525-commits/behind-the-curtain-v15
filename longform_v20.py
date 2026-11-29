@@ -606,6 +606,15 @@ def build_longform_script_v20(dossier):
         time.sleep(0.9)
 
     final_chapters = _dedupe_chapter_titles_v20(final_chapters)
+    if final_chapters:
+        last_narr = str(final_chapters[-1].get("narration", "")).strip()
+        if "amazon" not in last_narr[-240:].lower():
+            closing_book = (
+                " Our official full-color illustrated book, The Declassified Vault, is available now on Amazon in Paperback and Kindle — tap the link in the description below to own the complete archive."
+                if dossier.get("mode") == "behind_the_curtain"
+                else " Our official full-color illustrated book, History Unsealed, is available now on Amazon — tap the link in the description below to own the complete archive."
+            )
+            final_chapters[-1]["narration"] = (last_narr.rstrip() + closing_book).strip()
     res = {
         "video_title": _clean_doc_title_v20(bp.get("video_title") or fb["video_title"], year=dossier["year"], max_c=92),
         "thumb_white": _trim_words(bp.get("thumb_white") or fb["thumb_white"], 18).upper(),
@@ -771,12 +780,12 @@ def main():
         "Enjoying this declassified investigation? Go deeper with our official collector's books, "
         "The Declassified Vault and History Unsealed. One hundred seventy-two full-color illustrated pages "
         "covering fifty hidden operations and historical turning points. "
-        "Available right now on Amazon Kindle for $8.99, or read free with Kindle Unlimited. Grab both books using the Amazon links in the description below. "
+        "The Declassified Vault is available right now on Amazon in Full-Color Paperback and Kindle, or read free with Kindle Unlimited. Grab both books using the Amazon links in the description below. "
         "Now, back to the investigation."
     ) if is_btc else (
         "Enjoying this deep historical investigation? Own the full collector's archive with our two official illustrated books, "
         "History Unsealed and The Declassified Vault. One hundred seventy-two full-color pages packed with fifty archival stories. "
-        "Available right now on Amazon Kindle for $8.99, or read free with Kindle Unlimited. Grab both books using the Amazon links in the description below. "
+        "Available right now on Amazon in Full-Color Paperback and Kindle, or read free with Kindle Unlimited. Grab both books using the Amazon links in the description below. "
         "Now, let's return to the story."
     )
     ad_mp3 = os.path.join(ad_dir, "ad_voice.mp3")
@@ -804,7 +813,7 @@ def main():
     for idx in range(total_ch):
         if idx == mid_idx:
             chapter_mp4s.append(ad_mp4)
-            chapter_lines.append(f"{fmt_ts(cursor_t)} Official Illustrated Collector's Books (Available Now on Amazon Kindle)")
+            chapter_lines.append(f"{fmt_ts(cursor_t)} Official Illustrated Collector's Books (Available Now on Amazon)")
             cursor_t += ad_actual_d
         ch_mp4, actual_d, ch_title = results[idx]
         chapter_mp4s.append(ch_mp4)
