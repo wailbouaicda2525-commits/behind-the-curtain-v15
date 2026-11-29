@@ -495,6 +495,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="Render miniatures locally without calling YouTube API")
     ap.add_argument("--only-curated", action="store_true", help="Dry-run test curated videos for this channel")
     ap.add_argument("--only-shorts", action="store_true", help="Update only Shorts videos")
+    ap.add_argument("--only-ids", default="")
     ap.add_argument("--only-id", default="", help="Optional: update only this exact YouTube video ID")
     ap.add_argument("--work-dir", default="/tmp/v21_retrofit")
     args = ap.parse_args()
