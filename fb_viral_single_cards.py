@@ -293,8 +293,222 @@ def _base_canvas(theme):
     dr.rectangle([42, 42, W - 42, H - 42], outline=(theme["gold"][0]//2, theme["gold"][1]//2, theme["gold"][2]//2), width=2)
     return im, dr
 
+
+# ==============================================================================
+# V40 IDEA-1 PHOTO-BACKED 4:5 FACEBOOK HERO HEADER (500 DPI, ZERO BORING DARK BOXES!)
+# ==============================================================================
+def _build_idea1_fb_hero_backdrop(brand_key: str, headline: str, fallback_bg: tuple, hero_h: int = 580, force_photo: str | None = None):
+    """Fetch a bespoke vivid photorealistic IDEA-1 hero scene via GEMINI_API_KEY (or clean photo)
+    for the upper hero zone of every 1080x1350 Facebook post, topped with giant WHITE + [RED BOX] headline!"""
+    import numpy as _np
+    from pathlib import Path as _P
+    hero_path = _P(force_photo) if force_photo else None
+    if hero_path is None or not hero_path.exists():
+        try:
+            from thumbnail_v40_idea1 import generate_idea1_keyart_gemini
+            tmp_bg = _P("/tmp") / f"fb_idea1_{brand_key}_{abs(hash(headline)) % 100000}.jpg"
+            hero_path = generate_idea1_keyart_gemini(headline, brand_key, tmp_bg, aspect="16:9")
+        except Exception:
+            hero_path = None
+
+    im = Image.new("RGB", (W, H), fallback_bg)
+    if hero_path and hero_path.exists():
+        raw = Image.open(hero_path).convert("RGB")
+        iw, ih = raw.size
+        sc = max(W / float(max(1, iw)), hero_h / float(max(1, ih)))
+        nw, nh = int(round(iw * sc)), int(round(ih * sc))
+        raw = raw.resize((nw, nh), Image.Resampling.LANCZOS)
+        crop = raw.crop(((nw - W) // 2, max(0, (nh - hero_h) // 2), (nw - W) // 2 + W, max(0, (nh - hero_h) // 2) + hero_h))
+        crop = ImageEnhance.Color(crop).enhance(1.18)
+        crop = ImageEnhance.Contrast(crop).enhance(1.12)
+        im.paste(crop, (0, 0))
+        im_rgba = im.convert("RGBA")
+        grad = _np.zeros((H, W, 4), dtype=_np.uint8)
+        ys = _np.linspace(0.0, 1.0, H)
+        top_a = _np.clip((0.18 - ys) / 0.18, 0.0, 1.0) ** 1.4 * 0.72
+        grad[:, :, 0] = fallback_bg[0]
+        grad[:, :, 1] = fallback_bg[1]
+        grad[:, :, 2] = fallback_bg[2]
+        grad[:, :, 3] = (top_a * 255).astype(_np.uint8)[:, None]
+        im_rgba.alpha_composite(Image.fromarray(grad, "RGBA"))
+
+        bot_grad = _np.zeros((H, W, 4), dtype=_np.uint8)
+        y_idx = _np.arange(H, dtype=_np.float32)
+        fade_b = _np.clip((y_idx - (hero_h - 155)) / 155.0, 0.0, 1.0) ** 1.35
+        fade_b[y_idx >= hero_h] = 0.0
+        bot_grad[:, :, 0] = fallback_bg[0]
+        bot_grad[:, :, 1] = fallback_bg[1]
+        bot_grad[:, :, 2] = fallback_bg[2]
+        bot_grad[:, :, 3] = (fade_b * 255).astype(_np.uint8)[:, None]
+        im_rgba.alpha_composite(Image.fromarray(bot_grad, "RGBA"))
+        return im_rgba, True
+    return im.convert("RGBA"), False
+
+
+def _stamp_idea1_fb_top_headline(im_rgba: Image.Image, headline: str, left_color=(255, 255, 255), box_bg=(224, 24, 24), y_top: int = 44):
+    """Stamp signature IDEA-1 Giant Top-Bar WHITE + [RED BOX] headline cleanly onto 1080x1350 FB card!"""
+    try:
+        from thumbnail_v40_idea1 import _load_v40_font, split_idea1_headline
+        ltxt, rtxt = split_idea1_headline(headline, fallback_title=headline)
+    except Exception:
+        words = headline.upper().split()
+        mid = max(1, len(words) // 2)
+        ltxt, rtxt = " ".join(words[:mid])[:16], " ".join(words[mid:])[:16]
+        _load_v40_font = lambda sz: _f(sz, True)
+
+    dr = ImageDraw.Draw(im_rgba)
+    max_w = W - 84
+    pad_x, pad_y, sp = 22, 10, 18
+    font = _load_v40_font(56)
+    for sz in range(96, 46, -4):
+        f = _load_v40_font(sz)
+        w1 = dr.textlength(ltxt, font=f) if ltxt else 0
+        w2 = dr.textlength(rtxt, font=f) if rtxt else 0
+        if w1 + (sp if (ltxt and rtxt) else 0) + w2 + pad_x * 2 <= max_w:
+            font = f
+            break
+
+    w1 = dr.textlength(ltxt, font=font) if ltxt else 0
+    w2 = dr.textlength(rtxt, font=font) if rtxt else 0
+    bb = dr.textbbox((0, 0), "HEIGHT8", font=font)
+    th, y_off = bb[3] - bb[1], -bb[1]
+    tot = w1 + (sp if (ltxt and rtxt) else 0) + w2 + pad_x * 2
+    x0 = int((W - tot) // 2)
+    sw = max(6, int(font.size * 0.09))
+
+    sh = Image.new("RGBA", im_rgba.size, (0, 0, 0, 0))
+    sdr = ImageDraw.Draw(sh)
+    cx = x0
+    if ltxt:
+        sdr.text((cx, y_top + 7 + y_off), ltxt, font=font, fill=(0, 0, 0, 235), stroke_width=sw + 2, stroke_fill=(0, 0, 0, 235))
+        cx += int(w1) + sp
+    bx1, by1 = cx, y_top - pad_y
+    bx2, by2 = cx + int(w2) + pad_x * 2, y_top + th + pad_y
+    sdr.rounded_rectangle([bx1, by1 + 8, bx2, by2 + 8], radius=12, fill=(0, 0, 0, 225))
+    im_rgba.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
+
+    dr = ImageDraw.Draw(im_rgba)
+    cx = x0
+    if ltxt:
+        dr.text((cx, y_top + y_off), ltxt, font=font, fill=(*left_color, 255), stroke_width=sw, stroke_fill=(8, 10, 14, 255))
+        cx += int(w1) + sp
+    bx1, by1 = cx, y_top - pad_y
+    bx2, by2 = cx + int(w2) + pad_x * 2, y_top + th + pad_y
+    dr.rounded_rectangle([bx1 - 4, by1 - 4, bx2 + 4, by2 + 4], radius=12, fill=(8, 10, 14, 255))
+    dr.rounded_rectangle([bx1, by1, bx2, by2], radius=9, fill=(*box_bg, 255))
+    dr.text((cx + pad_x, y_top + y_off), rtxt, font=font, fill=(255, 255, 255, 255))
+
+
+def render_idea1_fb_viral_card(brand_key: str, kind: str, data: tuple, out_path: str | Path, force_photo: str | None = None):
+    """Unified 500-DPI IDEA-1 Photo-Backed 4:5 (1080x1350) Facebook Post for Versus A/B, Before/After & What-If!"""
+    th = BRAND_THEMES[brand_key]
+    is_wbv = ("blockville" in brand_key)
+    left_col = (255, 232, 42) if is_wbv else (255, 255, 255)
+
+    if kind == "versus_ab":
+        kicker, headline, a_title, a_desc, b_title, b_desc, cta = data
+        hero_topic = f"{kicker}: {a_title} vs {b_title}"
+        top_hook = kicker if len(kicker) <= 26 else headline
+    elif kind == "before_after":
+        kicker, headline, b_lbl, b_txt, a_lbl, a_txt, cta = data
+        hero_topic = f"{headline} — {b_lbl} vs {a_lbl}"
+        top_hook = headline if len(headline) <= 26 else kicker
+    else:
+        kicker, headline, s1, s2, s3, cta = data
+        hero_topic = f"{headline} {s1}"
+        top_hook = headline if len(headline) <= 26 else kicker
+
+    im_rgba, has_photo = _build_idea1_fb_hero_backdrop(brand_key, hero_topic, th["bg"], hero_h=600, force_photo=force_photo)
+    if not has_photo:
+        return None
+
+    _stamp_idea1_fb_top_headline(im_rgba, top_hook, left_color=left_col, box_bg=(224, 24, 24), y_top=46)
+    dr = ImageDraw.Draw(im_rgba)
+
+    if kind == "versus_ab":
+        f_q, q_lines = _fit_text_lines(dr, headline.upper(), 960, 42, 30, max_lines=2, bold=True)
+        qy = 576
+        for ln in q_lines:
+            lw = dr.textbbox((0, 0), ln, font=f_q)[2]
+            dr.text((W // 2 - lw // 2, qy), ln, font=f_q, fill=(255, 224, 68, 255))
+            qy += int(f_q.size * 1.12)
+
+        py0, py1 = max(qy + 16, 675), 1185
+        gap = 28
+        pw = (W - 96 - gap) // 2
+        for idx, (ltr, ttl, dsc, border_c, bg_c, badge_fg) in enumerate([
+            ("A", a_title, a_desc, (224, 24, 24), (30, 16, 22), (255, 255, 255)),
+            ("B", b_title, b_desc, (245, 196, 48), (18, 26, 40), (12, 14, 18)),
+        ]):
+            x0 = 48 + idx * (pw + gap)
+            dr.rounded_rectangle([x0, py0, x0 + pw, py1], radius=22, fill=(*bg_c, 250), outline=(*border_c, 255), width=5)
+            dr.rounded_rectangle([x0 + 22, py0 + 22, x0 + 190, py0 + 74], radius=12, fill=(*border_c, 255))
+            dr.text((x0 + 106, py0 + 48), f"OPTION {ltr}", font=_f(26, True), fill=(*badge_fg, 255), anchor="mm")
+            ft, tl = _fit_text_lines(dr, ttl.upper(), pw - 44, 34, 24, max_lines=2, bold=True)
+            ty = py0 + 96
+            for ln in tl:
+                dr.text((x0 + 22, ty), ln, font=ft, fill=(255, 255, 255, 255))
+                ty += int(ft.size * 1.15)
+            fd = _f(26, False)
+            dy = ty + 14
+            for ln in _wrap(dr, dsc, fd, pw - 44, max_lines=6):
+                dr.text((x0 + 22, dy), ln, font=fd, fill=(214, 218, 228, 255))
+                dy += 36
+    elif kind == "before_after":
+        py0, py1 = 595, 1185
+        gap = 28
+        pw = (W - 96 - gap) // 2
+        for idx, (lbl, body, border_c, bg_c, badge_fg) in enumerate([
+            (b_lbl, b_txt, (86, 174, 232), (18, 28, 44), (12, 14, 18)),
+            (a_lbl, a_txt, (224, 24, 24), (34, 16, 20), (255, 255, 255)),
+        ]):
+            x0 = 48 + idx * (pw + gap)
+            dr.rounded_rectangle([x0, py0, x0 + pw, py1], radius=22, fill=(*bg_c, 250), outline=(*border_c, 255), width=5)
+            dr.rounded_rectangle([x0 + 22, py0 + 24, x0 + pw - 22, py0 + 82], radius=12, fill=(*border_c, 255))
+            dr.text((x0 + pw // 2, py0 + 53), lbl.upper()[:20], font=_f(28, True), fill=(*badge_fg, 255), anchor="mm")
+            fd = _f(29, False)
+            dy = py0 + 112
+            for ln in _wrap(dr, body, fd, pw - 44, max_lines=9):
+                dr.text((x0 + 22, dy), ln, font=fd, fill=(235, 238, 244, 255))
+                dy += 40
+    else:
+        sy = 595
+        for idx, (tag, txt_s, col_c) in enumerate([
+            ("STAGE 1", s1, (245, 196, 48)),
+            ("STAGE 2", s2, (238, 108, 42)),
+            ("STAGE 3", s3, (224, 24, 24)),
+        ]):
+            dr.rounded_rectangle([48, sy, W - 48, sy + 178], radius=18, fill=(20, 24, 34, 250), outline=(*col_c, 255), width=4)
+            dr.rounded_rectangle([68, sy + 20, 248, sy + 66], radius=10, fill=(*col_c, 255))
+            fg_t = (12, 14, 18) if sum(col_c) > 400 else (255, 255, 255)
+            dr.text((158, sy + 43), tag, font=_f(24, True), fill=(*fg_t, 255), anchor="mm")
+            fd = _f(28, False)
+            dy = sy + 78
+            for ln in _wrap(dr, txt_s, fd, W - 140, max_lines=2):
+                dr.text((68, dy), ln, font=fd, fill=(235, 238, 244, 255))
+                dy += 38
+            sy += 196
+
+    dr.rounded_rectangle([48, 1212, W - 48, 1304], radius=18, fill=(224, 24, 24, 255))
+    f_cta, cta_lines = _fit_text_lines(dr, cta, W - 140, 29, 21, max_lines=2, bold=True)
+    cy = 1230 if len(cta_lines) == 2 else 1244
+    for ln in cta_lines:
+        lw = dr.textbbox((0, 0), ln, font=f_cta)[2]
+        dr.text((W // 2 - lw // 2, cy), ln, font=f_cta, fill=(255, 255, 255, 255))
+        cy += int(f_cta.size * 1.15)
+
+    out_p = Path(out_path)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    im_rgba.convert("RGB").save(out_p, "JPEG", quality=93, optimize=True, progressive=True, dpi=(500, 500))
+    print(f"[FB V40-IDEA1 4:5 PHOTO CARD] {out_p.name} ({kind}, 500 DPI)", flush=True)
+    return out_p
+
+
 def render_versus_ab_card(brand_key, data, out_path):
     """Single 1080x1350 Split-Showdown Photo Card: OPTION A vs OPTION B."""
+    _v40_card = render_idea1_fb_viral_card(brand_key, 'versus_ab', data, out_path)
+    if _v40_card is not None:
+        return _v40_card
     kicker, headline, a_title, a_desc, b_title, b_desc, cta = data
     th = BRAND_THEMES[brand_key]
     im, dr = _base_canvas(th)
@@ -374,6 +588,9 @@ def render_versus_ab_card(brand_key, data, out_path):
 
 def render_before_after_card(brand_key, data, out_path):
     """Single 1080x1350 BEFORE vs AFTER Comparison Card."""
+    _v40_card = render_idea1_fb_viral_card(brand_key, 'before_after', data, out_path)
+    if _v40_card is not None:
+        return _v40_card
     kicker, headline, b_lbl, b_txt, a_lbl, a_txt, bottom_punch = data
     th = BRAND_THEMES[brand_key]
     im, dr = _base_canvas(th)
@@ -435,6 +652,9 @@ def render_before_after_card(brand_key, data, out_path):
 
 def render_what_if_card(brand_key, data, out_path):
     """Single 1080x1350 WHAT IF...? 3-Stage Chain Reaction Poster."""
+    _v40_card = render_idea1_fb_viral_card(brand_key, 'what_if', data, out_path)
+    if _v40_card is not None:
+        return _v40_card
     headline, sub_tag, s1_t, s1_d, s2_t, s2_d, s3_t, s3_d, cta = data
     th = BRAND_THEMES[brand_key]
     im, dr = _base_canvas(th)
