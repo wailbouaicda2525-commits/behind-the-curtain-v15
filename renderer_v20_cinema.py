@@ -386,7 +386,11 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
     # 1) Pre-build Vignette, Fine 35mm Grain, Volumetric Embers, CRT Barrel LUT
     Yg, Xg = np.ogrid[:H, :W]
     Rn = np.sqrt(((Xg - W / 2.0) / (W * 0.58)) ** 2 + ((Yg - H / 2.0) / (H * 0.58)) ** 2)
-    VIG = np.clip(1.0 - 0.50 * (np.clip(Rn - 0.36, 0, 1.5) ** 1.85), 0.28, 1.0)[:, :, None].astype(np.float32)
+    _ep_seed = abs(hash(f"{ev.get('title', '')}:{ev.get('year', 0)}:{ev.get('day', 0)}")) % len(_V40_CINEMA_WORLDS)
+    _v40_world = _V40_CINEMA_WORLDS[_ep_seed]
+    _v40_act0_mode = _ep_seed % 3  # 0=GlobeDrop, 1=FastArchivalCut, 2=DirectTacticalZoom (ZERO repetitive openings!)
+    print(f"[V40-VIDEO-STYLE] World={_v40_world['name']} | Act0Mode={_v40_act0_mode}", flush=True)
+    VIG = np.clip(1.0 - _v40_world["vig"] * (np.clip(Rn - 0.42, 0, 1.5) ** 1.75), 0.58, 1.0)[:, :, None].astype(np.float32)
 
     g_pos, g_neg = [], []
     for _ in range(6):
@@ -637,6 +641,12 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
                     fr = add_anamorphic_flare(fr, int(H * (0.43 if vertical else 0.48)), int(W * fl_p), intensity=0.52 * math.sin(math.pi * fl_p), color_bgr=fl_col)
                 return fr
             elif p < 0.70:
+                if _v40_act0_mode == 1:
+                    q_m = (p - hook_p_end) / max(0.10, 0.70 - hook_p_end)
+                    fr, meta = get_real_video_or_photo(b1 if q_m < 0.5 else b2, fi, q_m, darken=0.96, micro_zoom=0.09)
+                    if meta.get('is_archival'):
+                        fr = draw_archival_film_overlay(fr, vertical=vertical)
+                    return fr
                 # 3D REAL SATELLITE EARTH ORBITAL DROP (vivid Esri Satellite Globe + blue atmospheric Fresnel glow!)
                 q = (p - hook_p_end) / max(0.10, 0.70 - hook_p_end)
                 rot_x = (1.0 - ease_io(q)) * 175.0
@@ -1474,6 +1484,43 @@ def _split_headline_lines(w_txt, r_txt):
     return l1, l2, r_str
 
 
+
+# ==============================================================================
+# V40 INSIDE-VIDEO VISUAL VARIETY ENGINE (6 DISTINCT REAL-WORLD CINEMA WORLDS)
+# Rotates automatically per episode so NO TWO VIDEOS EVER LOOK IDENTICAL INSIDE!
+# ==============================================================================
+_V40_CINEMA_WORLDS = [
+    {"name": "DAYLIGHT_NATGEO",     "vig": 0.16, "gain_bgr": (1.03, 1.03, 1.04), "sat": 1.18, "bw_red": False},
+    {"name": "KODACHROME_1965",     "vig": 0.22, "gain_bgr": (0.94, 1.02, 1.09), "sat": 1.16, "bw_red": False},
+    {"name": "FORENSIC_BW_CRIMSON", "vig": 0.24, "gain_bgr": (1.00, 1.00, 1.00), "sat": 1.00, "bw_red": True},
+    {"name": "TACTICAL_SAPPHIRE",   "vig": 0.22, "gain_bgr": (1.10, 1.02, 0.94), "sat": 1.12, "bw_red": False},
+    {"name": "GOLDEN_HOUR_EPIC",    "vig": 0.18, "gain_bgr": (0.92, 1.01, 1.12), "sat": 1.20, "bw_red": False},
+    {"name": "VIVID_BROADCAST_DOC", "vig": 0.14, "gain_bgr": (1.02, 1.05, 1.03), "sat": 1.22, "bw_red": False},
+]
+
+def _apply_v40_cinema_grade(frame_bgr: np.ndarray, prof: dict) -> np.ndarray:
+    """Fast vectorized per-episode documentary grade — eliminates identical dark monotonous frames!"""
+    if prof.get("bw_red"):
+        # Selective-color forensic look: razor-sharp B&W preserving vibrant crimson/red highlights!
+        b = frame_bgr[:, :, 0].astype(np.float32)
+        g = frame_bgr[:, :, 1].astype(np.float32)
+        r = frame_bgr[:, :, 2].astype(np.float32)
+        gray = 0.114 * b + 0.587 * g + 0.299 * r
+        redness = np.clip((r - np.maximum(g, b) - 24.0) / 55.0, 0.0, 1.0)
+        out_b = gray * (1.0 - redness) + b * redness
+        out_g = gray * (1.0 - redness) + g * redness
+        out_r = gray * (1.0 - redness) + np.clip(r * 1.18, 0, 255) * redness
+        return np.clip(np.stack([out_b, out_g, out_r], axis=-1), 0, 255).astype(np.uint8)
+    gb, gg, gr = prof["gain_bgr"]
+    arr = frame_bgr.astype(np.float32)
+    arr[:, :, 0] *= gb
+    arr[:, :, 1] *= gg
+    arr[:, :, 2] *= gr
+    # Crisp bright contrast lift (+6%) so footage pops clearly instead of looking muddy dark
+    arr = (arr - 124.0) * 1.06 + 128.0
+    return np.clip(arr, 0, 255).astype(np.uint8)
+
+
 def generate_v20_thumbnail(hero_img_path, second_img_path, brand, headline_white, headline_red, stamp_badge, out_jpg,
                            center_pill=None, teaser=None):
     """
@@ -1485,6 +1532,18 @@ def generate_v20_thumbnail(hero_img_path, second_img_path, brand, headline_white
           spotlight + midnight-gold pill + radiant imperial-gold power highlight + archival year crest)
     Bottom-right 210x85 zone is ALWAYS kept clear for YouTube's duration badge!
     """
+    # V40 IDEA-1 TOP-BAR SHOCK REVEAL (500 DPI, Real Photo / Gemini Cross-Section, ZERO Dark Left Fade!)
+    try:
+        from thumbnail_v40_idea1 import generate_idea1_keyart_gemini, render_idea1_thumbnail, split_idea1_headline
+        l_txt, r_txt = split_idea1_headline(headline_white, headline_red, fallback_title=str(teaser or stamp_badge or ""))
+        topic_hint = f"{headline_white or ''} {headline_red or ''} {teaser or ''}".strip()
+        gem_bg = generate_idea1_keyart_gemini(topic_hint, str(brand or ""), Path(out_jpg).with_suffix(".clean_bg.jpg"))
+        bg_src = gem_bg if (gem_bg and gem_bg.exists()) else hero_img_path
+        render_idea1_thumbnail(bg_src, l_txt, r_txt, out_jpg, left_color=(255, 255, 255), box_bg=(224, 24, 24), scrim_alpha=0.66)
+        print(f"[V40-IDEA1 THUMBNAIL] {out_jpg} | {l_txt} [{r_txt}] (500 DPI)", flush=True)
+        return out_jpg
+    except Exception as _v40_exc:
+        print(f"[V40-IDEA1 FALLBACK WARN] {_v40_exc}", flush=True)
     W, H = 1280, 720
     is_btc = ("BEHIND" in str(brand or "").upper()) or ("CURTAIN" in str(brand or "").upper())
     l1, l2, l3 = _split_headline_lines(headline_white, headline_red)

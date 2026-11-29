@@ -379,7 +379,9 @@ def run_weekly_winning_dna(brand_key: str, dry_run: bool = False) -> Dict[str, A
 # 4. 48-HOUR DEAD-VIDEO AUTO-RESCUE (`Auto-Rescue A/B Swapper`)
 # ==============================================================================
 def _build_version_b_thumbnail(video_id: str, badge_text: str, out_jpg: Path) -> Optional[Path]:
-    """Downloads current maxres/hq thumbnail and creates a punchy Version-B contrast + curiosity banner variant."""
+    """V40 GUARD: Disabled forever — NEVER download maxresdefault.jpg to stamp borders/stickers over live thumbnails."""
+    return None
+    # Legacy disabled below:
     try:
         from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 

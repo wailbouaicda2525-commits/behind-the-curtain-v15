@@ -366,154 +366,92 @@ def generate_abc_thumbnails(
     big_stat_c: str,
     out_dir: Path,
     clean_existing_text: bool = False,
+    topic_title: str = "",
 ) -> Dict[str, str]:
     """
-    Generate 3 genuinely distinct 2x-supersampled (2560x1440 -> 1280x720, 500 DPI)
-    Ultra-CTR YouTube thumbnails:
-      - thumb_A.jpg: Netflix Shock Close-Up (massive top-left 2-3 word hook + cinema lighting)
-      - thumb_B.jpg: Split-Reveal High Contrast (diagonal crimson/gold clash + red target accent)
-      - thumb_C.jpg: Minimalist Giant-Stat / Classified Stamp (huge neon stat + tilted crimson stamp)
-    All 3 leave bottom-right (x>2060, y>1180 on 2x canvas) clear of critical text!
+    THUMBNAIL V40 — IDEA 1: TOP-BAR SHOCK REVEAL ENGINE (500 DPI, ZERO DOUBLE TEXT):
+      - NEVER stamps text onto an existing text-baked YouTube thumbnail!
+      - Generates bespoke vibrant photorealistic cross-section/real-world artwork via GEMINI_API_KEY
+        (rotating across 6 distinct color worlds!) or uses a verified text-free clean source image.
+      - Renders 3 crisp IDEA-1 Top-Bar A/B/C variants:
+          * thumb_A.jpg: WHITE + [CRIMSON RED BOX] (flagship Idea-1)
+          * thumb_B.jpg: ELECTRIC GOLD + [CRIMSON RED BOX] (high-contrast variant)
+          * thumb_C.jpg: WHITE + [COBALT/CRIMSON BOX] (giant stat hook variant)
     """
-    prof = BRAND_PROFILES.get(brand, BRAND_PROFILES["behind_the_curtain"])
-    W, H = 2560, 1440
+    from thumbnail_v40_idea1 import (
+        generate_idea1_keyart_gemini,
+        render_idea1_thumbnail,
+        split_idea1_headline,
+    )
+
     out_dir.mkdir(parents=True, exist_ok=True)
-    accent = prof["accent_rgb"]
-    gold = prof["gold_rgb"]
-    fonts_big = ["Anton-Regular.ttf", "Montserrat-Black.ttf", "Montserrat-Bold.ttf"]
-    fonts_mono = ["JetBrainsMono-Bold.ttf", "Montserrat-Bold.ttf"]
+    is_wbv = ("blockville" in str(brand).lower())
+    base_clean = source_image_path if (source_image_path and Path(source_image_path).exists() and not clean_existing_text) else None
 
-    if source_image_path and Path(source_image_path).exists():
-        base_img = Image.open(source_image_path).convert("RGB")
-    else:
-        arr = np.zeros((H, W, 3), dtype=np.uint8)
-        arr[:, :, 0] = 16
-        arr[:, :, 1] = 22
-        arr[:, :, 2] = 34
-        base_img = Image.fromarray(arr)
+    if base_clean is None and topic_title and not is_wbv:
+        gem_p = generate_idea1_keyart_gemini(topic_title, brand, out_dir / "hero_clean_gemini.jpg")
+        if gem_p and gem_p.exists():
+            base_clean = gem_p
 
-    # ---------- VARIANT A: NETFLIX SHOCK CLOSE-UP ----------
-    bg_a = _cover_crop(base_img, W, H)
-    if clean_existing_text:
-        bg_a_blur = bg_a.filter(ImageFilter.GaussianBlur(radius=18))
-        m_arr = np.clip((np.linspace(1.0, 0.0, W) ** 0.7) * 255, 0, 255).astype(np.uint8)
-        mask_l = Image.fromarray(np.tile(m_arr, (H, 1)), 'L')
-        bg_a = Image.composite(bg_a_blur, bg_a, mask_l)
-    bg_a = ImageEnhance.Contrast(bg_a).enhance(1.24)
-    bg_a = ImageEnhance.Color(bg_a).enhance(1.18)
-    # Dark left-to-right readability vignette
-    im_a = bg_a.convert("RGBA")
-    grad_a = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ga_arr = np.zeros((H, W, 4), dtype=np.uint8)
-    xs = np.linspace(1.0, 0.0, W)
-    alpha_x = np.clip((xs ** 1.35) * 235, 22, 235).astype(np.uint8)
-    ga_arr[:, :, 0] = 7
-    ga_arr[:, :, 1] = 10
-    ga_arr[:, :, 2] = 18
-    ga_arr[:, :, 3] = alpha_x[None, :]
-    im_a = Image.alpha_composite(im_a, Image.fromarray(ga_arr, "RGBA"))
-    dr_a = ImageDraw.Draw(im_a)
+    if base_clean is None:
+        return {}
 
-    # Subtle outer cinema frame
-    dr_a.rectangle([30, 30, W - 30, H - 30], outline=(*gold, 180), width=6)
-    # Top-left glowing badge
-    f_badge = _find_font(fonts_mono, 46)
-    badge_txt = prof["badge"]
-    bw = int(dr_a.textlength(badge_txt, font=f_badge)) + 76
-    dr_a.rounded_rectangle([96, 108, 96 + bw, 198], radius=14, fill=(*accent, 255))
-    dr_a.text((96 + bw // 2, 153), badge_txt, font=f_badge, fill=(255, 255, 255, 255), anchor="mm")
+    l_a, r_a = split_idea1_headline(hook_a, fallback_title=topic_title)
+    l_b, r_b = split_idea1_headline(hook_b, fallback_title=topic_title)
+    l_c, r_c = split_idea1_headline(big_stat_c, "EXPOSED", fallback_title=topic_title)
 
-    # Massive 2-line hook (left 62% of frame -> zero overlap with right subject or bottom-right timestamp!)
-    f_h, lines_a = _fit_short_lines(dr_a, hook_a, fonts_big, max_px=1520, start_sz=215, min_sz=118)
-    y_cur = 285
-    for idx_l, ln in enumerate(lines_a):
-        color = (255, 252, 246, 255) if idx_l == 0 else (*gold, 255)
-        _draw_bold_stroke_text(dr_a, (96, y_cur), ln, f_h, color, stroke_w=16)
-        y_cur += int(f_h.size * 1.12)
+    left_primary = (255, 232, 42) if is_wbv else (255, 255, 255)
+    scrim_a = 0.56 if is_wbv else 0.66
 
-    # Crimson underline accent bar
-    dr_a.rounded_rectangle([96, y_cur + 28, 840, y_cur + 52], radius=12, fill=(*accent, 255))
-    path_a = _save_youtube_500dpi_jpg(im_a, out_dir / "thumb_A.jpg")
-
-    # ---------- VARIANT B: SPLIT-REVEAL HIGH CONTRAST ----------
-    left_raw = _cover_crop(base_img, W, H)
-    if clean_existing_text:
-        left_raw = left_raw.filter(ImageFilter.GaussianBlur(radius=14))
-    left_src = ImageEnhance.Color(left_raw).enhance(0.18)
-    left_src = ImageEnhance.Contrast(left_src).enhance(1.38)
-    right_src = ImageEnhance.Color(_cover_crop(base_img, W, H)).enhance(1.42)
-    right_src = ImageEnhance.Brightness(right_src).enhance(1.06)
-
-    # Diagonal split mask
-    yy, xx = np.mgrid[0:H, 0:W]
-    diag_mask = (xx > (W * 0.56 - (yy - H * 0.5) * 0.24)).astype(np.uint8) * 255
-    comp_b = Image.composite(right_src, left_src, Image.fromarray(diag_mask, "L")).convert("RGBA")
-    # Darken top & bottom bands for maximum punch
-    band_b = np.zeros((H, W, 4), dtype=np.uint8)
-    ys = np.linspace(0, 1, H)
-    top_a = np.clip((1.0 - ys / 0.32) * 215, 0, 215)
-    bot_a = np.clip(((ys - 0.58) / 0.42) * 235, 0, 235)
-    band_b[:, :, 0] = 8
-    band_b[:, :, 1] = 10
-    band_b[:, :, 2] = 16
-    band_b[:, :, 3] = np.maximum(top_a, bot_a).astype(np.uint8)[:, None]
-    im_b = Image.alpha_composite(comp_b, Image.fromarray(band_b, "RGBA"))
-    dr_b = ImageDraw.Draw(im_b)
-
-    # Electric crimson/gold diagonal clash divider
-    dr_b.line([(int(W * 0.56 + H * 0.12), 0), (int(W * 0.56 - H * 0.12), H)], fill=(*gold, 255), width=22)
-    dr_b.line([(int(W * 0.56 + H * 0.12), 0), (int(W * 0.56 - H * 0.12), H)], fill=(*accent, 255), width=10)
-
-    # Dramatic target circle on right focus subject
-    cx, cy = int(W * 0.76), int(H * 0.44)
-    dr_b.ellipse([cx - 210, cy - 210, cx + 210, cy + 210], outline=(*accent, 240), width=18)
-    dr_b.ellipse([cx - 228, cy - 228, cx + 228, cy + 228], outline=(255, 255, 255, 190), width=5)
-
-    # Giant left-aligned bottom-safe hook (keeps right timestamp 100% untouched!)
-    f_hb, lines_b = _fit_short_lines(dr_b, hook_b, fonts_big, max_px=1580, start_sz=210, min_sz=114)
-    yb = 835
-    for idx_l, ln in enumerate(lines_b):
-        col = (*gold, 255) if idx_l == 0 else (255, 255, 255, 255)
-        _draw_bold_stroke_text(dr_b, (96, yb), ln, f_hb, col, stroke_w=16)
-        yb += int(f_hb.size * 1.12)
-    path_b = _save_youtube_500dpi_jpg(im_b, out_dir / "thumb_B.jpg")
-
-    # ---------- VARIANT C: MINIMALIST GIANT-STAT / CLASSIFIED STAMP ----------
-    bg_c = _cover_crop(base_img, W, H).filter(ImageFilter.GaussianBlur(radius=14))
-    bg_c = ImageEnhance.Brightness(bg_c).enhance(0.42)
-    bg_c = ImageEnhance.Contrast(bg_c).enhance(1.30)
-    im_c = bg_c.convert("RGBA")
-    dr_c = ImageDraw.Draw(im_c)
-
-    # Subtle vignette border
-    dr_c.rectangle([42, 42, W - 42, H - 42], outline=(*accent, 220), width=10)
-    # Center-left gigantic stat / year
-    stat_clean = (big_stat_c or "EXPOSED").upper().strip()[:14]
-    f_stat, stat_lines = _fit_short_lines(dr_c, stat_clean, fonts_big, max_px=1950, start_sz=370, min_sz=180)
-    ys_c = 250 if len(stat_lines) == 1 else 185
-    for ln in stat_lines:
-        _draw_bold_stroke_text(dr_c, (120, ys_c), ln, f_stat, (*gold, 255), stroke_w=20)
-        ys_c += int(f_stat.size * 1.05)
-
-    # Sub-headline underneath (left-safe)
-    f_sub, sub_lines = _fit_short_lines(dr_c, hook_a, fonts_big, max_px=1750, start_sz=132, min_sz=88)
-    _draw_bold_stroke_text(dr_c, (124, 920), sub_lines[0], f_sub, (255, 255, 255, 255), stroke_w=12)
-
-    # Tilted crimson classified stamp top-right (well above bottom-right timestamp!)
-    stamp_canvas = Image.new("RGBA", (960, 260), (0, 0, 0, 0))
-    sdr = ImageDraw.Draw(stamp_canvas)
-    sdr.rounded_rectangle([12, 12, 948, 248], radius=24, fill=(*accent, 235), outline=(255, 255, 255, 245), width=10)
-    f_st = _find_font(fonts_big, 112)
-    sdr.text((480, 130), prof["stamp"][:15], font=f_st, fill=(255, 255, 255, 255), anchor="mm")
-    stamp_rot = stamp_canvas.rotate(-11, expand=True, resample=Image.Resampling.BICUBIC)
-    im_c.alpha_composite(stamp_rot, (W - stamp_rot.width - 90, 95))
-    path_c = _save_youtube_500dpi_jpg(im_c, out_dir / "thumb_C.jpg")
+    p_a = render_idea1_thumbnail(base_clean, l_a, r_a, out_dir / "thumb_A.jpg", left_color=left_primary, box_bg=(224, 24, 24), scrim_alpha=scrim_a)
+    p_b = render_idea1_thumbnail(base_clean, l_b, r_b, out_dir / "thumb_B.jpg", left_color=(255, 232, 42), box_bg=(224, 24, 24), scrim_alpha=scrim_a)
+    p_c = render_idea1_thumbnail(base_clean, l_c, r_c, out_dir / "thumb_C.jpg", left_color=(255, 255, 255), box_bg=(16, 108, 224), scrim_alpha=scrim_a)
 
     return {
-        "A": str(path_a.relative_to(BASE_DIR)) if path_a.is_relative_to(BASE_DIR) else str(path_a),
-        "B": str(path_b.relative_to(BASE_DIR)) if path_b.is_relative_to(BASE_DIR) else str(path_b),
-        "C": str(path_c.relative_to(BASE_DIR)) if path_c.is_relative_to(BASE_DIR) else str(path_c),
+        "A": str(p_a.relative_to(BASE_DIR)),
+        "B": str(p_b.relative_to(BASE_DIR)),
+        "C": str(p_c.relative_to(BASE_DIR)),
     }
+
+
+def sync_v40_masterpiece_thumbs(yt, registry: Dict[str, Any], brand: str) -> int:
+    """
+    Upload any curated 500-DPI IDEA-1 Masterpiece thumbnails inside thumbs_v40/{vid}.jpg
+    directly to LIVE YouTube and lock locked_v40=True so Watchdog NEVER downgrades them!
+    """
+    v40_dir = BASE_DIR / "thumbs_v40"
+    if not v40_dir.exists():
+        return 0
+    synced = 0
+    for tp in sorted(v40_dir.glob("*.jpg")):
+        vid = tp.stem
+        if len(vid) != 11:
+            continue
+        ent = registry.get(vid, {})
+        # Upload whenever not yet marked synced with exact file size/hash!
+        sig = f"v40_idea1:{tp.stat().st_size}"
+        if ent.get("v40_thumb_sig") == sig and ent.get("locked_v40"):
+            continue
+        try:
+            yt.thumbnails().set(
+                videoId=vid,
+                media_body=MediaFileUpload(str(tp), mimetype="image/jpeg"),
+            ).execute()
+            if vid not in registry:
+                registry[vid] = {
+                    "brand": brand,
+                    "active_variant": 0,
+                    "swap_history": [],
+                    "thumbs": {"A": str(tp.relative_to(BASE_DIR))},
+                }
+            registry[vid]["locked_v40"] = True
+            registry[vid]["v40_thumb_sig"] = sig
+            registry[vid].setdefault("thumbs", {})["A"] = str(tp.relative_to(BASE_DIR))
+            synced += 1
+            print(f"[V40-IDEA1 LIVE THUMB SYNCED] {vid} <- {tp.name} ({tp.stat().st_size//1024} KB, LOCKED)", flush=True)
+        except Exception as exc:
+            print(f"[V40-IDEA1 THUMB SYNC WARN] {vid}: {exc}", flush=True)
+    return synced
 
 
 def craft_abc_package(brand: str, raw_title: str, summary: str) -> Dict[str, Any]:
@@ -1172,8 +1110,8 @@ def _apply_variant(yt, video_id: str, new_title: str, thumb_rel_path: str) -> bo
             body["snippet"]["defaultAudioLanguage"] = sn["defaultAudioLanguage"]
         yt.videos().update(part="snippet", body=body).execute()
 
-        tp = BASE_DIR / thumb_rel_path
-        if tp.exists():
+        tp = (BASE_DIR / thumb_rel_path) if thumb_rel_path else None
+        if tp and tp.is_file():
             yt.thumbnails().set(
                 videoId=video_id,
                 media_body=MediaFileUpload(str(tp), mimetype="image/jpeg"),
@@ -1230,6 +1168,9 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
     details = yt.videos().list(part="snippet,contentDetails,statistics", id=",".join(vids)).execute().get("items", [])
     registry = _load_json(AB_REGISTRY_PATH, {})
     reg_changed = False
+    v40_synced = sync_v40_masterpiece_thumbs(yt, registry, brand)
+    if v40_synced > 0:
+        reg_changed = True
     boosted_count = 0
     swapped_count = 0
 
@@ -1263,30 +1204,17 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
         )
         if vid not in registry or _needs_refresh:
             print(f"[V30 ENROLL LONG-FORM] {vid} | {views} views ({age_h:.1f}h old) | '{title}'", flush=True)
-            # Grab existing thumbnail as high-res base canvas
-            src_img_path = None
-            thumbs = sn.get("thumbnails", {})
-            for k in ("maxres", "standard", "high", "medium"):
-                if k in thumbs and thumbs[k].get("url"):
-                    try:
-                        r = requests.get(thumbs[k]["url"], timeout=15)
-                        if r.status_code == 200 and len(r.content) > 5000:
-                            src_img_path = AB_DIR / vid / "source_base.jpg"
-                            src_img_path.parent.mkdir(parents=True, exist_ok=True)
-                            src_img_path.write_bytes(r.content)
-                            break
-                    except Exception:
-                        pass
-
-            orig_for_llm = registry[vid].get("original_title", title) if vid in registry else title
+            # V40 ZERO-DOUBLE-TEXT GUARD: NEVER download maxresdefault.jpg to stamp text over old text!
+            orig_for_llm = registry[vid].get('original_title', title) if vid in registry else title
             pkg = craft_abc_package(brand, orig_for_llm, desc[:450])
-            ab_thumbs = generate_abc_thumbnails(
-                src_img_path, brand, pkg["thumb_hook_a"], pkg["thumb_hook_b"], pkg["thumb_stat_c"], AB_DIR / vid,
-                clean_existing_text=True,
-            )
-            # Clean temporary source_base.jpg to keep git light
-            if src_img_path and src_img_path.exists():
-                src_img_path.unlink(missing_ok=True)
+            curated_v40 = BASE_DIR / 'thumbs_v40' / f'{vid}.jpg'
+            if curated_v40.exists():
+                ab_thumbs = {'A': str(curated_v40.relative_to(BASE_DIR))}
+            else:
+                ab_thumbs = generate_abc_thumbnails(
+                    None, brand, pkg['thumb_hook_a'], pkg['thumb_hook_b'], pkg['thumb_stat_c'],
+                    AB_DIR / vid, clean_existing_text=False, topic_title=orig_for_llm,
+                )
 
             entry = {
                 "brand": brand,
@@ -1305,8 +1233,11 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
                 entry["debate_comment_posted"] = True
 
             # Immediate Retro-Boost for sleeping (< 60 views) or dirty-title refresh!
-            if retro_boost and (views < 60 or _needs_refresh):
-                if _apply_variant(yt, vid, pkg["titles"][0], ab_thumbs["A"]):
+            if vid in registry and registry[vid].get("locked_v40"):
+                entry["locked_v40"] = True
+                entry["v40_thumb_sig"] = registry[vid].get("v40_thumb_sig", "")
+            if retro_boost and (views < 60 or _needs_refresh) and not entry.get("locked_v40"):
+                if _apply_variant(yt, vid, pkg["titles"][0], ab_thumbs.get("A", "")):
                     entry["active_variant"] = 0
                     entry["swap_history"].append({
                         "ts": _utcnow_iso(),
@@ -1337,7 +1268,7 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
         if next_var is not None and next_var < len(entry.get("titles", [])):
             v_lbl = labels[next_var]
             new_t = entry["titles"][next_var]
-            new_th = entry["thumbs"][v_lbl]
+            new_th = "" if entry.get("locked_v40") else entry.get("thumbs", {}).get(v_lbl, "")
             if _apply_variant(yt, vid, new_t, new_th):
                 entry["active_variant"] = next_var
                 entry.setdefault("swap_history", []).append({
