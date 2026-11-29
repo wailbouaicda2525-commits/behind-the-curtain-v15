@@ -1,8 +1,9 @@
 name: Behind The Curtain — V20.5 CINEMA Adaptive Documentary (Every 2 Days)
 
 on:
-  # schedule: disabled (triggered on-time via cron-job.org workflow_dispatch)
-    # - cron: '0 18 1-31/2 * *'
+  schedule:
+    # Daily 18:00 UTC (19:00 DZ start -> Live ~20:10 DZ / 2:10 PM EST — Warnoctis 39K window)
+    - cron: '0 18 * * *'
   workflow_dispatch:
     inputs:
       topic:
