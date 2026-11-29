@@ -607,9 +607,9 @@ def build_longform_script_v20(dossier):
         last_narr = str(final_chapters[-1].get("narration", "")).strip()
         if "amazon" not in last_narr[-240:].lower():
             closing_book = (
-                " Our official full-color illustrated book, The Declassified Vault, is available now on Amazon in Paperback and Kindle — tap the link in the description below to own the complete archive."
+                " Both of our official full-color illustrated collector's books — The Declassified Vault, available now in Paperback and Kindle, and History Unsealed — are waiting for you on Amazon. Tap both links in the description below to own the complete 172-page archive."
                 if dossier.get("mode") == "behind_the_curtain"
-                else " Our official full-color illustrated book, History Unsealed, is available now on Amazon — tap the link in the description below to own the complete archive."
+                else " Both of our official full-color illustrated collector's books — History Unsealed, and our Cold War companion The Declassified Vault in Paperback and Kindle — are available now on Amazon. Tap both links in the description below to own the complete 172-page archive."
             )
             final_chapters[-1]["narration"] = (last_narr.rstrip() + closing_book).strip()
     res = {
