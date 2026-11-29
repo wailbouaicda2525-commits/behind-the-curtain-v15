@@ -10,7 +10,7 @@ on:
         required: false
         default: ''
       chapters:
-        description: 'Target chapters (0 = auto-adaptive 12-30 min based on topic depth)'
+        description: 'Target chapters (0 = auto-adaptive 32-45 min epic documentary)'
         required: false
         default: '0'
       dry_run:
@@ -32,7 +32,7 @@ concurrency:
 jobs:
   publish-v20-documentary:
     runs-on: ubuntu-latest
-    timeout-minutes: 165
+    timeout-minutes: 240
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

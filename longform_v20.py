@@ -124,7 +124,7 @@ Return ONLY valid JSON:
 CHAPTER_SYSTEM_PROMPT_V20 = """You are writing ONE deep narrative chapter of a flagship Netflix / LEMMiNO / Johnny Harris style YouTube documentary targeting Tier-1 US audiences.
 RULES:
 1. STRICTLY factual and grounded in the provided verified historical dossier. Plain spoken English ONLY inside narration (NO brackets, NO stage directions, NO markdown, NO hashtags).
-2. Write 255 to 305 spoken words (~1.8 to 2.1 minutes spoken!) with vivid investigative storytelling, exact dates, real names, real numbers, human tension, and a smooth hook into the next chapter.
+2. Write 345 to 405 spoken words (~2.3 to 2.6 minutes spoken!) with vivid investigative storytelling, exact dates, real names, real numbers, human tension, and a smooth hook into the next chapter.
 3. IF THIS IS CHAPTER 1 (OPENING CHAPTER): NEVER start with "Welcome", "In history", "On this day", or dry background! Start IMMEDIATELY with a 10-15 second Netflix In-Media-Res Cold Open — drop the viewer straight into the exact clock time, terrified room, or impossible turning point, create a massive open loop, and then pivot smoothly ("To understand how the world reached that terrifying second, we have to rewind...")!
 4. Return ONLY valid JSON matching this EXACT schema:
 {
@@ -133,7 +133,7 @@ RULES:
   "hook_sub": "SHORT CONTEXT LINE <= 32 chars (ALL CAPS)",
   "hook_teaser": "CURIOSITY OPEN-LOOP STRIP <= 40 chars (ALL CAPS)",
   "newspaper_headline": "DRAMATIC 4-6 WORD ARCHIVE HEADLINE (ALL CAPS)",
-  "narration": "255-305 word deeply engaging factual chapter narration in plain spoken English.",
+  "narration": "345-405 word deeply engaging, richly detailed factual chapter narration in plain spoken English (vivid storytelling, zero filler).",
   "polaroid_caption": "ARCHIVAL EVIDENCE CAPTION <= 42 chars (ALL CAPS)",
   "stamp_line1": "1-2 WORD RED STAMP (ALL CAPS)",
   "stamp_line2": "SHORT SUB-STAMP <= 22 chars (ALL CAPS)",
@@ -206,16 +206,18 @@ def _fetch_linked_titles(wiki_title, limit=10):
 
 
 def compute_adaptive_chapters(sections, forced_chapters=0):
-    # High-Retention 11-14 Min Long-Form Sweet Spot (5-7 punchy chapters = higher AVD & Browse push!)
+    # Epic Deep-Dive Documentary Mode (34-45 min -> max Watch Time Hours, TV sessions & 5-8 mid-roll RPM!)
     if forced_chapters and forced_chapters >= 3:
-        return min(10, forced_chapters)
+        return min(22, forced_chapters)
     total_chars = sum(len(b) for _, b in sections)
     n_sec = len(sections)
-    if total_chars >= 28000 and n_sec >= 8:
-        return 7  # ~12-14 min high-retention cinema doc
-    if total_chars >= 14000 and n_sec >= 5:
-        return 6  # ~11-12 min high-retention doc
-    return 5      # ~9-11 min ultra-tight dossier
+    if total_chars >= 34000 and n_sec >= 10:
+        return 18  # ~42-45 min flagship cinema epic
+    if total_chars >= 20000 and n_sec >= 7:
+        return 16  # ~37-41 min deep documentary
+    if total_chars >= 10000:
+        return 15  # ~34-38 min deep documentary
+    return 14      # ~32-36 min focused epic dossier
 
 
 def scout_deep_documentary_v20(cfg, topic_override=None, forced_chapters=0, history_path="state/longform_log.json", work_dir="/tmp/v20_longform"):
@@ -286,7 +288,7 @@ def scout_deep_documentary_v20(cfg, topic_override=None, forced_chapters=0, hist
     if os.path.exists(imgs_dir):
         for fn in os.listdir(imgs_dir):
             os.remove(os.path.join(imgs_dir, fn))
-    target_imgs = min(32, max(18, target_chapters * 2 + 4))
+    target_imgs = min(44, max(26, target_chapters * 2 + 6))
     saved_imgs = download_clean_images(img_urls, imgs_dir, target_count=target_imgs)
     if len(saved_imgs) < 4:
         raise RuntimeError(f"Insufficient archival photos for deep documentary '{wiki_title}'")
@@ -338,11 +340,11 @@ def _call_llm_json_v20(system_prompt, user_prompt, timeout=55):
 
     if groq_key:
         url = "https://api.groq.com/openai/v1/chat/completions"
-        for model in ("qwen/qwen3.8-27b", "openai/gpt-oss-120b"):
+        for model in ("openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"):
             payload = {
                 "model": model,
                 "temperature": 0.72,
-                "max_tokens": 2200,
+                "max_tokens": 4200,
                 "messages": [
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt + _empire_v30_boost()},
@@ -692,7 +694,7 @@ def main():
     cfg = json.load(open("channel_config.json"))
     ap = argparse.ArgumentParser()
     ap.add_argument("--topic", default="", help="Optional specific topic override")
-    ap.add_argument("--chapters", type=int, default=0, help="0 = auto-adaptive (7-14 chapters -> 12-30 min)")
+    ap.add_argument("--chapters", type=int, default=0, help="0 = auto-adaptive (14-18 chapters -> 32-45 min epic documentary)")
     ap.add_argument("--workers", type=int, default=0, help="0 = auto parallel workers")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--work-dir", default="/tmp/v20_longform_work")
@@ -730,7 +732,7 @@ def main():
     try:
         import thumbnail_v40_idea1 as _v41_lf_mod
         _v41_ch_pool = _v41_lf_mod.generate_v41_chapter_hero_scenes(
-            dossier, doc_script["chapters"], os.path.join(args.work_dir, "v41_chapter_scenes"), max_unique=5
+            dossier, doc_script["chapters"], os.path.join(args.work_dir, "v41_chapter_scenes"), max_unique=8
         )
     except Exception as _v41_lfe:
         print(f"[V41 LONG-FORM SCENE WARN] {_v41_lfe}", flush=True)
