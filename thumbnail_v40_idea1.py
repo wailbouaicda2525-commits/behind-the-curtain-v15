@@ -124,23 +124,48 @@ def split_idea1_headline(
     headline_red: str = "",
     fallback_title: str = "",
 ) -> Tuple[str, str]:
-    """Build crisp 2-part punchy IDEA-1 headline: (LEFT_WHITE, RIGHT_RED_BOX)."""
-    w = re.sub(r"[^A-Za-z0-9$%!?&:\-/'. ]+", "", str(headline_white or "")).strip().upper()
-    r = re.sub(r"[^A-Za-z0-9$%!?&:\-/'. ]+", "", str(headline_red or "")).strip().upper()
+    """Build crisp 2-part punchy IDEA-1 headline: (LEFT_WHITE, RIGHT_RED_BOX).
+    Never chops a word mid-word and never ends on dangling filler words ('THAT', 'THE', 'OF', 'FROM')."""
+    DANGLING = {"THE", "A", "AN", "OF", "TO", "IN", "ON", "FOR", "WITH", "FROM", "THAT", "THIS", "BY", "AT", "WHO", "WHICH"}
+
+    def _clean(s: str) -> str:
+        return re.sub(r"[^A-Za-z0-9$%!?&:\-/'. ]+", "", str(s or "")).strip().upper()
+
+    def _fit_words(s: str, max_c: int, max_w: int = 3) -> str:
+        ws = [x for x in _clean(s).split() if x][:max_w]
+        out = []
+        for x in ws:
+            cand = (" ".join(out + [x])).strip()
+            if len(cand) <= max_c or not out:
+                out.append(x)
+            else:
+                break
+        while len(out) > 1 and out[-1] in DANGLING:
+            out.pop()
+        return " ".join(out)[:max_c].strip()
+
+    w = _clean(headline_white)
+    r = _clean(headline_red)
     if w and r:
-        return " ".join(w.split()[:3])[:16], " ".join(r.split()[:3])[:16]
-    raw = w or r or re.sub(r"[^A-Za-z0-9$%!?&:\-/'. ]+", "", str(fallback_title or "")).strip().upper()
+        lw = _fit_words(w, 15, 3)
+        rw = _fit_words(r, 16, 3)
+        if lw and rw:
+            return lw, rw
+
+    raw = w or r or _clean(fallback_title)
     words = [x for x in raw.split() if x]
+    # Trim trailing dangling words
+    while len(words) > 2 and words[-1] in DANGLING:
+        words.pop()
     if len(words) >= 4:
-        return " ".join(words[:2])[:15], " ".join(words[2:4])[:16]
+        return _fit_words(" ".join(words[:2]), 15, 2), _fit_words(" ".join(words[2:5]), 16, 3)
     if len(words) == 3:
-        return words[0][:14], " ".join(words[1:3])[:16]
+        return words[0][:14], _fit_words(" ".join(words[1:3]), 16, 2)
     if len(words) == 2:
         return words[0][:14], words[1][:16]
     if len(words) == 1:
         return "ONLY 1", words[0][:16]
     return "THE SECRET", "EXPOSED"
-
 
 def generate_idea1_keyart_gemini(
     topic_title: str,
@@ -524,18 +549,38 @@ def render_idea1_shorts_thumbnail(
 ) -> Path:
     """
     YOUTUBE SHORTS UNIVERSAL DUAL-SAFE MINIATURE (2560x1440 -> 1280x720 @ 500 DPI):
-      - 100% FULL-BLEED VIVID PHOTOGRAPH (zero black bars in 16:9 Search/Feed!)
-      - STACKED IDEA-1 TOP-BAR SHOCK REVEAL (WHITE + [CRIMSON RED BOX]) centered strictly inside
-        YouTube Shorts Universal Safe Window (x=462..818 on 1280x720 -> x=924..1636 on 2x canvas,
-        y=168..490 on 2x canvas — clears BOTH Desktop 65px top crop AND Android '⋮' menu AND
-        leaves the ENTIRE lower 66% bright photo/character completely uncovered above 'XX views'!).
+      - Natural portrait-framed hero subject centered cleanly inside the 3:5 / 9:16 Shorts window
+        (ZERO 400% eyeball zoom! Shows the full face/ship/rocket cleanly below the top headline!)
+      - Smoothly blended full-bleed 16:9 cinema backdrop wings (zero hard vertical cut bars!)
+      - STACKED IDEA-1 TOP-BAR SHOCK REVEAL (WHITE + [CRIMSON RED BOX]) centered inside exact
+        YouTube Mobile+Desktop Safe Window (x=462..818 on 1280x720, y=82..238).
     """
     W, H = 2560, 1440
     out_p = Path(out_jpg)
     out_p.parent.mkdir(parents=True, exist_ok=True)
 
     if source_img_path and Path(source_img_path).exists():
-        bg = _cover_resize(Image.open(source_img_path).convert("RGB"), W, H, y_anchor=0.45)
+        raw = Image.open(source_img_path).convert("RGB")
+        raw = ImageEnhance.Color(raw).enhance(color_boost)
+        raw = ImageEnhance.Contrast(raw).enhance(1.13)
+        raw = ImageEnhance.Sharpness(raw).enhance(1.14)
+
+        # Full-bleed atmospheric 16:9 wings (softly blurred & slightly deepened so center subject pops!)
+        wings = _cover_resize(raw, W, H, y_anchor=0.40).filter(ImageFilter.GaussianBlur(24))
+        wings = ImageEnhance.Brightness(wings).enhance(0.62)
+
+        # Crisp un-zoomed Hero Portrait inside center Shorts 3:5 window (980x1440 on 2x canvas!)
+        # Leaves clean headroom for IDEA-1 top headline and displays the ENTIRE subject clearly!
+        PW = 1040
+        hero_c = _cover_resize(raw, PW, H, y_anchor=0.28)
+        # Smooth feathered horizontal blend mask so 16:9 & 3:5 look 100% seamless (no hard pillars!)
+        mx = np.ones(PW, dtype=np.float32) * 255.0
+        fpx = 110
+        mx[:fpx] = np.linspace(0.0, 255.0, fpx)
+        mx[-fpx:] = np.linspace(255.0, 0.0, fpx)
+        mask_p = Image.fromarray(np.tile(mx.astype(np.uint8), (H, 1)), "L")
+        bg = wings.copy()
+        bg.paste(hero_c, ((W - PW) // 2, 0), mask_p)
     else:
         arr = np.zeros((H, W, 3), dtype=np.uint8)
         arr[:, :, 0] = 16
@@ -543,14 +588,10 @@ def render_idea1_shorts_thumbnail(
         arr[:, :, 2] = 48
         bg = Image.fromarray(arr)
 
-    bg = ImageEnhance.Color(bg).enhance(color_boost)
-    bg = ImageEnhance.Contrast(bg).enhance(1.13)
-    bg = ImageEnhance.Sharpness(bg).enhance(1.14)
     im = bg.convert("RGBA")
     _apply_top_scrim(im, depth_frac=0.38, max_alpha=scrim_alpha)
 
     ltxt, rtxt = split_idea1_headline(left_txt, right_txt)
-    # Safe width = 668px on 2x canvas (= 334px on 1280x720 -> >=40px margin inside 9:16 center crop!)
     _draw_stacked_idea1_header(
         im, ltxt, rtxt,
         cx=W // 2, y_start=176, max_w=668,
@@ -562,7 +603,6 @@ def render_idea1_shorts_thumbnail(
     final = final.filter(ImageFilter.UnsharpMask(radius=0.85, percent=110, threshold=2))
     final.save(out_p, "JPEG", quality=93, optimize=True, progressive=True, dpi=(500, 500))
     return out_p
-
 
 def render_idea1_vertical_9x16(
     source_img_path: Optional[Path | str],

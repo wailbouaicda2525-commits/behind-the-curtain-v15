@@ -28,6 +28,14 @@ UA = "UnsealedArchivesPress/2.1 (https://github.com/wailbouaicda2525-commits; ar
 
 # Fact-checked, deterministic hero-locked miniature overrides for all 18 videos across CH1 & CH2
 CURATED_VIDEO_SPECS = {
+    "wR3ly59f5aE": {"white": "FAKE OFFICER",  "red": "FOOLED HITLER", "stamp": "WW2 DECEPTION", "pill": "1943", "teaser": "OPERATION MINCEMEAT", "is_short": True},
+    "W8Uecs5wYRo": {"white": "THE SPY PLANE", "red": "SHOT DOWN",     "stamp": "CIA ARCHIVE",   "pill": "1960", "teaser": "U-2 COLD WAR CRISIS", "is_short": True},
+    "6zraBvsR92g": {"white": "NUCLEAR CITY",  "red": "UNDER ICE",     "stamp": "TOP SECRET",    "pill": "1959", "teaser": "CAMP CENTURY GREENLAND", "is_short": True},
+    "47W1xfzILTo": {"white": "1 SWITCH",      "red": "FROM WW3",      "stamp": "NUCLEAR ALERT", "pill": "1961", "teaser": "GOLDSBORO BOMBS", "is_short": True},
+    "9bOFPeG-z_Q": {"white": "7 DAYS TO",     "red": "SAVE AMERICA",  "stamp": "SECRET ORDER",  "pill": "HISTORY", "teaser": "DECLASSIFIED CRISIS", "is_short": True},
+    "Jc--6Z5CnAw": {"white": "1 MISSILE",     "red": "CHANGED ALL",   "stamp": "UNSEALED",      "pill": "HISTORY", "teaser": "THE FATAL LAUNCH", "is_short": True},
+    "hfpJfgegBTQ": {"white": "LBJ SECRET",    "red": "BOMB ORDER",    "stamp": "WHITE HOUSE",   "pill": "1965", "teaser": "ROLLING THUNDER", "is_short": True},
+
     # ===================== CH1: BEHIND THE CURTAIN =====================
     "slZHuN2oS1M": {
         "is_short": True,
