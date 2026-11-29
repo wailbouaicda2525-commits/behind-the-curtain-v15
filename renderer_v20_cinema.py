@@ -1566,6 +1566,9 @@ def generate_v20_thumbnail(hero_img_path, second_img_path, brand, headline_white
         topic_hint = f"{headline_white or ''} {headline_red or ''} {teaser or ''}".strip()
         gem_bg = generate_idea1_keyart_gemini(topic_hint, str(brand or ""), Path(out_jpg).with_suffix(".clean_bg.jpg"), aspect="16:9", allow_stock_fallback=False)
         bg_src = gem_bg if (gem_bg and gem_bg.exists()) else hero_img_path
+        if bg_src and os.path.exists(str(bg_src)) and not Path(out_jpg).with_suffix('.clean_bg.jpg').exists():
+            import shutil as _sh40
+            _sh40.copy2(str(bg_src), str(Path(out_jpg).with_suffix('.clean_bg.jpg')))
         render_idea1_thumbnail(bg_src, l_txt, r_txt, out_jpg, left_color=(255, 255, 255), box_bg=(224, 24, 24), scrim_alpha=0.66)
         print(f"[V40-IDEA1 THUMBNAIL] {out_jpg} | {l_txt} [{r_txt}] (500 DPI)", flush=True)
         return out_jpg

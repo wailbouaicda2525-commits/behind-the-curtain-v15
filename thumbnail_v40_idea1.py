@@ -356,7 +356,7 @@ def fetch_free_real_photo(
     hdrs = {"User-Agent": "EmpireV40VisualEngine/1.0 (https://github.com/wailbouaicda2525-commits)"}
 
     pix_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
-    if pix_key:
+    if pix_key and not any(x in b for x in ("curtain", "unsealed", "history", "btc", "hu")):
         for q in (query, " ".join(kws[:2]), "earth space night" if "map" in b else "historic military bunker"):
             try:
                 r = requests.get(

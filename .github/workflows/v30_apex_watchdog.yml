@@ -2,6 +2,7 @@ name: V30+ Sovereign Apex Engine — Daily A/B/C Watchdog, Winner-Clone & Search
 
 on:
   schedule:
+    - cron: '05 9 * * *'   # Post-quota-reset morning IDEA-1 thumbnail sync (10:05 DZ)
     - cron: '15 11 * * *'
   workflow_dispatch:
     inputs:

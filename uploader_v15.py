@@ -117,6 +117,8 @@ def _set_thumbnail_with_shorts_guarantee(yt, vid_id: str, thumbnail_path: str, i
                     break
         except Exception as pe:
             print(f"  [YT THUMB] Poll warning: {pe}", flush=True)
+            if "quotaExceeded" in str(pe):
+                break
         _t.sleep(8)
 
     # 2) Upload thumbnail & verify `shortsAspectRatio` (sardefault.jpg) for Shorts!
@@ -143,4 +145,13 @@ def _set_thumbnail_with_shorts_guarantee(yt, vid_id: str, thumbnail_path: str, i
         except Exception as e:
             print(f"  [YT THUMB] Attempt {attempt} warning: {e}", flush=True)
             _t.sleep(10)
+    if not ok and not is_short and thumbnail_path and os.path.exists(str(thumbnail_path)):
+        try:
+            import shutil as _sh_t
+            os.makedirs('thumbs_v40', exist_ok=True)
+            _dst = os.path.join('thumbs_v40', f'{vid_id}.jpg')
+            _sh_t.copy2(str(thumbnail_path), _dst)
+            print(f'  [YT THUMB QUEUED FOR AUTO-SYNC] Saved IDEA-1 thumbnail to {_dst} for next quota reset!', flush=True)
+        except Exception as _qe:
+            print(f'  [YT THUMB QUEUE WARN] {_qe}', flush=True)
     return ok

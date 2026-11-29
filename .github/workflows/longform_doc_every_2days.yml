@@ -73,7 +73,7 @@ jobs:
         run: |
           git config user.name "V20.5 Cinema Autopilot"
           git config user.email "autopilot@behindthecurtain.local"
-          git add state/ docs/
+          git add state/ docs/ thumbs_v40/
           if ! git diff --staged --quiet; then
             git commit -m "chore(btc): log published V20.5 Cinema Documentary [skip ci]"
             git pull --rebase origin main || git pull --rebase origin master || true

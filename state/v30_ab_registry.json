@@ -30,11 +30,11 @@
   "BEd7cVf__bk": {
     "brand": "behind_the_curtain",
     "published_utc": "2026-11-26T14:16:10Z",
-    "original_title": "The CIA’s Secret Tunnel Beneath Soviet Berlin –",
+    "original_title": "The CIA\u2019s Secret Tunnel Beneath Soviet Berlin \u2013",
     "titles": [
-      "CIA’s Secret Berlin Tunnel: Spying the Soviets",
-      "If the Tunnel Was Exposed: Berlin’s Hidden War",
-      "1956: How Deep Was the CIA’s Berlin Tunnel?"
+      "CIA\u2019s Secret Berlin Tunnel: Spying the Soviets",
+      "If the Tunnel Was Exposed: Berlin\u2019s Hidden War",
+      "1956: How Deep Was the CIA\u2019s Berlin Tunnel?"
     ],
     "thumbs": {
       "A": "thumbs_v40/BEd7cVf__bk.jpg",
@@ -49,21 +49,21 @@
         "from": "PRE_V30",
         "to": "A",
         "views_at_swap": 7,
-        "new_title": "CIA’s Secret Berlin Tunnel: Spying the Soviets"
+        "new_title": "CIA\u2019s Secret Berlin Tunnel: Spying the Soviets"
       },
       {
         "ts": "2026-11-29T08:30:35Z",
         "from": "A",
         "to": "B",
         "views_at_swap": 7,
-        "new_title": "If the Tunnel Was Exposed: Berlin’s Hidden War"
+        "new_title": "If the Tunnel Was Exposed: Berlin\u2019s Hidden War"
       },
       {
         "ts": "2026-11-29T09:36:01Z",
         "from": "B",
         "to": "C",
         "views_at_swap": 7,
-        "new_title": "1956: How Deep Was the CIA’s Berlin Tunnel?"
+        "new_title": "1956: How Deep Was the CIA\u2019s Berlin Tunnel?"
       }
     ],
     "locked_v40": true,
@@ -116,7 +116,7 @@
     "published_utc": "2026-11-25T21:46:17Z",
     "original_title": "The Truth Behind What Daily Life Was Really Like in t",
     "titles": [
-      "Inside Soviet Homes: Daily Life 1950‑1985",
+      "Inside Soviet Homes: Daily Life 1950\u20111985",
       "The Hidden Struggles Behind Soviet Propaganda",
       "Did Soviet Kids Really Share One Bedroom?"
     ],
@@ -133,7 +133,7 @@
         "from": "PRE_V30",
         "to": "A",
         "views_at_swap": 106,
-        "new_title": "Inside Soviet Homes: Daily Life 1950‑1985"
+        "new_title": "Inside Soviet Homes: Daily Life 1950\u20111985"
       },
       {
         "ts": "2026-11-29T09:36:10Z",
@@ -163,13 +163,12 @@
       "Why Surviving Russia's Closed Town Was Impossible"
     ],
     "thumbs": {
-      "A": "state/v30_ab/CWrBvPKEg58/thumb_A.jpg",
-      "B": "state/v30_ab/CWrBvPKEg58/thumb_B.jpg",
-      "C": "state/v30_ab/CWrBvPKEg58/thumb_C.jpg"
+      "A": "thumbs_v40/CWrBvPKEg58.jpg"
     },
     "locked_v40": false,
     "active_variant": 0,
     "debate_comment_posted": false,
-    "swap_history": []
+    "swap_history": [],
+    "v40_thumb_sig": ""
   }
 }

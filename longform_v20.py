@@ -861,7 +861,8 @@ def main():
     except Exception:
         pass
     _raw_yt_t = doc_script["video_title"].strip()
-    yt_title = (_raw_yt_t[:55].rsplit(" ", 1)[0].rstrip(":,-— ") if len(_raw_yt_t) > 55 else _raw_yt_t)
+    yt_title = (_raw_yt_t[:76].rsplit(" ", 1)[0].rstrip(":,-— ") if len(_raw_yt_t) > 76 else _raw_yt_t)
+    yt_title = re.sub(r"\s+(?:that|the|a|an|of|in|to|for|with|and|or|on|at|by|from|into)$", "", yt_title, flags=re.I).rstrip(":,-— ")
     sources_txt = "\n".join(s for s in dossier.get("sources", []) if s)
     yt_desc = (
         f"{cfg['description_footer']}\n\n"
@@ -890,7 +891,7 @@ def main():
             on_longform_published(
                 brand="behind_the_curtain", video_id=vid_id, mp4_path=master_mp4, thumb_path=thumb_jpg,
                 title=yt_title, summary=dossier.get("summary", ""), total_dur_sec=cursor_t,
-                timed_segments=srt_segments, privacy=privacy, upload_wave1_teaser=True,
+                timed_segments=srt_segments, privacy=privacy, upload_wave1_teaser=False,
             )
         except Exception as _v30e:
             print(f"[V30 APEX HOOK WARN] {_v30e}", flush=True)

@@ -683,6 +683,10 @@ def upload_teaser_short(
     from googleapiclient.http import MediaFileUpload
 
     prof = BRAND_PROFILES.get(brand, BRAND_PROFILES["behind_the_curtain"])
+    # PURE LONG-FORM GUARD: ZERO SHORTS EVER ON BTC & HU
+    if str(brand or "").lower() in ("behind_the_curtain", "history_unsealed"):
+        print(f"[V30 PURE LONG-FORM] Skipped Teaser Short for {brand} (Shorts permanently disabled).", flush=True)
+        return None
     wave_prefix = {1: "", 2: "Part 2: ", 3: "The Shocking Ending: "}.get(wave_num, "")
     raw_t = f"{wave_prefix}{long_title}"
     short_title = (raw_t[:86].rsplit(" ", 1)[0] if len(raw_t) > 88 else raw_t) + " #Shorts"
@@ -1001,7 +1005,7 @@ def on_longform_published(
                 _save_json(CLONED_WINNERS_PATH, cloned)
 
     # 5) Auto-Teaser Short Ignition (Wave 1 immediately + Wave 2 queued for +24h!)
-    if upload_wave1_teaser and mp4_path and os.path.exists(mp4_path):
+    if upload_wave1_teaser and str(brand or "").lower() not in ("behind_the_curtain", "history_unsealed") and mp4_path and os.path.exists(mp4_path):
         try:
             with tempfile.TemporaryDirectory() as td:
                 w1_mp4 = Path(td) / f"teaser_w1_{video_id}.mp4"
@@ -1152,9 +1156,9 @@ def run_watchdog_and_retro_boost(brand: str, retro_boost: bool = False) -> None:
     # 2) Winner-Clone Flywheel
     run_winner_clone_flywheel(yt, brand)
 
-    # 3) Dispatch any due Wave-2 Teaser Shorts
+    # 3) Dispatch any due Wave-2 Teaser Shorts (HARD-DISABLED for Pure Long-Form BTC & HU)
     now = dt.datetime.now(dt.timezone.utc)
-    q = _load_json(TEASER_QUEUE_PATH, [])
+    q = [] if str(brand or '').lower() in ('behind_the_curtain', 'history_unsealed') else _load_json(TEASER_QUEUE_PATH, [])
     q_changed = False
     for item in q:
         if item.get("sent"):
