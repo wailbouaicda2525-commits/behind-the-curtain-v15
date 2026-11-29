@@ -28,14 +28,6 @@ UA = "UnsealedArchivesPress/2.1 (https://github.com/wailbouaicda2525-commits; ar
 
 # Fact-checked, deterministic hero-locked miniature overrides for all 18 videos across CH1 & CH2
 CURATED_VIDEO_SPECS = {
-    "wR3ly59f5aE": {"white": "FAKE OFFICER",  "red": "FOOLED HITLER", "stamp": "WW2 DECEPTION", "pill": "1943", "teaser": "OPERATION MINCEMEAT", "is_short": True},
-    "W8Uecs5wYRo": {"white": "THE SPY PLANE", "red": "SHOT DOWN",     "stamp": "CIA ARCHIVE",   "pill": "1960", "teaser": "U-2 COLD WAR CRISIS", "is_short": True},
-    "6zraBvsR92g": {"white": "NUCLEAR CITY",  "red": "UNDER ICE",     "stamp": "TOP SECRET",    "pill": "1959", "teaser": "CAMP CENTURY GREENLAND", "is_short": True},
-    "47W1xfzILTo": {"white": "1 SWITCH",      "red": "FROM WW3",      "stamp": "NUCLEAR ALERT", "pill": "1961", "teaser": "GOLDSBORO BOMBS", "is_short": True},
-    "9bOFPeG-z_Q": {"white": "7 DAYS TO",     "red": "SAVE AMERICA",  "stamp": "SECRET ORDER",  "pill": "HISTORY", "teaser": "DECLASSIFIED CRISIS", "is_short": True},
-    "Jc--6Z5CnAw": {"white": "1 MISSILE",     "red": "CHANGED ALL",   "stamp": "UNSEALED",      "pill": "HISTORY", "teaser": "THE FATAL LAUNCH", "is_short": True},
-    "hfpJfgegBTQ": {"white": "LBJ SECRET",    "red": "BOMB ORDER",    "stamp": "WHITE HOUSE",   "pill": "1965", "teaser": "ROLLING THUNDER", "is_short": True},
-
     # ===================== CH1: BEHIND THE CURTAIN =====================
     "slZHuN2oS1M": {
         "is_short": True,
@@ -454,20 +446,8 @@ def main():
     ok_count, skip_count, err_count = 0, 0, 0
     for idx, (vid_id, title, is_short, dur_s) in enumerate(vids, 1):
         _v40_locked_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "thumbs_v40", f"{vid_id}.jpg")
-        if os.path.exists(_v40_locked_p):
-            if not is_short:
-                print(f"  [SKIP LOCKED V40 LONG-FORM] {vid_id} | {title[:55]}", flush=True)
-                continue
-            if args.dry_run:
-                print(f"  [DRY-RUN V40 LOCKED SHORT] {vid_id} -> {os.path.basename(_v40_locked_p)} | {title[:55]}", flush=True)
-            else:
-                yt.thumbnails().set(
-                    videoId=vid_id,
-                    media_body=MediaFileUpload(_v40_locked_p, mimetype="image/jpeg"),
-                ).execute()
-                ok_count += 1
-                print(f"  [{idx}/{len(vids)}] UPDATED LIVE [V40-IDEA1 8K CINEMATIC SHORT]: {vid_id} | {title[:55]}", flush=True)
-                time.sleep(1.0)
+        if (not is_short) and os.path.exists(_v40_locked_p):
+            print(f"  [SKIP LOCKED V40 LONG-FORM] {vid_id} | {title[:55]}", flush=True)
             continue
         spec = CURATED_VIDEO_SPECS.get(vid_id) or _auto_spec_from_title(title, is_btc)
         if "is_short" in spec:

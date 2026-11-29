@@ -609,21 +609,6 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
 
     # 🔥 V21 VIRAL COLD-OPEN HOOK CARD (Pre-built once -> instant Frame-0 clarity + zero per-frame PIL lag!)
     hook_card_v21 = _build_v21_hook_overlay(W, H, ev, script, is_btc, vertical=vertical)
-    _v40_frame0_bgr = None
-    if vertical:
-        try:
-            from thumbnail_v40_idea1 import render_idea1_vertical_9x16, split_idea1_headline
-            _h_w = str(script.get('thumb_white') or script.get('hook_top') or ev.get('title', ''))
-            _h_r = str(script.get('thumb_red') or script.get('hook_sub') or '')
-            _l0, _r0 = split_idea1_headline(_h_w, _h_r, fallback_title=str(ev.get('title', '')))
-            _bg0 = ev['images'][0] if ev.get('images') else None
-            _rgba0 = render_idea1_vertical_9x16(_bg0, _l0, _r0, left_color=(255, 255, 255), box_bg=(224, 24, 24), scrim_alpha=0.68)
-            if _rgba0.size != (W, H):
-                _rgba0 = _rgba0.resize((W, H), Image.Resampling.LANCZOS)
-            _v40_frame0_bgr = cv2.cvtColor(np.asarray(_rgba0.convert('RGB')), cv2.COLOR_RGB2BGR)
-            print(f'[V40-IDEA1 TIKTOK/REELS FRAME-0 LOCKED] {_l0} [{_r0}]', flush=True)
-        except Exception as _f0_exc:
-            print(f'[V40-IDEA1 FRAME-0 WARN] {_f0_exc}', flush=True)
 
     cues = build_subtitle_cues(words, speech_off, vertical=vertical)
     sub_cache = SubCacheV20(cues, vertical=vertical)
@@ -651,11 +636,6 @@ def render_v20_cinema(ev, script, voice_dur, words, audio_m4a, env30, spec30, ou
                     fr = draw_archival_film_overlay(fr, vertical=vertical)
                 # Frame-0..140ms is 100% ROCK-STEADY CRISP (alpha=1.0, scale=1.0, ZERO camera shake) so
                 # BOTH YouTube Shorts & TikTok Buffer (thumbnailOffset=0..100ms) lock a razor-sharp miniature!
-                if vertical and (_v40_frame0_bgr is not None) and t < 0.36:
-                    if t < 0.22:
-                        return _v40_frame0_bgr.copy()
-                    _bl = max(0.0, min(1.0, (t - 0.22) / 0.14))
-                    return cv2.addWeighted(_v40_frame0_bgr, 1.0 - _bl, fr, _bl, 0)
                 if t < 0.14:
                     pa = 1.0
                     sc_k = 1.0
@@ -1877,18 +1857,6 @@ def generate_v21_shorts_thumbnail(hero_img_path, second_img_path, brand, headlin
           * BEHIND THE CURTAIN -> Cold War Steel-Platinum + Blazing Vermilion Red
           * HISTORY UNSEALED   -> Hollywood Teal-and-Gold + Radiant Imperial Gold
     """
-    # V40 IDEA-1 DUAL-SAFE SHORTS TOP-BAR SHOCK REVEAL (500 DPI, 100% Real Photo / Gemini Art!)
-    try:
-        from thumbnail_v40_idea1 import generate_idea1_keyart_gemini, render_idea1_shorts_thumbnail, split_idea1_headline
-        l_txt, r_txt = split_idea1_headline(headline_white, headline_red, fallback_title=str(teaser or stamp_badge or ""))
-        topic_hint = f"{headline_white or ''} {headline_red or ''} {teaser or ''}".strip()
-        gem_bg = generate_idea1_keyart_gemini(topic_hint, str(brand or ""), Path(out_jpg).with_suffix(".short_bg.jpg"), aspect="9:16", allow_stock_fallback=False)
-        bg_src = gem_bg if (gem_bg and gem_bg.exists()) else hero_img_path
-        render_idea1_shorts_thumbnail(bg_src, l_txt, r_txt, out_jpg, left_color=(255, 255, 255), box_bg=(224, 24, 24), scrim_alpha=0.68)
-        print(f"[V40-IDEA1 SHORTS MINIATURE] {out_jpg} | {l_txt} [{r_txt}] (500 DPI)", flush=True)
-        return out_jpg
-    except Exception as _v40_se:
-        print(f"[V40-IDEA1 SHORTS FALLBACK WARN] {_v40_se}", flush=True)
     W, H = 1280, 720
     CX = W // 2  # 640
     SAFE_W = 352  # x = 464..816 -> >=27px clean margin even on strict 9:16 (437..843)!
