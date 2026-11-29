@@ -36,6 +36,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - name: Checkout repository and owner approval state
+        uses: actions/checkout@v4
+
       - name: Evaluate owner-approved Facebook Reels warm-up gate
         id: warmup
         shell: python3 {0}
@@ -45,7 +48,9 @@ jobs:
           DRY_FLAG: ${{ github.event.inputs.dry_run || 'false' }}
         run: |
           import datetime as dt
+          import json
           import os
+          from pathlib import Path
 
           event = os.environ.get('EVENT_NAME', '')
           schedule = os.environ.get('SCHEDULE_EXPR', '')
@@ -60,6 +65,9 @@ jobs:
           }
           slot = slot_map.get(schedule, 'manual')
           delta = (today - anchor).days
+          approval_path = Path('state/facebook_reels_release_approval.json')
+          approval = json.loads(approval_path.read_text(encoding='utf-8')) if approval_path.exists() else {}
+          owner_approved = approval.get('approved') is True
           run_now = False
           cap = 0
           jitter = 480
@@ -68,6 +76,8 @@ jobs:
               run_now = dry
               slot = 'dry-run'
               phase = 'MANUAL QA DRY-RUN' if dry else 'HOLD — manual live dispatch is disabled; scheduled warm-up only'
+          elif not owner_approved:
+              phase = 'HOLD — private two-minute preview is awaiting explicit owner approval'
           elif delta < 0:
               phase = f'HOLD — Facebook warm-up begins {anchor.isoformat()}'
           else:
@@ -93,10 +103,6 @@ jobs:
               out.write(f"cap={cap}\n")
               out.write(f"jitter={jitter}\n")
               out.write(f"phase={phase}\n")
-
-      - name: Checkout repository
-        if: steps.warmup.outputs.run == 'true'
-        uses: actions/checkout@v4
 
       - name: Set up Python 3.11
         if: steps.warmup.outputs.run == 'true'
