@@ -103,7 +103,7 @@ VIRAL CTR THUMBNAIL + TITLE SYNERGY RULES:
 
 Return ONLY valid JSON:
 {
-  "video_title": "Ultra-CTR US YouTube Browse Title 40-54 chars STRICT MAX — MUST use proven Warnoctis-tier human/everyday-life documentary hooks (e.g. 'What Daily Life Was Really Like in ... (1945–1958)', 'What Ordinary People Really Ate in ...', 'Why Surviving ... Was Nearly Impossible'). STRICTLY FORBID vague clichés ('Changed the Fate of a Nation') or boring textbook quiz questions ('1956: How Deep Was...')!",
+  "video_title": "Ultra-CTR US YouTube Browse Title 42-68 chars STRICT MAX (MUST end on a complete phrase, NEVER cut off on 'The/That/Of/In') — MUST use proven Warnoctis-tier human/everyday-life documentary hooks (e.g. 'What Daily Life Was Really Like in ... (1945–1958)', 'What Ordinary People Really Ate in ...', 'Why Surviving ... Was Nearly Impossible'). STRICTLY FORBID vague clichés ('Changed the Fate of a Nation') or boring textbook quiz questions ('1956: How Deep Was...')!",
   "thumb_white": "FIRST 1-3 SHORT WHITE WORDS <= 16 chars (ALL CAPS, e.g. 'THE CIA STOLE A' or '3 SECONDS TO')",
   "thumb_red": "1-2 EXPLOSIVE POWER WORDS <= 13 chars (ALL CAPS, e.g. 'SOVIET SUB' or 'EXTINCTION')",
   "thumb_stamp": "SHORT ARCHIVAL STAMP <= 16 chars (ALL CAPS, e.g. 'CIA ARCHIVE' or 'DECLASSIFIED')",
