@@ -257,12 +257,21 @@ def scout_deep_documentary_v20(cfg, topic_override=None, forced_chapters=0, hist
                 chosen = item
                 break
     if chosen is None:
-        print(f"[V41 DEEP SCOUT] Curated catalog finished ({len(catalog)} episodes); engaging 365-Day Infinite Live Discovery...")
-        live_t = discover_live_wiki_topic_tuple(cfg["mode"], used_ids, min_summary_chars=320, require_deep=True, id_prefix="doc")
-        if live_t:
-            chosen = live_t
+        print(f"[V41 INFINITE LONGFORM] Curated catalog finished ({len(catalog)} episodes); engaging live verified discovery...")
+        for _ in range(12):
+            live_t = discover_live_wiki_topic_tuple(
+                cfg["mode"], used_ids, min_summary_chars=320,
+                require_deep=True, id_prefix="doc",
+            )
+            if not live_t:
+                continue
+            live_id = f"doc:{re.sub(r'[^a-z0-9]+', '_', live_t[0].lower())}"
+            if live_id not in used_ids:
+                chosen = live_t
+                break
+            used_ids.add(live_id)
     if chosen is None:
-        chosen = catalog[0]
+        raise RuntimeError("V41 infinite discovery could not find a new verified long-form topic; refusing to repeat old content")
 
     wiki_title, year_str, loc_label, lat, lon, hook_hint = chosen
     doc_id = f"doc:{re.sub(r'[^a-z0-9]+', '_', wiki_title.lower())}"

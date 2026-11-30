@@ -338,6 +338,9 @@ def main() -> int:
         print("[V41 INFINITE SHORTS] Pending approved item exists; generation skipped so it can retry safely.")
         return 0
     work = Path(args.work_dir); shutil.rmtree(work, ignore_errors=True); work.mkdir(parents=True)
+    history_path = Path(args.history)
+    existing_history = json.loads(history_path.read_text()) if history_path.exists() else []
+    used_ids = {str(x.get("id")) for x in existing_history}
     event = scout_event(
         mode="behind_the_curtain",
         topic_override=args.topic or None,
@@ -345,6 +348,8 @@ def main() -> int:
         work_dir=str(work / "scout"),
         channel_name="BEHIND THE CURTAIN",
     )
+    if not args.topic and str(event.get("id")) in used_ids:
+        raise RuntimeError("V41 infinite Shorts discovery returned a used topic; refusing to publish a repeat")
     script = build_script(event)
     words, mix, voice, tempo = prepare_audio(script["narration"], work)
     images = list(event.get("images") or [])
