@@ -1,95 +1,120 @@
-name: Behind The Curtain — SUPERNOVA Living Archive (BUILD LOCKED)
+name: V41 — Behind The Curtain NAPOLEON 16:9 Daily Long-form
 
 on:
   schedule:
-    # Daily 18:00 UTC (19:00 DZ start -> Live ~20:10 DZ / 2:10 PM EST — Warnoctis 39K window)
-    - cron: '15 13 * * *'  # Daily 13:15 UTC pre-render -> rotating US/EU Prime publishAt (14:45-23:30 UTC, Warnoctis-style)
+    # Starts early enough to render up to 45 minutes and upload privately before
+    # the platform-native 20:00 America/New_York release slot.
+    - cron: "0 8 * * *"
   workflow_dispatch:
     inputs:
       topic:
-        description: 'Optional topic override (leave blank for next unused epic)'
+        description: "Optional Behind The Curtain topic override"
         required: false
-        default: ''
+        default: ""
+        type: string
       chapters:
-        description: 'Target chapters (0 = auto-adaptive 32-45 min epic documentary)'
+        description: "0 = adaptive 12–45 min; otherwise 5–16 chapters"
         required: false
-        default: '0'
+        default: "0"
+        type: string
       dry_run:
-        description: 'Dry run only (render without uploading to YouTube)'
+        description: "Render and QA only; do not upload"
         required: false
-        default: 'false'
-      privacy:
-        description: 'YouTube privacy (public, unlisted, private)'
-        required: false
-        default: 'public'
+        default: false
+        type: boolean
 
 permissions:
   contents: write
 
+env:
+  V41_LONGFORM_JOB: "1"
+  V41_LONGFORM_PUBLISH_ENABLED: "1"
+  V41_LONGFORM_APPROVAL_TOKEN: "OWNER-APPROVED-V41-NAPOLEON-16X9-DAILY-LONGFORM"
+  V41_EXPECTED_YOUTUBE_CHANNEL_TITLE: "Behind The Curtain"
+  YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+  YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+  YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+  GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+  PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+  GITHUB_EVENT_NAME: ${{ github.event_name }}
+
 concurrency:
-  group: btc-v20-longform
+  group: v41-behind-the-curtain-daily-longform
   cancel-in-progress: false
 
 jobs:
-  publish-v20-documentary:
+  build-and-schedule:
+    name: Build 12–45 min documentary and schedule YouTube
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 350
     steps:
-      - name: Human Anti-Bot Random Timing Jitter (120s-660s)
-        shell: python3 {0}
-        env:
-          DRY_FLAG: ${{ github.event.inputs.dry_run || 'false' }}
-        run: |
-          import os, random, time
-          if str(os.environ.get('DRY_FLAG', 'false')).lower() in ('1', 'true', 'yes'):
-              print('[HUMAN JITTER] Dry-run mode — skipping delay.')
-          else:
-              d = random.randint(120, 660)
-              print(f'[HUMAN JITTER] Organic anti-bot delay: sleeping {d}s ({d/60:.1f} min)...', flush=True)
-              time.sleep(d)
-
-      - name: Checkout repository
+      - name: Checkout V41 repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Setup Python 3.11
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          cache: 'pip'
+          python-version: "3.12"
+          cache: pip
 
-      - name: Install system FFmpeg & Python dependencies
+      - name: Install V41 runtime
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q --upgrade pip
-          pip install -q -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
 
-      - name: Build SUPERNOVA Living Archive Documentary (QA only, 32–45 min)
+      - name: Verify Behind The Curtain YouTube route
+        if: ${{ !inputs.dry_run }}
+        run: |
+          python v41_youtube_longform_uploader.py --verify-route --print-next-slot
+
+      - name: Build V41 NAPOLEON 16:9 documentary
         env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TARGET_CHAPTERS: ${{ github.event.inputs.chapters || '0' }}
-          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
-          PRIVACY_STATUS: ${{ github.event.inputs.privacy || 'public' }}
-          V100_RELEASE_NOT_BEFORE_UTC: '2026-11-30T00:00:00Z'
-          SUPERNOVA_PUBLISH_ENABLED: 'false'
-          SUPERNOVA_APPROVAL_TOKEN: 'LOCKED-BUILD-ONLY'
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          TARGET_CHAPTERS: ${{ inputs.chapters || '0' }}
         run: |
-          python3 longform_v20.py --topic "${{ github.event.inputs.topic || '' }}" --chapters "${{ github.event.inputs.chapters || '0' }}"
-
-      - name: Save updated long-form state
-        if: ${{ (github.event.inputs.dry_run || 'false') != 'true' }}
-        run: |
-          git config user.name "SUPERNOVA Build Studio"
-          git config user.email "autopilot@behindthecurtain.local"
-          git add state/ docs/ thumbs_v40/
-          if ! git diff --staged --quiet; then
-            git commit -m "chore(btc): log SUPERNOVA QA build [skip ci]"
-            git pull --rebase origin main || git pull --rebase origin master || true
-            git push
+          set -euo pipefail
+          args=(
+            --topic "${{ inputs.topic || '' }}"
+            --chapters "${{ inputs.chapters || '0' }}"
+            --work-dir /tmp/v41_napoleon_longform
+          )
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            args+=(--dry-run)
           fi
+          python v41_napoleon_longform.py "${args[@]}"
+
+      - name: Persist V41 long-form state
+        if: ${{ success() && !inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/
+          [[ -d docs ]] && git add docs/ || true
+          [[ -d thumbs_v40 ]] && git add thumbs_v40/ || true
+          if git diff --cached --quiet; then
+            echo "No V41 state changes to persist."
+            exit 0
+          fi
+          git commit -m "chore(v41): persist NAPOLEON 16:9 long-form release"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Upload V41 QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v41-napoleon-16x9-qa-${{ github.run_id }}
+          path: |
+            state/v41_longform_build_manifest.json
+            state/v41_longform_qa_last.json
+            state/v41_longform_source_ledger_last.json
+            /tmp/v41_napoleon_longform/v41_napoleon_16x9_thumb_1280x720.jpg
+            /tmp/v41_napoleon_longform/ch_*/v41_napoleon_16x9_qa.jpg
+          retention-days: 30
+          if-no-files-found: warn
