@@ -6,10 +6,54 @@
       "title": "D.B. Cooper: The Hijacker Who Vanished",
       "release_at_utc": "2026-12-01T01:00:00.000Z",
       "asset_sha256": "a3b8100ca5f891c31582e023ead1d55ad40cf0d530ec8e2e5ac98cecf72216cd",
-      "last_error": {
-        "at_utc": "2026-11-30T09:25:41.000Z",
-        "message": "No module named 'cv2'"
-      }
+      "tiktok": {
+        "post_id": "6b0d414139c644af429ffc36",
+        "status": "scheduled",
+        "due_at": "2026-12-01T01:00:00.000Z",
+        "channel_id": "6b0a87778541f09ecbcfe393",
+        "verified_at_utc": "2026-11-30T09:26:26.000Z",
+        "verification": {
+          "id": "6b0d414139c644af429ffc36",
+          "status": "scheduled",
+          "dueAt": "2026-12-01T01:00:00.000Z",
+          "sentAt": null,
+          "externalLink": null
+        }
+      },
+      "facebook": {
+        "video_id": "30246502781617781",
+        "status": "scheduled",
+        "scheduled_publish_time": 1796086800,
+        "finish_response": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122109814431554789"
+        },
+        "page_id": "1451228088082255",
+        "verified_at_utc": "2026-11-30T09:26:33.000Z",
+        "verification": {
+          "id": "30246502781617781",
+          "status": {
+            "video_status": "processing",
+            "processing_progress": 0,
+            "uploading_phase": {
+              "status": "complete",
+              "bytes_transferred": 4619115
+            },
+            "processing_phase": {
+              "status": "in_progress"
+            },
+            "publishing_phase": {
+              "status": "not_started"
+            },
+            "copyright_check_status": {
+              "status": "in_progress"
+            }
+          },
+          "permalink_url": "/reel/30246502781617781/"
+        }
+      },
+      "last_verified_at_utc": "2026-11-30T09:26:33.000Z"
     }
   }
 }
