@@ -7,6 +7,7 @@ from unittest import mock
 import scout_v15
 import tiktok_buffer_v21
 import v41_napoleon_story_publish
+from v41_napoleon_short_generator import archival_clip_matches_event
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,6 +74,21 @@ class NapoleonStoryPolicyTests(unittest.TestCase):
         video = captured["input"]["assets"][0]["video"]
         self.assertNotIn("metadata", video)
 
+    def test_unrelated_embedded_archive_video_is_rejected(self):
+        event = {
+            "story_topic": "East Berlin",
+            "hook_hint": "What daily life was like behind the Berlin Wall",
+            "location": "East Berlin, Germany",
+        }
+        self.assertFalse(archival_clip_matches_event(
+            {"tag": "Swigarts Mill.webm", "source_url": "https://commons.wikimedia.org/Swigarts_Mill.webm"},
+            event,
+        ))
+        self.assertTrue(archival_clip_matches_event(
+            {"tag": "Berlin Documentary.webm", "source_url": "https://commons.wikimedia.org/Berlin_Documentary.webm"},
+            event,
+        ))
+
     def test_story_plan_accepts_no_miniature_and_two_platforms_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -90,6 +106,11 @@ class NapoleonStoryPolicyTests(unittest.TestCase):
                     {"source_url": "https://example.com/2"},
                     {"source_url": "https://example.com/3"},
                 ],
+                "archival_videos": [{
+                    "source_url": "https://archive.example.com/film.mp4",
+                    "exact_story": True,
+                    "is_archival": True,
+                }],
             }), encoding="utf-8")
             plan = {"created": True, "item": {
                 "asset_local_path": str(video),
@@ -103,6 +124,8 @@ class NapoleonStoryPolicyTests(unittest.TestCase):
                     "custom_miniature": False,
                     "platforms": ["tiktok", "facebook_reels"],
                     "source_manifest": str(manifest),
+                    "exact_archival_video_count": 1,
+                    "moving_archive_seconds": 8.5,
                 },
             }}
             capture = mock.Mock()
@@ -110,6 +133,17 @@ class NapoleonStoryPolicyTests(unittest.TestCase):
             with mock.patch.object(v41_napoleon_story_publish.cv2, "VideoCapture", return_value=capture):
                 _item, _video, media = v41_napoleon_story_publish.validate_plan(plan)
             self.assertEqual(media["duration_seconds"], 72.0)
+
+            photo_only = json.loads(manifest.read_text(encoding="utf-8"))
+            photo_only["archival_videos"] = []
+            manifest.write_text(json.dumps(photo_only), encoding="utf-8")
+            capture2 = mock.Mock()
+            capture2.get.side_effect = [30.0, 2160, 1080, 1920]
+            with (
+                mock.patch.object(v41_napoleon_story_publish.cv2, "VideoCapture", return_value=capture2),
+                self.assertRaisesRegex(RuntimeError, "moving archival footage"),
+            ):
+                v41_napoleon_story_publish.validate_plan(plan)
 
     def test_existing_social_workflow_is_safely_bridged_to_story_only(self):
         workflow = (ROOT / ".github/workflows/social_autopilot.yml").read_text(encoding="utf-8")

@@ -891,7 +891,7 @@ def _looks_person_led_story(title, summary):
     ))
 
 
-def scout_story_event(history_path="state/v41_napoleon_story_history.json", work_dir="/tmp/v41_story", channel_name="BEHIND THE CURTAIN", topic_override=None):
+def scout_story_event(history_path="state/v41_napoleon_story_history.json", work_dir="/tmp/v41_story", channel_name="BEHIND THE CURTAIN", topic_override=None, excluded_ids=None):
     """Return one unused sourced event/operation/place story, never a person profile."""
     os.makedirs(work_dir, exist_ok=True)
     try:
@@ -902,6 +902,7 @@ def scout_story_event(history_path="state/v41_napoleon_story_history.json", work
     except Exception:
         history = []
     used_ids = {str(row.get("id") or "") for row in history}
+    used_ids.update(str(value) for value in (excluded_ids or set()))
 
     catalog = []
     if topic_override:

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """V41 NAPOLEON 60s+ vertical generator for Behind The Curtain social video.
 
-The active TikTok/Facebook path is event-story-first: sourced archival visuals,
-cinematic narration, active-word captions, no person profiles, no miniature, and
-no YouTube publication. The legacy character mode remains available only to its
+The active TikTok/Facebook path is event-story-first: exact-story moving archival
+film plus sourced archival photos, cinematic narration, active-word captions, no
+person profiles, no miniature, and no YouTube publication. The legacy character
+mode remains available only to its
 separately scoped manual workflow.
 """
 from __future__ import annotations
@@ -30,6 +31,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 from scout_v15 import scout_event, scout_character_event, scout_story_event
 from scriptwriter_v20 import _call_gemini_v20, _call_groq_v20
+from video_scout_v20 import scout_real_videos_v20
 
 UTC = dt.timezone.utc
 EASTERN = ZoneInfo("America/New_York")
@@ -86,6 +88,24 @@ def sha256(path: Path) -> str:
 
 def norm(text: str) -> str:
     return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+ARCHIVE_MATCH_STOPWORDS = {
+    "about", "after", "america", "american", "built", "city", "cold", "documentary",
+    "event", "history", "inside", "operation", "project", "secret", "story", "that",
+    "their", "there", "these", "this", "what", "when", "where", "which", "with", "world",
+}
+
+
+def archival_clip_matches_event(row: dict, event: dict) -> bool:
+    """Reject misleading embedded media whose filename is unrelated to the story."""
+    story_text = " ".join(str(event.get(key) or "") for key in ("story_topic", "topic", "hook_hint", "location"))
+    terms = {
+        token for token in re.findall(r"[a-z0-9]+", story_text.lower())
+        if len(token) >= 4 and token not in ARCHIVE_MATCH_STOPWORDS and not token.isdigit()
+    }
+    haystack = f"{row.get('tag', '')} {row.get('source_url', '')}".lower()
+    return bool(terms and any(term in haystack for term in terms))
 
 
 def font(path: str, size: int):
@@ -418,7 +438,7 @@ def build_ass(words: list[dict], title: str, year: str, work: Path):
     return path, len(groups)
 
 
-def render_video(images: list[str], words: list[dict], mix: Path, captions: Path, title: str, subject: str, year: str, work: Path, output: Path, story_mode: bool = False):
+def render_video(images: list[str], words: list[dict], mix: Path, captions: Path, title: str, subject: str, year: str, work: Path, output: Path, story_mode: bool = False, archival_videos: list[dict] | None = None):
     frame_dir, segment_dir = work / "frames", work / "segments"
     shutil.rmtree(frame_dir, ignore_errors=True); shutil.rmtree(segment_dir, ignore_errors=True)
     frame_dir.mkdir(); segment_dir.mkdir()
@@ -433,30 +453,71 @@ def render_video(images: list[str], words: list[dict], mix: Path, captions: Path
         rendered.append(path)
 
     lead_seconds = 0.0 if story_mode else COVER_SECONDS
-    starts = [lead_seconds]
-    for idx in range(1, len(rendered)):
-        word_idx = min(len(words) - 1, round(len(words) * idx / len(rendered)))
-        starts.append(max(lead_seconds, words[word_idx]["s"]))
-    start_frames = [round(x * FPS) for x in starts]
-    sequence = []
-    if not story_mode:
+    sequence: list[tuple[str, Path, int]] = []
+    total_frames = int(TOTAL * FPS)
+    if story_mode:
+        clips = [
+            row for row in (archival_videos or [])
+            if row.get("exact_story") is True and row.get("is_archival") is True and Path(str(row.get("path") or "")).exists()
+        ][:4]
+        if not clips:
+            raise RuntimeError("V41 NAPOLEON story requires real exact-story archival motion footage")
+        clip_entries = []
+        for row in clips:
+            source = Path(str(row["path"]))
+            capture = cv2.VideoCapture(str(source))
+            available = int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+            capture.release()
+            count = min(available, int(9.0 * FPS))
+            if count >= int(5.0 * FPS):
+                clip_entries.append(("video", source, count))
+        if not clip_entries:
+            raise RuntimeError("V41 NAPOLEON archival footage failed the five-second motion gate")
+        clip_frames = sum(row[2] for row in clip_entries)
+        still_frames = total_frames - clip_frames
+        if still_frames < len(rendered) * FPS:
+            raise RuntimeError("V41 NAPOLEON archival clip allocation exceeds the 72-second timeline")
+        base, remainder = divmod(still_frames, len(rendered))
+        still_entries = [
+            ("still", path, base + (1 if idx < remainder else 0))
+            for idx, path in enumerate(rendered)
+        ]
+        # Start with authentic moving film, then alternate motion and sourced
+        # still evidence so the Short is never a photo-only slideshow.
+        for idx in range(max(len(clip_entries), len(still_entries))):
+            if idx < len(clip_entries):
+                sequence.append(clip_entries[idx])
+            if idx < len(still_entries):
+                sequence.append(still_entries[idx])
+    else:
+        starts = [COVER_SECONDS]
+        for idx in range(1, len(rendered)):
+            word_idx = min(len(words) - 1, round(len(words) * idx / len(rendered)))
+            starts.append(max(COVER_SECONDS, words[word_idx]["s"]))
+        start_frames = [round(value * FPS) for value in starts]
         cover = frame_dir / "00_professional_miniature.png"
         miniature_frame(images[0], subject, title, year).save(cover)
-        sequence.append((cover, round(COVER_SECONDS * FPS)))
-    for idx, still in enumerate(rendered):
-        count = (start_frames[idx + 1] if idx + 1 < len(start_frames) else int(TOTAL * FPS)) - start_frames[idx]
-        if count <= 0:
-            raise RuntimeError(f"V41 NAPOLEON non-positive archive segment {idx}: {count}")
-        sequence.append((still, count))
+        sequence.append(("still", cover, round(COVER_SECONDS * FPS)))
+        for idx, still in enumerate(rendered):
+            count = (start_frames[idx + 1] if idx + 1 < len(start_frames) else total_frames) - start_frames[idx]
+            if count <= 0:
+                raise RuntimeError(f"V41 NAPOLEON non-positive archive segment {idx}: {count}")
+            sequence.append(("still", still, count))
 
+    if sum(row[2] for row in sequence) != total_frames:
+        raise RuntimeError("V41 NAPOLEON visual sequence does not equal the exact 72-second timeline")
     segments = []
-    for idx, (still, count) in enumerate(sequence):
+    for idx, (kind, source, count) in enumerate(sequence):
         segment = segment_dir / f"{idx:02d}.mp4"
-        if still.name == "00_professional_miniature.png":
-            vf = "scale=1080:1920,fps=30,format=yuv420p"
+        if kind == "video":
+            vf = "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black,fps=30,format=yuv420p"
+            run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(source), "-vf", vf, "-frames:v", str(count), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", str(segment)])
         else:
-            vf = "scale=1080:1920,zoompan=z='min(1.012,1+0.000025*on)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30,format=yuv420p"
-        run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-loop", "1", "-i", str(still), "-vf", vf, "-frames:v", str(count), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", str(segment)])
+            if source.name == "00_professional_miniature.png":
+                vf = "scale=1080:1920,fps=30,format=yuv420p"
+            else:
+                vf = "scale=1080:1920,zoompan=z='min(1.012,1+0.000025*on)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30,format=yuv420p"
+            run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-loop", "1", "-i", str(source), "-vf", vf, "-frames:v", str(count), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", str(segment)])
         segments.append(segment)
     concat = segment_dir / "list.txt"; concat.write_text("\n".join(f"file '{x}'" for x in segments))
     base = work / "base.mp4"
@@ -497,16 +558,63 @@ def main() -> int:
     existing_history = json.loads(history_path.read_text()) if history_path.exists() else []
     used_ids = {str(x.get("id")) for x in existing_history}
 
+    archival_videos: list[dict] = []
     if story_mode:
-        event = scout_story_event(
-            history_path=args.history,
-            work_dir=str(work / "scout"),
-            channel_name="BEHIND THE CURTAIN",
-            topic_override=(args.topic or None),
-        )
-        subject = str(event.get("story_topic") or event.get("topic") or "").strip()
-        if not subject or event.get("person_led") is not False:
-            raise RuntimeError("V41 NAPOLEON social story must be an event/operation/place, never a person profile")
+        rejected_no_video = set()
+        max_attempts = 1 if args.topic else 8
+        event = None
+        for attempt in range(max_attempts):
+            candidate = scout_story_event(
+                history_path=args.history,
+                work_dir=str(work / "scout"),
+                channel_name="BEHIND THE CURTAIN",
+                topic_override=(args.topic or None),
+                excluded_ids=rejected_no_video,
+            )
+            subject_candidate = str(candidate.get("story_topic") or candidate.get("topic") or "").strip()
+            if not subject_candidate or candidate.get("person_led") is not False:
+                raise RuntimeError("V41 NAPOLEON social story must be an event/operation/place, never a person profile")
+            clips = scout_real_videos_v20(
+                candidate,
+                {"title": candidate.get("hook_hint") or subject_candidate, "video_queries_broll": []},
+                work_dir=str(work / f"archive_video_try_{attempt + 1}"),
+                vertical=True,
+                target_clips=4,
+                dur_sec=8.5,
+            )
+            exact_clips = [
+                row for row in clips
+                if row.get("exact_story") is True
+                and row.get("is_archival") is True
+                and row.get("source_url")
+                and archival_clip_matches_event(row, candidate)
+            ]
+            if exact_clips:
+                event = candidate
+                subject = subject_candidate
+                archival_videos = exact_clips
+                break
+            rejected_no_video.add(str(candidate.get("id") or ""))
+            print(
+                f"[V41 ARCHIVE VIDEO GATE] Rejected {subject_candidate}: no exact-story moving archive; "
+                "trying a different story.",
+                flush=True,
+            )
+        if rejected_no_video:
+            stamp = dt.datetime.now(UTC).isoformat()
+            known = {str(row.get("id") or "") for row in existing_history}
+            for rejected_id in sorted(rejected_no_video):
+                if rejected_id and rejected_id not in known:
+                    existing_history.append({
+                        "id": rejected_id,
+                        "status": "skipped_no_exact_moving_archive",
+                        "reason": "photo-only story prohibited by owner policy",
+                        "checked_at_utc": stamp,
+                    })
+                    known.add(rejected_id)
+            history_path.write_text(json.dumps(existing_history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        if event is None:
+            raise RuntimeError("No unused non-person story had verified moving archival footage; refusing a photo-only Short")
         if str(event.get("id")) in used_ids:
             raise RuntimeError("V41 NAPOLEON story discovery returned a used story; refusing a repeat")
     else:
@@ -554,7 +662,7 @@ def main() -> int:
 
     source_manifest = {
         "policy": (
-            "V41 NAPOLEON event-story format; no person profiles; source-only visuals; no custom miniature"
+            "V41 NAPOLEON event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature"
             if story_mode else
             "V41 NAPOLEON historical characters only; source-only visuals; no AI-generated scenes"
         ),
@@ -573,7 +681,21 @@ def main() -> int:
             "story_first": True,
             "person_led": False,
             "platforms": ["tiktok", "facebook_reels"],
-            "opening": "story begins at frame 0 with the first sourced archive visual; no miniature is rendered",
+            "opening": "story begins at frame 0 with exact-story moving archival film; no miniature is rendered",
+            "moving_archive_required": True,
+            "archival_videos": [
+                {
+                    "path": str(row["path"]),
+                    "source": row.get("source"),
+                    "source_url": row.get("source_url"),
+                    "source_start_sec": row.get("source_start_sec"),
+                    "source_duration_sec": row.get("source_duration_sec"),
+                    "tag": row.get("tag"),
+                    "is_archival": True,
+                    "exact_story": True,
+                }
+                for row in archival_videos
+            ],
         })
     else:
         source_manifest.update({
@@ -600,6 +722,7 @@ def main() -> int:
     render_video(
         images, words, mix, captions, script["title"], subject, str(event["year"]), work, output,
         story_mode=story_mode,
+        archival_videos=archival_videos,
     )
     run([FFMPEG, "-v", "error", "-i", str(output), "-f", "null", "-"], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     capture = cv2.VideoCapture(str(output)); fps = capture.get(cv2.CAP_PROP_FPS); frames = int(capture.get(cv2.CAP_PROP_FRAME_COUNT)); width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)); height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT)); capture.release()
@@ -612,18 +735,27 @@ def main() -> int:
     if not ok or frame0 is None:
         raise RuntimeError("V41 NAPOLEON frame-zero verification failed")
 
+    moving_archive_seconds = 0.0
+    for row in archival_videos:
+        clip_capture = cv2.VideoCapture(str(row.get("path") or ""))
+        clip_fps = float(clip_capture.get(cv2.CAP_PROP_FPS) or FPS)
+        clip_frames = int(clip_capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        clip_capture.release()
+        moving_archive_seconds += min(9.0, clip_frames / max(1.0, clip_fps))
     output_qa = {
         "duration_seconds": round(frames / fps, 3), "width": width, "height": height,
         "fps": fps, "frames": frames,
         "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY" if story_mode else "BTC DECLASSIFIED ARCHIVAL DOSSIER",
         "custom_miniature": not story_mode,
+        "exact_archival_video_count": len(archival_videos) if story_mode else 0,
+        "moving_archive_seconds": round(moving_archive_seconds, 3) if story_mode else 0.0,
     }
     cover_path = None
     miniature_sha256 = None
     grid_path = None
     if story_mode:
         output_qa.update({
-            "first_frame_mode": "sourced story visual",
+            "first_frame_mode": "exact-story moving archival film",
             "first_frame_pixel_sha256": hashlib.sha256(frame0.tobytes()).hexdigest(),
             "narration_starts_at_seconds": 0.0,
             "thumbnail_offset_ms": None,
@@ -679,6 +811,9 @@ def main() -> int:
             "platforms": ["tiktok", "facebook_reels"],
             "thumbnail_offset_ms": None,
             "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
+            "moving_archive_required": True,
+            "exact_archival_video_count": len(archival_videos),
+            "moving_archive_seconds": round(moving_archive_seconds, 3),
         })
         history_entry.update({
             "story_topic": subject,
@@ -686,6 +821,8 @@ def main() -> int:
             "person_led": False,
             "platforms": ["tiktok", "facebook_reels"],
             "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
+            "exact_archival_video_count": len(archival_videos),
+            "moving_archive_seconds": round(moving_archive_seconds, 3),
         })
     else:
         qa.update({

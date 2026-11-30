@@ -88,6 +88,16 @@ def validate_plan(plan: dict) -> tuple[dict, Path, dict]:
     images = manifest.get("archival_images") or []
     if len(images) < 3 or any(not row.get("source_url") for row in images):
         raise RuntimeError("Every story needs at least three archival images with exact source URLs")
+    videos = manifest.get("archival_videos") or []
+    if not videos or any(
+        row.get("exact_story") is not True
+        or row.get("is_archival") is not True
+        or not row.get("source_url")
+        for row in videos
+    ):
+        raise RuntimeError("Every story must contain verified exact-story moving archival footage")
+    if int(qa.get("exact_archival_video_count") or 0) < 1 or float(qa.get("moving_archive_seconds") or 0) < 5.0:
+        raise RuntimeError("Photo-only BTC stories are prohibited; moving archive QA is incomplete")
     media_qa = {
         "duration_seconds": round(duration, 3),
         "width": width,
@@ -163,6 +173,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         "thumbnail_offset_ms": None,
         "source_only_visuals": True,
         "ai_generated_visuals": False,
+        "exact_archival_video_count": int((item.get("qa") or {}).get("exact_archival_video_count") or 0),
+        "moving_archive_seconds": float((item.get("qa") or {}).get("moving_archive_seconds") or 0),
         "channel": channel_name,
         "tiktok_status": final_status,
         "buffer_post_id": accepted["post_id"],
