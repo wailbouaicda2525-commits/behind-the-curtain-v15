@@ -18,6 +18,7 @@ from publisher_facebook_v21 import fb_is_configured, upload_fb_reel
 from tiktok_buffer_v21 import find_btc_tiktok_channel, publish_to_buffer, _wait_buffer_sent
 
 UTC = dt.timezone.utc
+PRODUCTION_SYSTEM = "NAPOLEON VVS"
 CONFIRM = "PUBLISH_V41_NAPOLEON_STORY_60S_NOW"
 APPROVAL = "OWNER-APPROVED-V41-NAPOLEON-STORIES-TIKTOK-FACEBOOK-NO-MINIATURE-2026-11-24"
 LEGACY_CONFIRM = "PUBLISH_V41_NAPOLEON_CHARACTER_60S_NOW"
@@ -113,6 +114,9 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     if not publish_now:
         raise RuntimeError("Unified TikTok/Facebook story publication must use the immediate social slot")
     item, video, media_qa = validate_plan(load_json(plan_path))
+    production_local_date = os.environ.get("NAPOLEON_VVS_LOCAL_DATE", "").strip()
+    if production_local_date and (item.get("qa") or {}).get("production_system") != PRODUCTION_SYSTEM:
+        raise RuntimeError("The permanent social workflow accepts only NAPOLEON VVS production plans")
     history = load_json(history_path) if history_path.exists() else []
     event_id = str((item.get("history_entry") or {}).get("id") or "")
     if not event_id:
@@ -139,6 +143,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     now = dt.datetime.now(UTC)
     row = {
         **item["history_entry"],
+        "production_system": PRODUCTION_SYSTEM,
+        "production_local_date": production_local_date or now.astimezone(dt.timezone(dt.timedelta(hours=1))).date().isoformat(),
         "buffer_post_id": accepted["post_id"],
         "tiktok_status": final_status,
         "tiktok_external_link": verified.get("externalLink"),
@@ -162,7 +168,9 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     receipt = {
-        "system": "V41 NAPOLEON event stories — TikTok + Facebook Reels",
+        "system": "NAPOLEON VVS — four daily archive stories on TikTok + Facebook Reels",
+        "production_system": PRODUCTION_SYSTEM,
+        "production_local_date": row["production_local_date"],
         "content_id": item["content_id"],
         "event_id": event_id,
         "story_topic": (item.get("qa") or {}).get("story_topic"),
@@ -189,7 +197,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     receipt_path.parent.mkdir(parents=True, exist_ok=True)
     receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(
-        f"[BTC NAPOLEON STORY LIVE] TikTok={accepted['post_id']} "
+        f"[NAPOLEON VVS LIVE] TikTok={accepted['post_id']} "
         f"Facebook={facebook_reel_id} topic={receipt['story_topic']}",
         flush=True,
     )

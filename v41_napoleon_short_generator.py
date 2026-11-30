@@ -38,6 +38,7 @@ EASTERN = ZoneInfo("America/New_York")
 ALGIERS = ZoneInfo("Africa/Algiers")
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 CW, CH, FPS, TOTAL = 1080, 1920, 30, 72.0
+PRODUCTION_SYSTEM = "NAPOLEON VVS"
 COVER_SECONDS = 1.20
 VOICE_END = 69.5
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -661,8 +662,9 @@ def main() -> int:
         raise RuntimeError("V41 NAPOLEON source QA failed: every archival image needs an exact URL")
 
     source_manifest = {
+        "production_system": PRODUCTION_SYSTEM if story_mode else "V41 NAPOLEON LEGACY CHARACTER",
         "policy": (
-            "V41 NAPOLEON event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature"
+            "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature"
             if story_mode else
             "V41 NAPOLEON historical characters only; source-only visuals; no AI-generated scenes"
         ),
@@ -715,9 +717,16 @@ def main() -> int:
     captions, cue_count = build_ass(words, script["title"], str(event["year"]), work)
     safe_id = re.sub(r"[^a-z0-9]+", "-", str(event["id"]).lower()).strip("-")[:55]
     release = next_release(queue)
+    production_target = os.environ.get("NAPOLEON_VVS_TARGET_UTC", "").strip()
+    if story_mode and args.standalone and production_target:
+        release = dt.datetime.fromisoformat(production_target.replace("Z", "+00:00")).astimezone(UTC)
     release_key = release.astimezone(ALGIERS).strftime("%Y%m%d")
     kind = "STORY" if story_mode else "CHARACTER"
-    filename = f"V41-NAPOLEON-{kind}-72S-{release_key}-{safe_id}.mp4"
+    filename = (
+        f"NAPOLEON-VVS-{kind}-72S-{release_key}-{safe_id}.mp4"
+        if story_mode else
+        f"V41-NAPOLEON-{kind}-72S-{release_key}-{safe_id}.mp4"
+    )
     output = work / filename
     render_video(
         images, words, mix, captions, script["title"], subject, str(event["year"]), work, output,
@@ -778,8 +787,9 @@ def main() -> int:
 
     digest = sha256(output)
     qa = {
+        "production_system": PRODUCTION_SYSTEM if story_mode else "V41 NAPOLEON LEGACY CHARACTER",
         "approved_format": (
-            "V41 NAPOLEON V1-derived 60s+ sourced event story for TikTok + Facebook"
+            "NAPOLEON VVS 60s+ sourced event story for TikTok + Facebook"
             if story_mode else "V41 NAPOLEON V1-derived 60s+ character TikTok"
         ),
         "private_review_passed": True,
@@ -816,6 +826,7 @@ def main() -> int:
             "moving_archive_seconds": round(moving_archive_seconds, 3),
         })
         history_entry.update({
+            "production_system": PRODUCTION_SYSTEM,
             "story_topic": subject,
             "story_first": True,
             "person_led": False,
@@ -841,7 +852,7 @@ def main() -> int:
             "visual_identity": "BTC DECLASSIFIED ARCHIVAL DOSSIER",
         })
 
-    prefix = "v41-napoleon-story" if story_mode else "v41-napoleon"
+    prefix = "napoleon-vvs-story" if story_mode else "v41-napoleon"
     item = {
         "release_at_utc": release.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "release_at_us_eastern": release.astimezone(EASTERN).isoformat(),

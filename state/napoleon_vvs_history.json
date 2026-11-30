@@ -1,0 +1,28 @@
+[
+  {
+    "id": "btc:project_azorian",
+    "title": "How the CIA Built a Secret Ship to Lift a Sunken Soviet Submarine",
+    "release_at_utc": "2026-12-03T01:00:00Z",
+    "duration_seconds": 72.0,
+    "source_only_visuals": true,
+    "custom_miniature": false,
+    "story_topic": "Project Azorian",
+    "story_first": true,
+    "person_led": false,
+    "platforms": [
+      "tiktok",
+      "facebook_reels"
+    ],
+    "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
+    "buffer_post_id": "6b0ddcf509dd927e08b9f557",
+    "tiktok_status": "sent",
+    "tiktok_external_link": "https://tiktok.com/@behind.the.curtai840/video/7714064790796176679",
+    "social_slot": "owner-after-2h",
+    "accepted_at_utc": "2026-11-30T20:32:47.080688+00:00",
+    "facebook_reel_id": "1859184471984326",
+    "facebook_status": "published",
+    "crossposted_same_asset": true,
+    "production_system": "NAPOLEON VVS",
+    "migration_note": "Seeded to prevent reuse of the already-published event story"
+  }
+]

@@ -1,9 +1,11 @@
+import datetime as dt
 import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
+import napoleon_vvs_schedule
 import scout_v15
 import tiktok_buffer_v21
 import v41_napoleon_story_publish
@@ -145,18 +147,46 @@ class NapoleonStoryPolicyTests(unittest.TestCase):
             ):
                 v41_napoleon_story_publish.validate_plan(plan)
 
-    def test_existing_social_workflow_is_safely_bridged_to_story_only(self):
-        workflow = (ROOT / ".github/workflows/social_autopilot.yml").read_text(encoding="utf-8")
+    def test_napoleon_vvs_is_the_only_permanent_social_story_workflow(self):
+        workflow_path = ROOT / ".github/workflows/napoleon_vvs.yml"
+        workflow = workflow_path.read_text(encoding="utf-8")
         generator = (ROOT / "v41_napoleon_short_generator.py").read_text(encoding="utf-8")
-        legacy_publisher = (ROOT / "v41_napoleon_character_tiktok_publish.py").read_text(encoding="utf-8")
         story_publisher = (ROOT / "v41_napoleon_story_publish.py").read_text(encoding="utf-8")
-        self.assertIn("v41_napoleon_short_generator.py --standalone", workflow)
-        self.assertIn("args.standalone and not args.character", generator)
-        self.assertIn('get("story_only") is True', legacy_publisher)
-        self.assertIn("from v41_napoleon_story_publish import publish_story", legacy_publisher)
+
+        self.assertFalse((ROOT / ".github/workflows/social_autopilot.yml").exists())
+        self.assertIn("name: NAPOLEON VVS", workflow)
+        self.assertEqual(workflow.count("- cron:"), 4)
+        for cron in ("15 16 * * *", "15 18 * * *", "15 22 * * *", "15 0 * * *"):
+            self.assertIn(cron, workflow)
+        self.assertIn("--story", workflow)
+        self.assertIn("--history state/napoleon_vvs_history.json", workflow)
+        self.assertIn("NAPOLEON_VVS_TARGET_UTC", workflow)
+        self.assertIn("v41_napoleon_story_publish.py", workflow)
+        self.assertNotIn("SOCIAL_CROSSPOST_YOUTUBE", workflow)
+        self.assertNotIn("upload_video_to_youtube", workflow)
+        self.assertNotIn("REQUIRE_YOUTUBE_MINIATURE", workflow)
+        self.assertNotIn("*COVER*", workflow)
+        self.assertIn('PRODUCTION_SYSTEM = "NAPOLEON VVS"', generator)
+        self.assertIn('PRODUCTION_SYSTEM = "NAPOLEON VVS"', story_publisher)
         self.assertNotIn("upload_video_to_youtube", story_publisher)
         self.assertIn("thumbnail_offset_ms=None", story_publisher)
         self.assertIn("thumb_path=None", story_publisher)
+
+    def test_napoleon_vvs_slots_are_four_per_algiers_day_from_tomorrow(self):
+        probes = {
+            "15 16 * * *": (dt.datetime(2026, 11, 25, 16, 15, tzinfo=dt.timezone.utc), "eu-1830", "18:30"),
+            "15 18 * * *": (dt.datetime(2026, 11, 25, 18, 15, tzinfo=dt.timezone.utc), "eu-2030", "20:30"),
+            "15 22 * * *": (dt.datetime(2026, 11, 24, 22, 15, tzinfo=dt.timezone.utc), "us-0030", "00:30"),
+            "15 0 * * *": (dt.datetime(2026, 11, 25, 0, 15, tzinfo=dt.timezone.utc), "us-0230", "02:30"),
+        }
+        local_dates = []
+        for expression, (now, slot, local_time) in probes.items():
+            result = napoleon_vvs_schedule.resolve_slot(expression, now)
+            self.assertTrue(result["run"])
+            self.assertEqual(result["slot"], slot)
+            self.assertEqual(result["local_time"], local_time)
+            local_dates.append(result["local_date"])
+        self.assertEqual(local_dates, ["2026-11-25"] * 4)
 
 
 if __name__ == "__main__":
