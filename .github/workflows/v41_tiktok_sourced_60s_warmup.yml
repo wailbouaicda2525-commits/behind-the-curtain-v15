@@ -1,0 +1,151 @@
+name: V41 — Behind The Curtain Sourced TikTok 60s+ Warm-Up
+
+on:
+  schedule:
+    # One daily planning run; the publisher selects varied US/EU peak times.
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+    inputs:
+      publish_now:
+        description: 'Owner-authorized first video Share Now'
+        required: false
+        default: 'false'
+        type: choice
+        options: ['false', 'true']
+      confirm:
+        description: 'For Share Now enter: PUBLISH_BTC_SOURCED_60S_NOW'
+        required: false
+        default: ''
+      topic:
+        description: 'Optional sourced historical topic override'
+        required: false
+        default: ''
+        type: string
+      dry_run:
+        description: 'Render and QA without publishing'
+        required: false
+        default: 'false'
+        type: choice
+        options: ['false', 'true']
+
+permissions:
+  contents: write
+
+env:
+  BTC_TIKTOK_PUBLISH_ENABLED: '1'
+  BTC_TIKTOK_APPROVAL_TOKEN: 'OWNER-APPROVED-BTC-TIKTOK-SOURCED-60S-WARMUP-2026-11-30'
+
+concurrency:
+  group: v41-btc-sourced-tiktok-60s-warmup
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Evaluate cautious warm-up and owner override
+        id: warmup
+        shell: python3 {0}
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUBLISH_NOW: ${{ inputs.publish_now || 'false' }}
+          CONFIRM: ${{ inputs.confirm || '' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: |
+          import datetime as dt, os
+          today = dt.datetime.now(dt.timezone.utc).date()
+          anchor = dt.date(2026, 11, 30)
+          day = (today - anchor).days
+          publish_now = os.environ.get('PUBLISH_NOW','false').lower() == 'true'
+          dry = os.environ.get('DRY_RUN','false').lower() == 'true'
+          if publish_now:
+              if os.environ.get('CONFIRM','') != 'PUBLISH_BTC_SOURCED_60S_NOW':
+                  raise SystemExit('Owner confirmation is missing or invalid')
+              count, phase = 1, 'OWNER SHARE NOW — first sourced +60s video'
+          elif os.environ.get('EVENT_NAME') != 'schedule':
+              count, phase = (1 if dry else 0), ('MANUAL SOURCE QA' if dry else 'HOLD')
+          elif day <= 1:
+              count, phase = 0, 'Post-launch rest window'
+          elif day <= 8:
+              count = 1 if day % 2 == 0 else 0
+              phase = 'Stage 1: one sourced video every two days'
+          elif day <= 16:
+              count, phase = 1, 'Stage 2: one sourced video daily'
+          elif day <= 26:
+              count, phase = 2, 'Stage 3: two sourced videos daily'
+          else:
+              count, phase = 3, 'Stage 4: three sourced videos daily maximum'
+          print(f'[V41 BTC TIKTOK WARM-UP] date={today} day={day} phase={phase} count={count}')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write(f'count={count}\nphase={phase}\npublish_now={str(publish_now).lower()}\n')
+
+      - name: Natural timing jitter for scheduled runs only
+        if: steps.warmup.outputs.count != '0' && steps.warmup.outputs.publish_now != 'true' && inputs.dry_run != 'true'
+        shell: python3 {0}
+        run: |
+          import random,time
+          delay=random.randint(90,480)
+          print(f'[VARIABLE START] waiting {delay}s',flush=True)
+          time.sleep(delay)
+
+      - name: Checkout V41 repository
+        if: steps.warmup.outputs.count != '0'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        if: steps.warmup.outputs.count != '0'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install sourced production runtime
+        if: steps.warmup.outputs.count != '0'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Produce source-only 1080x1920 video and publish
+        if: steps.warmup.outputs.count != '0'
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_BTC_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          BTC_TIKTOK_DAILY_CAP: ${{ steps.warmup.outputs.count }}
+        run: |
+          set -euo pipefail
+          args=(--count '${{ steps.warmup.outputs.count }}' --topic '${{ inputs.topic }}' --work-dir /tmp/v41_btc_tiktok)
+          if [[ '${{ steps.warmup.outputs.publish_now }}' == 'true' ]]; then args+=(--publish-now); fi
+          if [[ '${{ inputs.dry_run }}' == 'true' ]]; then args+=(--dry-run); fi
+          python3 tiktok_buffer_v21.py "${args[@]}"
+
+      - name: Persist warm-up history, source manifest, and receipt
+        if: steps.warmup.outputs.count != '0' && inputs.dry_run != 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add state/tiktok_history_log.json state/btc_tiktok_source_manifest_last.json state/btc_tiktok_sourced_release_receipt.json
+          git commit -m 'chore(v41): persist sourced TikTok 60s release [skip ci]'
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Upload video, source manifest, and profile cover evidence
+        if: steps.warmup.outputs.count != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v41-btc-sourced-tiktok-${{ github.run_id }}
+          path: |
+            /tmp/v41_btc_tiktok/**/*.mp4
+            /tmp/v41_btc_tiktok/**/BTC_TIKTOK_SOURCE_COVER.jpg
+            /tmp/v41_btc_tiktok/**/SOURCE_MANIFEST.json
+          retention-days: 30
+          if-no-files-found: error

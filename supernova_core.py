@@ -16,6 +16,7 @@ SYSTEM_NAME = "SUPERNOVA"
 SYSTEM_VERSION = "1.0-build"
 UNLOCK_TOKEN = "OWNER-APPROVED-SUPERNOVA-GO-LIVE"
 FB_REELS_UNLOCK_TOKEN = "OWNER-APPROVED-FACEBOOK-REELS-WARMUP-2026-11-30"
+BTC_TIKTOK_UNLOCK_TOKEN = "OWNER-APPROVED-BTC-TIKTOK-SOURCED-60S-WARMUP-2026-11-30"
 
 DESIGN: Dict[str, Any] = {
     "language": "en",
@@ -51,21 +52,34 @@ def facebook_reels_publishing_enabled() -> bool:
     return flag in {"1", "true", "yes", "on"} and token == FB_REELS_UNLOCK_TOKEN
 
 
+def btc_tiktok_publishing_enabled() -> bool:
+    """Scoped owner unlock: sourced Behind The Curtain TikTok +60s warm-up only."""
+    flag = os.environ.get("BTC_TIKTOK_PUBLISH_ENABLED", "0").strip().lower()
+    token = os.environ.get("BTC_TIKTOK_APPROVAL_TOKEN", "").strip()
+    return flag in {"1", "true", "yes", "on"} and token == BTC_TIKTOK_UNLOCK_TOKEN
+
+
 def _is_facebook_reel_surface(surface: str) -> bool:
     return str(surface or "").strip().lower().startswith("facebook reel")
 
 
+def _is_tiktok_surface(surface: str) -> bool:
+    return str(surface or "").strip().lower().startswith("tiktok")
+
+
 def assert_publish_unlocked(surface: str = "video") -> None:
-    """Fail closed; Facebook is permanently Reels-only and uses a scoped warm-up unlock."""
+    """Fail closed; only explicitly owner-approved warm-up surfaces bypass the general lock."""
     normalized = str(surface or "").strip().lower()
     if normalized.startswith("facebook") and not _is_facebook_reel_surface(surface):
         raise RuntimeError(f"[FACEBOOK REELS-ONLY POLICY] {surface} is disabled; only Reels may publish")
     if _is_facebook_reel_surface(surface) and facebook_reels_publishing_enabled():
         return
+    if _is_tiktok_surface(surface) and btc_tiktok_publishing_enabled():
+        return
     if not publishing_enabled():
         raise RuntimeError(
-            f"[SUPERNOVA PUBLISH LOCK] {surface} is blocked. Only the owner-approved "
-            "Facebook Reels warm-up is unlocked; all other publication surfaces remain locked."
+            f"[SUPERNOVA PUBLISH LOCK] {surface} is blocked. Only owner-approved scoped "
+            "Facebook Reels and sourced BTC TikTok +60s warm-ups are unlocked."
         )
 
 

@@ -97,6 +97,58 @@ def find_btc_tiktok_channel():
     return candidates[0]["id"], candidates[0].get("name") or candidates[0].get("displayName")
 
 
+def _find_org_for_channel(channel_id):
+    org_data = _buffer_gql("query { account { organizations { id name } } }")
+    for org in ((org_data.get("account") or {}).get("organizations")) or []:
+        channels = _buffer_gql(
+            """
+            query GetChannels($orgId: OrganizationId!) {
+              channels(input: { organizationId: $orgId }) { id name service }
+            }
+            """,
+            {"orgId": org["id"]},
+        ).get("channels") or []
+        if any(str(ch.get("id")) == str(channel_id) for ch in channels):
+            return str(org["id"])
+    raise RuntimeError("Behind The Curtain TikTok channel organization was not found")
+
+
+def _query_buffer_post(org_id, channel_id, post_id):
+    data = _buffer_gql(
+        """
+        query BTCTikTokStatus($orgId: OrganizationId!, $channelIds: [ChannelId!]) {
+          posts(first: 25, input: {
+            organizationId: $orgId,
+            filter: { channelIds: $channelIds, status: [scheduled, sending, sent, error] },
+            sort: [{ field: createdAt, direction: desc }]
+          }) { edges { node { id status dueAt sentAt externalLink } } }
+        }
+        """,
+        {"orgId": org_id, "channelIds": [channel_id]},
+    )
+    for edge in ((data.get("posts") or {}).get("edges")) or []:
+        node = edge.get("node") or {}
+        if str(node.get("id")) == str(post_id):
+            return node
+    return None
+
+
+def _wait_buffer_sent(channel_id, post_id, timeout_seconds=420):
+    org_id = _find_org_for_channel(channel_id)
+    deadline = time.time() + timeout_seconds
+    last = None
+    while time.time() < deadline:
+        last = _query_buffer_post(org_id, channel_id, post_id)
+        state = str((last or {}).get("status") or "").lower()
+        print(f"[BTC TIKTOK VERIFY] status={state or 'not-found'}", flush=True)
+        if state == "sent":
+            return last
+        if state == "error":
+            raise RuntimeError(f"Behind The Curtain TikTok post failed: {last}")
+        time.sleep(12)
+    raise RuntimeError(f"Timed out waiting for Behind The Curtain TikTok post {post_id}: {last}")
+
+
 def upload_mp4_to_release(video_path):
     """Upload rendered MP4 to public GitHub Release (`tiktok-media-buffer`, auto-pruned >48h)."""
     assert_publish_unlocked("TikTok public video staging")
@@ -221,23 +273,27 @@ def generate_random_us_peak_delays(n_batch):
     return [d1, d1 + gaps[0], min(1010, d1 + gaps[0] + gaps[1])]
 
 
-def publish_to_buffer(channel_id, video_path, caption, delay_minutes):
+def publish_to_buffer(channel_id, video_path, caption, delay_minutes, publish_now=False):
     assert_publish_unlocked("TikTok Buffer video publish")
     public_url = upload_mp4_to_release(video_path)
-    due = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=max(10, int(delay_minutes)))
-    due_iso = due.strftime("%Y-%m-%dT%H:%M:%S.000Z")
     post_input = {
         "text": caption,
         "channelId": channel_id,
         "schedulingType": "automatic",
-        "mode": "customScheduled",
-        "dueAt": due_iso,
         "assets": [{"video": {"url": public_url, "metadata": {"thumbnailOffset": 0}}}],
     }
+    if publish_now:
+        post_input["mode"] = "shareNow"
+        due_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    else:
+        due = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=max(10, int(delay_minutes)))
+        due_iso = due.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        post_input["mode"] = "customScheduled"
+        post_input["dueAt"] = due_iso
     mut = """
     mutation CreateTikTokPost($input: CreatePostInput!) {
       createPost(input: $input) {
-        ... on PostActionSuccess { post { id dueAt } }
+        ... on PostActionSuccess { post { id status dueAt sentAt externalLink } }
         ... on MutationError { message }
       }
     }
@@ -246,7 +302,14 @@ def publish_to_buffer(channel_id, video_path, caption, delay_minutes):
     if "message" in res and "post" not in res:
         raise RuntimeError(f"Buffer rejected BTC TikTok post: {res['message']}")
     post = res.get("post") or {}
-    return post.get("id", ""), post.get("dueAt", due_iso)
+    if not post.get("id"):
+        raise RuntimeError(f"Buffer returned no TikTok post id: {res}")
+    return {
+        "post_id": str(post["id"]),
+        "status": str(post.get("status") or ("sending" if publish_now else "scheduled")),
+        "due_at": str(post.get("dueAt") or due_iso),
+        "public_asset_url": public_url,
+    }
 
 
 def main():
@@ -255,11 +318,14 @@ def main():
     ap.add_argument("--count", type=int, default=1)
     ap.add_argument("--topic", default="")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--publish-now", action="store_true", help="Owner-authorized one-video Share Now")
     ap.add_argument("--work-dir", default="/tmp/btc_tiktok_work")
     args = ap.parse_args()
 
     dry = args.dry_run or (os.environ.get("DRY_RUN", "false").lower() == "true")
     n_batch = max(1, min(3, int(args.count or 1)))
+    if args.publish_now and n_batch != 1:
+        raise RuntimeError("Behind The Curtain Share Now is limited to exactly one warm-up video")
     os.makedirs(args.work_dir, exist_ok=True)
     os.makedirs("state", exist_ok=True)
     tt_hist_path = "state/tiktok_history_log.json"
@@ -269,8 +335,23 @@ def main():
         print("[BTC TIKTOK] Behind The Curtain TikTok channel is NOT connected in Buffer yet (only @lastmapstanding found). Skipping safely!")
         return
 
-    print(f"=== BEHIND THE CURTAIN — TIKTOK WARM-UP BATCH ({n_batch} video(s), channel={ch_name}, dry={dry}) ===")
-    delays = generate_random_us_peak_delays(n_batch)
+    if not dry:
+        hist_existing = json.load(open(tt_hist_path)) if os.path.exists(tt_hist_path) else []
+        today_key = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+        accepted_today = [row for row in hist_existing if str(row.get("date") or "") == today_key]
+        try:
+            daily_cap = max(0, int(os.environ.get("BTC_TIKTOK_DAILY_CAP", str(n_batch))))
+        except ValueError as exc:
+            raise RuntimeError("BTC_TIKTOK_DAILY_CAP must be an integer") from exc
+        remaining = max(0, daily_cap - len(accepted_today))
+        n_batch = min(n_batch, remaining)
+        print(f"[BTC TIKTOK DAILY GUARD] date={today_key} cap={daily_cap} accepted={len(accepted_today)} allowed={n_batch}")
+        if n_batch <= 0:
+            print("[BTC TIKTOK DAILY GUARD] Daily cap already reached — clean no-op.")
+            return
+
+    print(f"=== BEHIND THE CURTAIN — TIKTOK WARM-UP BATCH ({n_batch} video(s), channel={ch_name}, dry={dry}, publish_now={args.publish_now}) ===")
+    delays = [0] if args.publish_now else generate_random_us_peak_delays(n_batch)
     now = datetime.datetime.now(datetime.timezone.utc)
     t_start = time.time()
 
@@ -283,9 +364,29 @@ def main():
             history_path=tt_hist_path,
             work_dir=sub_dir, channel_name=cfg["channel_name"],
         )
-        # 🔥 TIKTOK CREATOR REWARDS MODE (>60s GUARANTEED + NUCLEAR 0-3s HOOK + RAZOR-SHARP FRAME-0 MINIATURE!)
+        # Owner policy: every visual must come from cited archive/source material; never generate AI scenes.
+        ev.pop("v41_ai_scenes", None)
+        ev["v100_archive_first"] = True
+        # 🔥 TIKTOK CREATOR REWARDS MODE (>60s GUARANTEED + SOURCE-BASED FRAME-0 MINIATURE!)
         script = write_script_v20(ev, target_mode="tiktok_rewards")
         video_clips = scout_real_videos_v20(ev, script, work_dir=sub_dir, vertical=True, target_clips=7, dur_sec=9.0)
+        source_manifest_path = os.path.join(sub_dir, "SOURCE_MANIFEST.json")
+        source_manifest = {
+            "policy": "100% sourced visuals; AI-generated visuals prohibited",
+            "ai_generated_visuals": False,
+            "canvas": {"width": 1080, "height": 1920, "aspect_ratio": "9:16"},
+            "event_id": ev.get("id"),
+            "event_title": ev.get("title"),
+            "event_sources": list(ev.get("sources") or []),
+            "archival_images": list(ev.get("images") or []),
+            "moving_clips": [
+                {k: clip.get(k) for k in ("source", "source_url", "source_start_sec", "source_duration_sec", "desc")}
+                for clip in video_clips
+            ],
+            "thumbnail_source": "frame zero built from the event's sourced archival image/video",
+        }
+        with open(source_manifest_path, "w", encoding="utf-8") as sf:
+            json.dump(source_manifest, sf, indent=2, ensure_ascii=False)
 
         voice_mp3 = os.path.join(sub_dir, "voice_tt.mp3")
         audio_m4a = os.path.join(sub_dir, "audio_tt.m4a")
@@ -332,6 +433,31 @@ def main():
             "-map_metadata", "-1", "-fflags", "+bitexact", "-movflags", "+faststart",
             out_mp4,
         ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        probe = json.loads(subprocess.check_output([
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_entries", "stream=width,height:format=duration", "-of", "json", out_mp4,
+        ], text=True))
+        stream = probe["streams"][0]
+        actual_duration = float(probe["format"]["duration"])
+        if int(stream["width"]) != 1080 or int(stream["height"]) != 1920:
+            raise RuntimeError(f"TikTok 9:16 QA failed: {stream['width']}x{stream['height']}")
+        if actual_duration <= 60.0:
+            raise RuntimeError(f"TikTok +60s QA failed: duration={actual_duration:.3f}s")
+        cover_jpg = os.path.join(sub_dir, "BTC_TIKTOK_SOURCE_COVER.jpg")
+        subprocess.run([
+            "ffmpeg", "-y", "-ss", "0", "-i", out_mp4, "-frames:v", "1", cover_jpg,
+        ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        source_manifest["output_qa"] = {
+            "duration_seconds": round(actual_duration, 3),
+            "width": int(stream["width"]),
+            "height": int(stream["height"]),
+            "cover_path": cover_jpg,
+        }
+        with open(source_manifest_path, "w", encoding="utf-8") as sf:
+            json.dump(source_manifest, sf, indent=2, ensure_ascii=False)
+        with open("state/btc_tiktok_source_manifest_last.json", "w", encoding="utf-8") as sf:
+            json.dump(source_manifest, sf, indent=2, ensure_ascii=False)
+        print(f"[BTC TIKTOK SOURCE QA PASS] 1080x1920 | {actual_duration:.2f}s | AI visuals=0")
         print(f"[BTC TIKTOK REWARDS] Final clean MP4 ready: {out_mp4} ({rendered_dur:.2f}s | {os.path.getsize(out_mp4)/1e6:.2f} MB)")
 
         caption = build_btc_tiktok_caption(ev, script)
@@ -343,14 +469,45 @@ def main():
             print(f"[DRY-RUN CAPTION]\n{caption}")
             continue
 
-        pid, due_iso = publish_to_buffer(ch_id, out_mp4, caption, delay_minutes=eff_delay)
-        print(f"✅ [BTC TIKTOK {idx}/{n_batch}] SCHEDULED PUBLIC on @{ch_name} @ {due_iso} (post_id={pid})")
+        accepted = publish_to_buffer(
+            ch_id, out_mp4, caption, delay_minutes=eff_delay, publish_now=args.publish_now
+        )
+        pid, due_iso = accepted["post_id"], accepted["due_at"]
+        verification = _wait_buffer_sent(ch_id, pid) if args.publish_now else accepted
+        final_status = str(verification.get("status") or accepted.get("status") or "").lower()
+        if args.publish_now and final_status != "sent":
+            raise RuntimeError(f"TikTok immediate publication was not sent: {verification}")
+        action = "LIVE NOW" if args.publish_now else "SCHEDULED PUBLIC"
+        print(f"✅ [BTC TIKTOK {idx}/{n_batch}] {action} on @{ch_name} @ {due_iso} (post_id={pid})")
 
         hist = json.load(open(tt_hist_path)) if os.path.exists(tt_hist_path) else []
-        hist.append({"id": ev["id"], "date": now.strftime("%Y-%m-%d"), "title": script["title"], "buffer_post_id": pid})
+        hist.append({
+            "id": ev["id"], "date": now.strftime("%Y-%m-%d"), "title": script["title"],
+            "buffer_post_id": pid, "status": final_status,
+            "external_link": verification.get("externalLink"),
+            "duration_seconds": round(actual_duration, 3), "width": 1080, "height": 1920,
+            "source_manifest": source_manifest_path, "ai_generated_visuals": False,
+        })
         json.dump(hist[-5000:], open(tt_hist_path, "w"), indent=2)
+        receipt = {
+            "system": "V41 sourced TikTok +60s warm-up",
+            "channel": ch_name,
+            "event_id": ev["id"],
+            "title": script["title"],
+            "status": final_status,
+            "buffer_post_id": pid,
+            "external_link": verification.get("externalLink"),
+            "duration_seconds": round(actual_duration, 3),
+            "width": 1080, "height": 1920,
+            "thumbnail_offset_ms": 0,
+            "thumbnail_source": "frame zero from sourced archival evidence",
+            "ai_generated_visuals": False,
+            "verified_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        }
+        with open("state/btc_tiktok_sourced_release_receipt.json", "w", encoding="utf-8") as rf:
+            json.dump(receipt, rf, indent=2, ensure_ascii=False)
 
-        send_telegram(f"🎵🔴 <b>BEHIND THE CURTAIN — TikTok Rewards ({rendered_dur:.0f}s) {idx}/{n_batch} Scheduled!</b>\n⏰ {due_iso}\n{caption}")
+        send_telegram(f"🎵🔴 <b>BEHIND THE CURTAIN — TikTok +60s ({actual_duration:.0f}s) {idx}/{n_batch} {action}!</b>\n⏰ {due_iso}\n{caption}")
         if idx < n_batch:
             time.sleep(5)
 
