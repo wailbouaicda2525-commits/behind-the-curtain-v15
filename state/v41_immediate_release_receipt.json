@@ -1,0 +1,77 @@
+{
+  "system": "V41",
+  "channel": "Behind The Curtain",
+  "operation": "owner-authorized immediate launch; daily 20:00 America/New_York schedule remains active",
+  "short": {
+    "content_id": "napoleon-db-cooper-v1",
+    "tiktok": {
+      "post_id": "6b0d414139c644af429ffc36",
+      "status": "sent",
+      "due_at": "2026-12-01T01:00:00.000Z",
+      "channel_id": "6b0a87778541f09ecbcfe393",
+      "verified_at_utc": "2026-11-30T11:40:13.000Z",
+      "verification": {
+        "id": "6b0d414139c644af429ffc36",
+        "status": "sent",
+        "dueAt": "2026-11-30T11:38:23.455Z",
+        "sentAt": "2026-11-30T11:40:06.716Z",
+        "externalLink": "https://tiktok.com/@behind.the.curtai840/video/7713927535708474657"
+      },
+      "immediate_acceptance": {
+        "id": "6b0d414139c644af429ffc36",
+        "status": "sending",
+        "dueAt": "2026-11-30T11:38:23.455Z",
+        "sentAt": null,
+        "externalLink": null
+      },
+      "publish_now_requested_at_utc": "2026-11-30T11:38:23.000Z",
+      "external_link": "https://tiktok.com/@behind.the.curtai840/video/7713927535708474657"
+    },
+    "facebook": {
+      "video_id": "1612702800539615",
+      "page_id": "1451228088082255",
+      "finish_response": {
+        "success": true,
+        "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+        "post_id": "122109886533554789"
+      },
+      "status": "published",
+      "published_now_requested_at_utc": "2026-11-30T11:40:27.000Z",
+      "verification": {
+        "id": "1612702800539615",
+        "status": {
+          "video_status": "ready",
+          "uploading_phase": {
+            "status": "complete",
+            "bytes_transferred": 4619115
+          },
+          "processing_phase": {
+            "status": "complete"
+          },
+          "publishing_phase": {
+            "status": "complete",
+            "publish_status": "published",
+            "publish_time": "2026-11-30T11:40:17+0000"
+          },
+          "copyright_check_status": {
+            "status": "complete",
+            "matches_found": false
+          }
+        },
+        "permalink_url": "/reel/1612702800539615/"
+      },
+      "verified_at_utc": "2026-11-30T11:40:51.000Z",
+      "permalink_url": "https://www.facebook.com/reel/1612702800539615/"
+    },
+    "completed_at_utc": "2026-11-30T11:40:51.000Z"
+  },
+  "documentary": {
+    "video_id": "B2t_ysoBJpo",
+    "channel_id": "UCL-K8JsZ68sjxMLB_bPmqGw",
+    "channel_title": "Behind The Curtain",
+    "privacy_status": "public",
+    "published_now_at_utc": "2026-11-30T11:40:53.000Z",
+    "url": "https://www.youtube.com/watch?v=B2t_ysoBJpo"
+  },
+  "completed_at_utc": "2026-11-30T11:40:53.000Z"
+}
