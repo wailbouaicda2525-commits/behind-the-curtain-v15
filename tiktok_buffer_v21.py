@@ -9,8 +9,8 @@ Key publication controls:
     NEVER posts at the same clock minute twice!
   - 10 unique human-style declassified thriller captions + rotating topic-matched <=5 hashtags
     (zero Copy-Paste template spam!).
-  - Clean MP4 hosted via GitHub Releases (`tiktok-media-buffer`, auto-cleaned >48h) with
-    stripped FFmpeg metadata (`-map_metadata -1`) and the sourced cover baked into frame 0.00.
+  - Clean MP4 hosted via GitHub Releases (`tiktok-media-buffer`, auto-cleaned >48h).
+    Legacy videos may select frame 0 as a cover; NAPOLEON stories omit thumbnail metadata.
 """
 import os
 import json
@@ -312,14 +312,19 @@ def generate_random_us_peak_delays(n_batch):
     return [d1, d1 + gaps[0], min(1010, d1 + gaps[0] + gaps[1])]
 
 
-def publish_to_buffer(channel_id, video_path, caption, delay_minutes, publish_now=False):
+def publish_to_buffer(channel_id, video_path, caption, delay_minutes, publish_now=False, thumbnail_offset_ms=0):
     assert_publish_unlocked("TikTok Buffer video publish")
     public_url = upload_mp4_to_release(video_path)
+    video_asset = {"url": public_url}
+    # Passing None deliberately leaves cover selection to TikTok. This is used
+    # by the NAPOLEON story stream, which must not render or request a miniature.
+    if thumbnail_offset_ms is not None:
+        video_asset["metadata"] = {"thumbnailOffset": int(thumbnail_offset_ms)}
     post_input = {
         "text": caption,
         "channelId": channel_id,
         "schedulingType": "automatic",
-        "assets": [{"video": {"url": public_url, "metadata": {"thumbnailOffset": 0}}}],
+        "assets": [{"video": video_asset}],
     }
     if publish_now:
         post_input["mode"] = "shareNow"

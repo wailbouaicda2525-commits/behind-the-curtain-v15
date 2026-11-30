@@ -1,0 +1,129 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import scout_v15
+import tiktok_buffer_v21
+import v41_napoleon_story_publish
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class NapoleonStoryPolicyTests(unittest.TestCase):
+    def test_curated_story_pool_excludes_person_profiles(self):
+        eligible = [row[0] for row in scout_v15.BTC_SECRET_CATALOG if row[0] not in scout_v15.PERSON_LED_BTC_TOPICS]
+        self.assertGreaterEqual(len(eligible), 100)
+        self.assertTrue(scout_v15.PERSON_LED_BTC_TOPICS.isdisjoint(eligible))
+        self.assertIn("Project Azorian", eligible)
+        self.assertIn("June 1962 Alcatraz escape", eligible)
+        self.assertNotIn("D. B. Cooper", eligible)
+        self.assertNotIn("Aldrich Ames", eligible)
+
+    def test_story_scout_advances_to_a_different_unused_event(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            history = Path(tmp) / "history.json"
+            history.write_text(json.dumps([{"id": "btc:project_azorian"}]), encoding="utf-8")
+
+            def fake_dossier(item, *_args, **_kwargs):
+                return {
+                    "id": f"btc:{item[0].lower().replace(' ', '_')}",
+                    "topic": item[0],
+                    "images": ["one", "two", "three"],
+                    "image_sources": [
+                        {"source_url": "https://example.com/1"},
+                        {"source_url": "https://example.com/2"},
+                        {"source_url": "https://example.com/3"},
+                    ],
+                }
+
+            with mock.patch.object(scout_v15, "_build_catalog_dossier", side_effect=fake_dossier):
+                event = scout_v15.scout_story_event(history_path=str(history), work_dir=tmp)
+            self.assertEqual(event["story_topic"], "Operation Gold")
+            self.assertIs(event["story_first"], True)
+            self.assertIs(event["person_led"], False)
+
+    def test_story_scout_rejects_person_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(RuntimeError, "Person-led BTC profiles are disabled"):
+                scout_v15.scout_story_event(
+                    history_path=str(Path(tmp) / "history.json"),
+                    work_dir=tmp,
+                    topic_override="D. B. Cooper",
+                )
+
+    def test_tiktok_story_request_omits_thumbnail_metadata(self):
+        captured = {}
+
+        def fake_gql(_query, variables=None):
+            captured.update(variables or {})
+            return {"createPost": {"post": {"id": "post-1", "status": "sending"}}}
+
+        with (
+            mock.patch.object(tiktok_buffer_v21, "assert_publish_unlocked"),
+            mock.patch.object(tiktok_buffer_v21, "upload_mp4_to_release", return_value="https://example.com/story.mp4"),
+            mock.patch.object(tiktok_buffer_v21, "_buffer_gql", side_effect=fake_gql),
+        ):
+            tiktok_buffer_v21.publish_to_buffer(
+                "channel-1", "story.mp4", "caption", delay_minutes=0,
+                publish_now=True, thumbnail_offset_ms=None,
+            )
+        video = captured["input"]["assets"][0]["video"]
+        self.assertNotIn("metadata", video)
+
+    def test_story_plan_accepts_no_miniature_and_two_platforms_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "story.mp4"
+            video.write_bytes(b"test")
+            manifest = root / "SOURCE_MANIFEST.json"
+            manifest.write_text(json.dumps({
+                "format": "story",
+                "person_led": False,
+                "custom_miniature": False,
+                "ai_generated_visuals": False,
+                "fact_sources": ["https://example.com/fact"],
+                "archival_images": [
+                    {"source_url": "https://example.com/1"},
+                    {"source_url": "https://example.com/2"},
+                    {"source_url": "https://example.com/3"},
+                ],
+            }), encoding="utf-8")
+            plan = {"created": True, "item": {
+                "asset_local_path": str(video),
+                "qa": {
+                    "auto_qa_passed": True,
+                    "story_only": True,
+                    "character_only": False,
+                    "person_led": False,
+                    "source_only_visuals": True,
+                    "ai_generated_visuals": False,
+                    "custom_miniature": False,
+                    "platforms": ["tiktok", "facebook_reels"],
+                    "source_manifest": str(manifest),
+                },
+            }}
+            capture = mock.Mock()
+            capture.get.side_effect = [30.0, 2160, 1080, 1920]
+            with mock.patch.object(v41_napoleon_story_publish.cv2, "VideoCapture", return_value=capture):
+                _item, _video, media = v41_napoleon_story_publish.validate_plan(plan)
+            self.assertEqual(media["duration_seconds"], 72.0)
+
+    def test_existing_social_workflow_is_safely_bridged_to_story_only(self):
+        workflow = (ROOT / ".github/workflows/social_autopilot.yml").read_text(encoding="utf-8")
+        generator = (ROOT / "v41_napoleon_short_generator.py").read_text(encoding="utf-8")
+        legacy_publisher = (ROOT / "v41_napoleon_character_tiktok_publish.py").read_text(encoding="utf-8")
+        story_publisher = (ROOT / "v41_napoleon_story_publish.py").read_text(encoding="utf-8")
+        self.assertIn("v41_napoleon_short_generator.py --standalone", workflow)
+        self.assertIn("args.standalone and not args.character", generator)
+        self.assertIn('get("story_only") is True', legacy_publisher)
+        self.assertIn("from v41_napoleon_story_publish import publish_story", legacy_publisher)
+        self.assertNotIn("upload_video_to_youtube", story_publisher)
+        self.assertIn("thumbnail_offset_ms=None", story_publisher)
+        self.assertIn("thumb_path=None", story_publisher)
+
+
+if __name__ == "__main__":
+    unittest.main()

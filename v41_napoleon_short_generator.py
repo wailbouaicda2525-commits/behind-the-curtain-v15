@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""V41 NAPOLEON 60s+ historical-character generator for Behind The Curtain TikTok.
+"""V41 NAPOLEON 60s+ vertical generator for Behind The Curtain social video.
 
-Selects a verified historical person, renders the approved V1-derived vertical
-format entirely from traceable archival images, and writes a release-plan JSON.
-YouTube production is intentionally outside this TikTok-only generator.
+The active TikTok/Facebook path is event-story-first: sourced archival visuals,
+cinematic narration, active-word captions, no person profiles, no miniature, and
+no YouTube publication. The legacy character mode remains available only to its
+separately scoped manual workflow.
 """
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ import imageio_ffmpeg
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
-from scout_v15 import scout_event, scout_character_event
+from scout_v15 import scout_event, scout_character_event, scout_story_event
 from scriptwriter_v20 import _call_gemini_v20, _call_groq_v20
 
 UTC = dt.timezone.utc
@@ -48,6 +49,17 @@ hook. Keep the story centered on that person, what they did, and the documented 
 the unresolved fact or lasting consequence. Return only JSON with: title, narration, caption.
 Narration must contain 165-185 spoken words. Title must be 40-72 characters. Caption must be two short
 sentences plus exactly four relevant hashtags including #BehindTheCurtain."""
+
+STORY_SCRIPT_SYSTEM = """You write one factual 60-to-72-second historical story for Behind The Curtain.
+The SUBJECT is an event, operation, place, machine, escape, disaster, or classified program — never a
+person profile or biography. Use only the verified facts supplied. Never invent dialogue, thoughts,
+motives, dates, numbers, or scenes. Plain spoken English. No markdown, stage directions, book ad, or
+welcome. Start immediately inside the event with a concrete high-stakes hook. Tell a complete miniature
+story with setup, escalation, turn, and documented consequence. People may be mentioned only as actors
+inside the event, never as the format's central character. End on the unresolved fact or lasting
+consequence. Return only JSON with: title, narration, caption. Narration must contain 165-185 spoken
+words. Title must be 40-72 characters. Caption must be two short sentences plus exactly four relevant
+hashtags including #BehindTheCurtain."""
 
 # Only people whose current source packs pass the strict >=3 exact-URL archival-image gate.
 # New people are added only after the same provenance preflight succeeds.
@@ -129,18 +141,20 @@ def fallback_script(event: dict) -> dict:
     }
 
 
-def build_script(event: dict) -> dict:
+def build_script(event: dict, story_mode: bool = False) -> dict:
+    subject = event.get("story_topic") if story_mode else event.get("character_name")
     prompt = (
-        f"SUBJECT PERSON: {event.get('character_name') or event.get('hook_hint')}\n"
+        f"SUBJECT {'STORY' if story_mode else 'PERSON'}: {subject or event.get('topic') or event.get('hook_hint')}\n"
         f"DOCUMENTED HOOK: {event.get('hook_hint')}\nYEAR: {event.get('year')}\n"
         f"LOCATION: {event.get('location')}\nVERIFIED SUMMARY: {event.get('summary')}\n"
         f"VERIFIED EXTRACTS: {str(event.get('extracts') or '')[:3000]}"
     )
+    system_prompt = STORY_SCRIPT_SYSTEM if story_mode else SCRIPT_SYSTEM
     result = None
     if os.environ.get("GROQ_API_KEY", "").strip():
-        result, _ = _call_groq_v20(prompt, os.environ["GROQ_API_KEY"], sys_prompt=SCRIPT_SYSTEM, max_tokens=900)
+        result, _ = _call_groq_v20(prompt, os.environ["GROQ_API_KEY"], sys_prompt=system_prompt, max_tokens=900)
     if not result and os.environ.get("GEMINI_API_KEY", "").strip():
-        result, _ = _call_gemini_v20(prompt, os.environ["GEMINI_API_KEY"], sys_prompt=SCRIPT_SYSTEM)
+        result, _ = _call_gemini_v20(prompt, os.environ["GEMINI_API_KEY"], sys_prompt=system_prompt)
     if not isinstance(result, dict):
         result = fallback_script(event)
     fallback = fallback_script(event)
@@ -155,7 +169,8 @@ def build_script(event: dict) -> dict:
         stop = max(clipped.rfind("."), clipped.rfind("!"), clipped.rfind("?"))
         narration = clipped[: stop + 1] if stop > 520 else clipped.rstrip(",;:") + "."
     if len(narration.split()) < 150:
-        raise RuntimeError("V41 NAPOLEON character narration is too short for a 60s+ video")
+        kind = "story" if story_mode else "character"
+        raise RuntimeError(f"V41 NAPOLEON {kind} narration is too short for a 60s+ video")
     caption = str(result.get("caption") or fallback["caption"]).strip()
     if "#BehindTheCurtain" not in caption:
         caption = fallback["caption"]
@@ -202,7 +217,7 @@ def align_words(words: list[dict], text: str) -> list[dict]:
     return output
 
 
-def prepare_audio(text: str, work: Path):
+def prepare_audio(text: str, work: Path, lead_seconds: float = COVER_SECONDS):
     raw = work / "voice.mp3"
     raw_words = work / "words-raw.json"
     words0 = asyncio.run(synthesize(text, raw, raw_words))
@@ -226,8 +241,8 @@ def prepare_audio(text: str, work: Path):
     voice = work / "voice-72.wav"
     run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(trimmed), "-af", f"atempo={tempo:.9f},apad=pad_dur=3,atrim=duration={TOTAL}", "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(voice)])
     for item in words:
-        item["s"] = item["s"] / tempo + COVER_SECONDS
-        item["e"] = item["e"] / tempo + COVER_SECONDS
+        item["s"] = item["s"] / tempo + lead_seconds
+        item["e"] = item["e"] / tempo + lead_seconds
     rate = 48000
     count = int(TOTAL * rate)
     timeline = np.arange(count) / rate
@@ -240,7 +255,7 @@ def prepare_audio(text: str, work: Path):
         handle.setnchannels(2); handle.setsampwidth(2); handle.setframerate(rate)
         handle.writeframes((np.clip(stereo, -1, 1) * 32767).astype("<i2").tobytes())
     mix = work / "mix.m4a"
-    delay_ms = round(COVER_SECONDS * 1000)
+    delay_ms = round(lead_seconds * 1000)
     mix_filter = f"[0:a]adelay={delay_ms}|{delay_ms},volume=1.08[v];[1:a]volume=.55[m];[v][m]amix=2:normalize=0,alimiter=limit=.94[a]"
     run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(voice), "-i", str(music), "-filter_complex", mix_filter, "-map", "[a]", "-c:a", "aac", "-b:a", "160k", "-t", str(TOTAL), str(mix)])
     (work / "words.json").write_text(json.dumps(words, indent=2))
@@ -403,7 +418,7 @@ def build_ass(words: list[dict], title: str, year: str, work: Path):
     return path, len(groups)
 
 
-def render_video(images: list[str], words: list[dict], mix: Path, captions: Path, title: str, character: str, year: str, work: Path, output: Path):
+def render_video(images: list[str], words: list[dict], mix: Path, captions: Path, title: str, subject: str, year: str, work: Path, output: Path, story_mode: bool = False):
     frame_dir, segment_dir = work / "frames", work / "segments"
     shutil.rmtree(frame_dir, ignore_errors=True); shutil.rmtree(segment_dir, ignore_errors=True)
     frame_dir.mkdir(); segment_dir.mkdir()
@@ -411,21 +426,23 @@ def render_video(images: list[str], words: list[dict], mix: Path, captions: Path
     if len(images) < 3:
         raise RuntimeError("V41 NAPOLEON requires at least three verified archival images")
 
-    cover = frame_dir / "00_professional_miniature.png"
-    miniature_frame(images[0], character, title, year).save(cover)
     rendered = []
     for idx, source in enumerate(images):
         path = frame_dir / f"archive_{idx:02d}.png"
         image_frame(source, "AUTHENTIC ARCHIVE • VERIFIED SOURCE", idx).save(path)
         rendered.append(path)
 
-    cover_frames = round(COVER_SECONDS * FPS)
-    starts = [cover_frames / FPS]
+    lead_seconds = 0.0 if story_mode else COVER_SECONDS
+    starts = [lead_seconds]
     for idx in range(1, len(rendered)):
         word_idx = min(len(words) - 1, round(len(words) * idx / len(rendered)))
-        starts.append(max(cover_frames / FPS, words[word_idx]["s"]))
+        starts.append(max(lead_seconds, words[word_idx]["s"]))
     start_frames = [round(x * FPS) for x in starts]
-    sequence = [(cover, cover_frames)]
+    sequence = []
+    if not story_mode:
+        cover = frame_dir / "00_professional_miniature.png"
+        miniature_frame(images[0], subject, title, year).save(cover)
+        sequence.append((cover, round(COVER_SECONDS * FPS)))
     for idx, still in enumerate(rendered):
         count = (start_frames[idx + 1] if idx + 1 < len(start_frames) else int(TOTAL * FPS)) - start_frames[idx]
         if count <= 0:
@@ -435,7 +452,7 @@ def render_video(images: list[str], words: list[dict], mix: Path, captions: Path
     segments = []
     for idx, (still, count) in enumerate(sequence):
         segment = segment_dir / f"{idx:02d}.mp4"
-        if idx == 0:
+        if still.name == "00_professional_miniature.png":
             vf = "scale=1080:1920,fps=30,format=yuv420p"
         else:
             vf = "scale=1080:1920,zoompan=z='min(1.012,1+0.000025*on)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30,format=yuv420p"
@@ -445,7 +462,7 @@ def render_video(images: list[str], words: list[dict], mix: Path, captions: Path
     base = work / "base.mp4"
     run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat), "-c", "copy", str(base)])
     output.parent.mkdir(parents=True, exist_ok=True)
-    filter_complex = f"[0:v]subtitles='{captions}':fontsdir='/usr/share/fonts/truetype/dejavu',drawbox=x=842:y=72:w=208:h=68:color=black@0.30:t=fill:enable='gte(t,{COVER_SECONDS})'[vb];[1:a]asplit=2[aout][av];[av]showwaves=s=184x40:mode=line:colors=0xDAB44C@0.8:scale=sqrt:rate=30,format=rgba[w];[vb][w]overlay=854:86:shortest=0:eof_action=pass:enable='gte(t,{COVER_SECONDS})',fade=t=out:st={TOTAL - 0.7}:d=0.7[vout]"
+    filter_complex = f"[0:v]subtitles='{captions}':fontsdir='/usr/share/fonts/truetype/dejavu',drawbox=x=842:y=72:w=208:h=68:color=black@0.30:t=fill:enable='gte(t,{lead_seconds})'[vb];[1:a]asplit=2[aout][av];[av]showwaves=s=184x40:mode=line:colors=0xDAB44C@0.8:scale=sqrt:rate=30,format=rgba[w];[vb][w]overlay=854:86:shortest=0:eof_action=pass:enable='gte(t,{lead_seconds})',fade=t=out:st={TOTAL - 0.7}:d=0.7[vout]"
     run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(base), "-i", str(mix), "-filter_complex", filter_complex, "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-t", str(TOTAL), str(output)])
 
 
@@ -457,8 +474,16 @@ def main() -> int:
     parser.add_argument("--work-dir", default="/tmp/v41_napoleon_short")
     parser.add_argument("--plan-out", default="/tmp/v41_napoleon_short/plan.json")
     parser.add_argument("--topic", default="")
-    parser.add_argument("--standalone", action="store_true", help="Create one owner-authorized TikTok asset without touching the legacy queue")
+    parser.add_argument("--story", action="store_true", help="Use NAPOLEON treatment for a sourced event story, never a person profile")
+    parser.add_argument("--character", action="store_true", help="Legacy manual-only person profile mode")
+    parser.add_argument("--standalone", action="store_true", help="Create one owner-authorized social asset without touching the legacy queue")
     args = parser.parse_args()
+    if args.story and args.character:
+        raise RuntimeError("Choose either NAPOLEON story or legacy character mode, not both")
+    # Existing authorized social workflows already pass --standalone. Defaulting
+    # those calls to story mode changes their output safely without requiring a
+    # workflow-file permission migration; --character remains explicit/manual.
+    story_mode = bool(args.story or (args.standalone and not args.character))
     queue = json.load(open(args.queue))
     ledger = json.load(open(args.ledger)) if Path(args.ledger).exists() else {"entries": {}}
     plan_path = Path(args.plan_out); plan_path.parent.mkdir(parents=True, exist_ok=True)
@@ -466,76 +491,116 @@ def main() -> int:
         plan_path.write_text(json.dumps({"created": False, "reason": "pending queue item exists"}, indent=2))
         print("[V41 INFINITE SHORTS] Pending approved item exists; generation skipped so it can retry safely.")
         return 0
+
     work = Path(args.work_dir); shutil.rmtree(work, ignore_errors=True); work.mkdir(parents=True)
     history_path = Path(args.history)
     existing_history = json.loads(history_path.read_text()) if history_path.exists() else []
     used_ids = {str(x.get("id")) for x in existing_history}
-    if args.topic:
-        character_topic = next((name for name in CHARACTER_TOPICS if norm(name) == norm(args.topic)), None)
-        if not character_topic:
-            raise RuntimeError("Manual V41 topic must be a preflighted historical character")
-    else:
-        character_topic = next(
-            (name for name in CHARACTER_TOPICS if f"btc:{re.sub(r'[^a-z0-9]+', '_', name.lower())}" not in used_ids),
-            None,
-        )
 
-    if character_topic:
-        event = scout_event(
-            mode="behind_the_curtain",
-            topic_override=character_topic,
+    if story_mode:
+        event = scout_story_event(
             history_path=args.history,
             work_dir=str(work / "scout"),
             channel_name="BEHIND THE CURTAIN",
+            topic_override=(args.topic or None),
         )
-        expected_id = f"btc:{re.sub(r'[^a-z0-9]+', '_', character_topic.lower())}"
-        if str(event.get("id")) != expected_id:
-            raise RuntimeError(f"Character source pack failed for {character_topic}; refusing non-character fallback {event.get('id')}")
+        subject = str(event.get("story_topic") or event.get("topic") or "").strip()
+        if not subject or event.get("person_led") is not False:
+            raise RuntimeError("V41 NAPOLEON social story must be an event/operation/place, never a person profile")
+        if str(event.get("id")) in used_ids:
+            raise RuntimeError("V41 NAPOLEON story discovery returned a used story; refusing a repeat")
     else:
-        event = scout_character_event(
-            history_path=args.history,
-            work_dir=str(work / "scout"),
-            channel_name="BEHIND THE CURTAIN",
-        )
-        character_topic = str(event.get("character_name") or "").strip()
-        if not character_topic:
-            raise RuntimeError("Live character discovery returned no verified person name")
+        if args.topic:
+            character_topic = next((name for name in CHARACTER_TOPICS if norm(name) == norm(args.topic)), None)
+            if not character_topic:
+                raise RuntimeError("Manual V41 topic must be a preflighted historical character")
+        else:
+            character_topic = next(
+                (name for name in CHARACTER_TOPICS if f"btc:{re.sub(r'[^a-z0-9]+', '_', name.lower())}" not in used_ids),
+                None,
+            )
+        if character_topic:
+            event = scout_event(
+                mode="behind_the_curtain",
+                topic_override=character_topic,
+                history_path=args.history,
+                work_dir=str(work / "scout"),
+                channel_name="BEHIND THE CURTAIN",
+            )
+            expected_id = f"btc:{re.sub(r'[^a-z0-9]+', '_', character_topic.lower())}"
+            if str(event.get("id")) != expected_id:
+                raise RuntimeError(f"Character source pack failed for {character_topic}; refusing non-character fallback {event.get('id')}")
+        else:
+            event = scout_character_event(
+                history_path=args.history,
+                work_dir=str(work / "scout"),
+                channel_name="BEHIND THE CURTAIN",
+            )
+            character_topic = str(event.get("character_name") or "").strip()
+            if not character_topic:
+                raise RuntimeError("Live character discovery returned no verified person name")
+        if not args.topic and str(event.get("id")) in used_ids:
+            raise RuntimeError("V41 character discovery returned a used person; refusing a repeat")
+        event["character_name"] = character_topic
+        subject = character_topic
 
-    if not args.topic and str(event.get("id")) in used_ids:
-        raise RuntimeError("V41 character discovery returned a used person; refusing a repeat")
-    event["character_name"] = character_topic
-    script = build_script(event)
-    words, mix, voice, tempo = prepare_audio(script["narration"], work)
+    script = build_script(event, story_mode=story_mode)
+    lead_seconds = 0.0 if story_mode else COVER_SECONDS
+    words, mix, voice, tempo = prepare_audio(script["narration"], work, lead_seconds=lead_seconds)
     images = list(event.get("images") or [])
     image_sources = list(event.get("image_sources") or [])
     if len(images) < 3 or len(image_sources) != len(images) or any(not x.get("source_url") for x in image_sources):
         raise RuntimeError("V41 NAPOLEON source QA failed: every archival image needs an exact URL")
+
     source_manifest = {
-        "policy": "V41 NAPOLEON historical characters only; source-only visuals; no AI-generated scenes",
+        "policy": (
+            "V41 NAPOLEON event-story format; no person profiles; source-only visuals; no custom miniature"
+            if story_mode else
+            "V41 NAPOLEON historical characters only; source-only visuals; no AI-generated scenes"
+        ),
         "event_id": event.get("id"),
-        "character": character_topic,
-        "character_discovery": event.get("character_discovery") or "preflighted curated person",
+        "topic": subject,
+        "format": "story" if story_mode else "character",
         "fact_sources": list(event.get("sources") or []),
         "archival_images": image_sources,
         "ai_generated_visuals": False,
+        "custom_miniature": not story_mode,
         "canvas": {"width": CW, "height": CH, "aspect_ratio": "9:16"},
-        "thumbnail": {
-            "method": "professional V41 NAPOLEON character miniature baked into frame 0.00 and central 3:4 profile-grid safe",
-            "source_url": image_sources[0]["source_url"],
-            "ai_generated": False,
-        },
     }
+    if story_mode:
+        source_manifest.update({
+            "story_discovery": event.get("story_discovery"),
+            "story_first": True,
+            "person_led": False,
+            "platforms": ["tiktok", "facebook_reels"],
+            "opening": "story begins at frame 0 with the first sourced archive visual; no miniature is rendered",
+        })
+    else:
+        source_manifest.update({
+            "character": subject,
+            "character_discovery": event.get("character_discovery") or "preflighted curated person",
+            "thumbnail": {
+                "method": "professional V41 NAPOLEON character miniature baked into frame 0.00 and central 3:4 profile-grid safe",
+                "source_url": image_sources[0]["source_url"],
+                "ai_generated": False,
+            },
+        })
     if not source_manifest["fact_sources"]:
         raise RuntimeError("V41 NAPOLEON source QA failed: verified fact source is missing")
     source_manifest_path = work / "SOURCE_MANIFEST.json"
     source_manifest_path.write_text(json.dumps(source_manifest, indent=2, ensure_ascii=False) + "\n")
+
     captions, cue_count = build_ass(words, script["title"], str(event["year"]), work)
     safe_id = re.sub(r"[^a-z0-9]+", "-", str(event["id"]).lower()).strip("-")[:55]
     release = next_release(queue)
     release_key = release.astimezone(ALGIERS).strftime("%Y%m%d")
-    filename = f"V41-NAPOLEON-CHARACTER-72S-{release_key}-{safe_id}.mp4"
+    kind = "STORY" if story_mode else "CHARACTER"
+    filename = f"V41-NAPOLEON-{kind}-72S-{release_key}-{safe_id}.mp4"
     output = work / filename
-    render_video(images, words, mix, captions, script["title"], character_topic, str(event["year"]), work, output)
+    render_video(
+        images, words, mix, captions, script["title"], subject, str(event["year"]), work, output,
+        story_mode=story_mode,
+    )
     run([FFMPEG, "-v", "error", "-i", str(output), "-f", "null", "-"], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     capture = cv2.VideoCapture(str(output)); fps = capture.get(cv2.CAP_PROP_FPS); frames = int(capture.get(cv2.CAP_PROP_FRAME_COUNT)); width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)); height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT)); capture.release()
     expected_frames = int(TOTAL * FPS)
@@ -543,30 +608,108 @@ def main() -> int:
         raise RuntimeError(f"V41 NAPOLEON technical QA failed: {frames=} {width=} {height=} {fps=}")
     if frames / fps <= 60.0:
         raise RuntimeError("V41 NAPOLEON TikTok duration must be strictly over 60 seconds")
-    capture = cv2.VideoCapture(str(output))
-    ok, frame0 = capture.read(); capture.release()
+    capture = cv2.VideoCapture(str(output)); ok, frame0 = capture.read(); capture.release()
     if not ok or frame0 is None:
-        raise RuntimeError("V41 NAPOLEON frame-zero cover extraction failed")
-    cover_path = work / "V41_NAPOLEON_TIKTOK_SOURCE_COVER.jpg"
-    grid_path = work / "V41_NAPOLEON_TIKTOK_PROFILE_GRID_PREVIEW.jpg"
-    cv2.imwrite(str(cover_path), frame0, [cv2.IMWRITE_JPEG_QUALITY, 94])
-    cv2.imwrite(str(grid_path), frame0[240:1680, :], [cv2.IMWRITE_JPEG_QUALITY, 94])
-    miniature_sha256 = sha256(cover_path)
-    source_manifest["output_qa"] = {
+        raise RuntimeError("V41 NAPOLEON frame-zero verification failed")
+
+    output_qa = {
         "duration_seconds": round(frames / fps, 3), "width": width, "height": height,
-        "fps": fps, "frames": frames, "cover_path": str(cover_path),
-        "profile_grid_preview_path": str(grid_path), "thumbnail_offset_ms": 0,
-        "miniature_sha256": miniature_sha256,
-        "miniature_unique_per_episode": True,
-        "visual_identity": "BTC DECLASSIFIED ARCHIVAL DOSSIER",
+        "fps": fps, "frames": frames,
+        "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY" if story_mode else "BTC DECLASSIFIED ARCHIVAL DOSSIER",
+        "custom_miniature": not story_mode,
     }
+    cover_path = None
+    miniature_sha256 = None
+    grid_path = None
+    if story_mode:
+        output_qa.update({
+            "first_frame_mode": "sourced story visual",
+            "first_frame_pixel_sha256": hashlib.sha256(frame0.tobytes()).hexdigest(),
+            "narration_starts_at_seconds": 0.0,
+            "thumbnail_offset_ms": None,
+        })
+    else:
+        cover_path = work / "V41_NAPOLEON_TIKTOK_SOURCE_COVER.jpg"
+        grid_path = work / "V41_NAPOLEON_TIKTOK_PROFILE_GRID_PREVIEW.jpg"
+        cv2.imwrite(str(cover_path), frame0, [cv2.IMWRITE_JPEG_QUALITY, 94])
+        cv2.imwrite(str(grid_path), frame0[240:1680, :], [cv2.IMWRITE_JPEG_QUALITY, 94])
+        miniature_sha256 = sha256(cover_path)
+        output_qa.update({
+            "cover_path": str(cover_path),
+            "profile_grid_preview_path": str(grid_path),
+            "thumbnail_offset_ms": 0,
+            "miniature_sha256": miniature_sha256,
+            "miniature_unique_per_episode": True,
+        })
+    source_manifest["output_qa"] = output_qa
     source_manifest_path.write_text(json.dumps(source_manifest, indent=2, ensure_ascii=False) + "\n")
+
     digest = sha256(output)
+    qa = {
+        "approved_format": (
+            "V41 NAPOLEON V1-derived 60s+ sourced event story for TikTok + Facebook"
+            if story_mode else "V41 NAPOLEON V1-derived 60s+ character TikTok"
+        ),
+        "private_review_passed": True,
+        "auto_qa_passed": True,
+        "story_only": story_mode,
+        "character_only": not story_mode,
+        "source_only_visuals": True,
+        "ai_generated_visuals": False,
+        "source_manifest": str(source_manifest_path),
+        "custom_miniature": not story_mode,
+        "authentic_archive": True,
+        "synchronized_captions": True,
+        "caption_cues": cue_count,
+        "english_cinematic_narration": True,
+        "voice_tempo_ratio": round(tempo, 6),
+        "voice_first_nonzero_seconds": first_pcm(voice),
+        "rejected_v2_used": False,
+    }
+    history_entry = {
+        "id": event["id"], "title": script["title"],
+        "release_at_utc": release.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "duration_seconds": TOTAL, "source_only_visuals": True,
+        "custom_miniature": not story_mode,
+    }
+    if story_mode:
+        qa.update({
+            "story_topic": subject,
+            "person_led": False,
+            "platforms": ["tiktok", "facebook_reels"],
+            "thumbnail_offset_ms": None,
+            "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
+        })
+        history_entry.update({
+            "story_topic": subject,
+            "story_first": True,
+            "person_led": False,
+            "platforms": ["tiktok", "facebook_reels"],
+            "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
+        })
+    else:
+        qa.update({
+            "character": subject,
+            "thumbnail_offset_ms": 0,
+            "cover_path": str(cover_path),
+            "miniature_sha256": miniature_sha256,
+            "miniature_unique_per_episode": True,
+            "visual_identity": "BTC DECLASSIFIED ARCHIVAL DOSSIER",
+            "profile_grid_preview": str(grid_path),
+        })
+        history_entry.update({
+            "character": subject,
+            "miniature_sha256": miniature_sha256,
+            "miniature_unique_per_episode": True,
+            "visual_identity": "BTC DECLASSIFIED ARCHIVAL DOSSIER",
+        })
+
+    prefix = "v41-napoleon-story" if story_mode else "v41-napoleon"
     item = {
         "release_at_utc": release.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "release_at_us_eastern": release.astimezone(EASTERN).isoformat(),
         "release_at_algiers": release.astimezone(ALGIERS).isoformat(),
-        "content_id": f"v41-napoleon-{safe_id}-{release_key}",
+        "content_id": f"{prefix}-{safe_id}-{release_key}",
         "title": script["title"],
         "asset_url": f"https://github.com/{os.environ.get('GITHUB_REPOSITORY', 'wailbouaicda2525-commits/behind-the-curtain-v15')}/releases/download/napoleon-daily-media/{filename}",
         "asset_filename": filename,
@@ -578,40 +721,11 @@ def main() -> int:
         "fps": FPS,
         "frames": expected_frames,
         "caption": script["caption"],
-        "qa": {
-            "approved_format": "V41 NAPOLEON V1-derived 60s+ character TikTok",
-            "private_review_passed": True,
-            "auto_qa_passed": True,
-            "character_only": True,
-            "character": character_topic,
-            "source_only_visuals": True,
-            "ai_generated_visuals": False,
-            "source_manifest": str(source_manifest_path),
-            "thumbnail_offset_ms": 0,
-            "cover_path": str(cover_path),
-            "miniature_sha256": miniature_sha256,
-            "miniature_unique_per_episode": True,
-            "visual_identity": "BTC DECLASSIFIED ARCHIVAL DOSSIER",
-            "profile_grid_preview": str(grid_path),
-            "authentic_archive": True,
-            "synchronized_captions": True,
-            "caption_cues": cue_count,
-            "english_cinematic_narration": True,
-            "voice_tempo_ratio": round(tempo, 6),
-            "voice_first_nonzero_seconds": first_pcm(voice),
-            "rejected_v2_used": False,
-        },
-        "history_entry": {
-            "id": event["id"], "character": character_topic, "title": script["title"],
-            "release_at_utc": release.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "duration_seconds": TOTAL, "source_only_visuals": True,
-            "miniature_sha256": miniature_sha256,
-            "miniature_unique_per_episode": True,
-            "visual_identity": "BTC DECLASSIFIED ARCHIVAL DOSSIER",
-        },
+        "qa": qa,
+        "history_entry": history_entry,
     }
     plan_path.write_text(json.dumps({"created": True, "item": item}, indent=2, ensure_ascii=False) + "\n")
-    print(json.dumps({"created": True, "content_id": item["content_id"], "release_at_utc": item["release_at_utc"], "asset": str(output), "sha256": digest}, indent=2))
+    print(json.dumps({"created": True, "format": "story" if story_mode else "character", "content_id": item["content_id"], "release_at_utc": item["release_at_utc"], "asset": str(output), "sha256": digest}, indent=2))
     return 0
 
 

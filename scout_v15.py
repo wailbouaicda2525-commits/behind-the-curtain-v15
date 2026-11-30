@@ -557,6 +557,7 @@ def _build_catalog_dossier(topic_tuple, work_dir, channel_name="BEHIND THE CURTA
     label_prefix = "CLASSIFIED FILE" if mode == "behind_the_curtain" else "ARCHIVAL FILE"
     ev_pkg = {
         "id": ev_id,
+        "topic": wiki_title,
         "channel_name": channel_name,
         "mode": mode,
         "date_label": f"{label_prefix} • {yr_int}",
@@ -634,6 +635,21 @@ CHARACTER_INFINITE_CATEGORIES = [
     "Category:World War II spies",
     "Category:Defectors to the United States",
 ]
+
+# The TikTok/Facebook NAPOLEON story stream is event-first, never biography-first.
+# These curated catalog rows are intentionally unavailable to that stream even
+# when their lives intersected a larger operation.
+PERSON_LED_BTC_TOPICS = {
+    "D. B. Cooper",
+    "Vasili Arkhipov",
+    "Aldrich Ames",
+    "Robert Hanssen",
+    "Oleg Penkovsky",
+    "Oleg Gordievsky",
+    "Adolf Tolkachev",
+    "Julius and Ethel Rosenberg",
+    "Klaus Fuchs",
+}
 
 DAILY_ARCHIVE_INFINITE_CATEGORIES = [
     "Category:Apollo program",
@@ -855,6 +871,102 @@ def scout_character_event(history_path="state/v41_napoleon_character_tiktok_hist
             event["character_discovery"] = "live Wikipedia categories + Wikidata P31 human gate"
             return event
     raise RuntimeError("No unused historical person passed the strict >=3 exact-source image gate")
+
+
+def _looks_person_led_story(title, summary):
+    """Conservative biography detector used only by live story discovery."""
+    title_re = re.escape(str(title or "").strip())
+    if not title_re:
+        return True
+    opening = re.sub(r"\s+", " ", str(summary or "").strip())[:420]
+    role_words = (
+        "spy|officer|agent|politician|scientist|engineer|soldier|admiral|general|"
+        "diplomat|defector|informant|intelligence officer|naval officer|physicist"
+    )
+    return bool(re.match(
+        rf"^{title_re}(?:\s*\([^)]*\))?\s+(?:is|was)\s+(?:an?|the)\s+"
+        rf"(?:[A-Za-z-]+\s+){{0,4}}(?:{role_words})\b",
+        opening,
+        flags=re.I,
+    ))
+
+
+def scout_story_event(history_path="state/v41_napoleon_story_history.json", work_dir="/tmp/v41_story", channel_name="BEHIND THE CURTAIN", topic_override=None):
+    """Return one unused sourced event/operation/place story, never a person profile."""
+    os.makedirs(work_dir, exist_ok=True)
+    try:
+        with open(history_path, encoding="utf-8") as handle:
+            history = json.load(handle)
+    except FileNotFoundError:
+        history = []
+    except Exception:
+        history = []
+    used_ids = {str(row.get("id") or "") for row in history}
+
+    catalog = []
+    if topic_override:
+        matches = [item for item in BTC_SECRET_CATALOG if str(topic_override).lower() in item[0].lower()]
+        if not matches:
+            raise RuntimeError(f"Requested BTC story is not in the sourced event catalog: {topic_override}")
+        if matches[0][0] in PERSON_LED_BTC_TOPICS:
+            raise RuntimeError(f"Person-led BTC profiles are disabled for TikTok/Facebook stories: {matches[0][0]}")
+        catalog = matches[:1]
+    else:
+        catalog = [item for item in BTC_SECRET_CATALOG if item[0] not in PERSON_LED_BTC_TOPICS]
+
+    for item in catalog:
+        event_id = f"btc:{re.sub(r'[^a-z0-9]+', '_', item[0].lower())}"
+        if event_id in used_ids:
+            continue
+        try:
+            event = _build_catalog_dossier(
+                item, work_dir, channel_name=channel_name, mode="behind_the_curtain", id_prefix="btc"
+            )
+        except Exception as exc:
+            print(f"[SCOUT BTC STORY SKIP] {item[0]}: {exc}")
+            continue
+        if event and len(event.get("image_sources") or []) >= 3:
+            event["story_topic"] = item[0]
+            event["story_discovery"] = "curated sourced event/operation/place catalog"
+            event["story_first"] = True
+            event["person_led"] = False
+            return event
+
+    if topic_override:
+        raise RuntimeError(f"Requested BTC story did not pass the >=3 exact-source image gate: {topic_override}")
+
+    # After the large curated pool is exhausted, continue from event-oriented
+    # Wikipedia categories. Wikidata and summary gates reject biographies; a
+    # failed source/provenance check is a hard skip, never a character fallback.
+    rejected = set()
+    for _ in range(30):
+        topic = discover_live_wiki_topic_tuple(
+            "behind_the_curtain", used_ids | rejected,
+            min_summary_chars=260, require_deep=False, id_prefix="btc",
+        )
+        if not topic:
+            break
+        event_id = f"btc:{re.sub(r'[^a-z0-9]+', '_', topic[0].lower())}"
+        rejected.add(event_id)
+        is_human, _ = _wikidata_human_and_birth_year(topic[0])
+        if is_human:
+            continue
+        try:
+            event = _build_catalog_dossier(
+                topic, work_dir, channel_name=channel_name, mode="behind_the_curtain", id_prefix="btc"
+            )
+        except Exception:
+            continue
+        if not event or len(event.get("image_sources") or []) < 3:
+            continue
+        if _looks_person_led_story(topic[0], f"{event.get('summary', '')} {event.get('extracts', '')}"):
+            continue
+        event["story_topic"] = topic[0]
+        event["story_discovery"] = "live event categories + Wikidata non-human gate"
+        event["story_first"] = True
+        event["person_led"] = False
+        return event
+    raise RuntimeError("No unused non-person BTC story passed the strict sourced-event gate")
 
 
 def scout_event(mode="daily_archive", month=None, day=None, topic_override=None, history_path="state/history_log.json", work_dir="/tmp/v15_work", channel_name=None):

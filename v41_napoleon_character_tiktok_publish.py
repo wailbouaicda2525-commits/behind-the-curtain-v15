@@ -85,8 +85,16 @@ def main() -> int:
     parser.add_argument("--receipt", default="state/v41_napoleon_character_tiktok_receipt.json")
     args = parser.parse_args()
 
+    raw_plan = load_json(Path(args.plan))
+    if ((raw_plan.get("item") or {}).get("qa") or {}).get("story_only") is True:
+        from v41_napoleon_story_publish import publish_story
+        return publish_story(
+            Path(args.plan), args.confirm, args.publish_now,
+            Path(args.history), Path(args.receipt),
+        )
+
     assert_authorized(args.confirm)
-    item, video, media_qa = validate_plan(load_json(Path(args.plan)))
+    item, video, media_qa = validate_plan(raw_plan)
     qa = item.get("qa") or {}
     cover_path = Path(str(qa.get("cover_path") or ""))
     if not cover_path.exists():

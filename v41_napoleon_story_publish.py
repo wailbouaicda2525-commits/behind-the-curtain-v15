@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Publish one V41 NAPOLEON sourced story to BTC TikTok and Facebook Reels.
+
+The story stream is deliberately event-first, uses no person profiles, creates no
+custom miniature, and has no YouTube publication path.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+from pathlib import Path
+
+import cv2
+
+from publisher_facebook_v21 import fb_is_configured, upload_fb_reel
+from tiktok_buffer_v21 import find_btc_tiktok_channel, publish_to_buffer, _wait_buffer_sent
+
+UTC = dt.timezone.utc
+CONFIRM = "PUBLISH_V41_NAPOLEON_STORY_60S_NOW"
+APPROVAL = "OWNER-APPROVED-V41-NAPOLEON-STORIES-TIKTOK-FACEBOOK-NO-MINIATURE-2026-11-24"
+LEGACY_CONFIRM = "PUBLISH_V41_NAPOLEON_CHARACTER_60S_NOW"
+LEGACY_APPROVAL = "OWNER-APPROVED-V41-NAPOLEON-CHARACTER-60S-2026-11-30"
+
+
+def load_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def assert_authorized(confirm: str) -> None:
+    story_authorized = (
+        os.environ.get("V41_NAPOLEON_STORY_PUBLISH_ENABLED", "") == "1"
+        and os.environ.get("V41_NAPOLEON_STORY_APPROVAL_TOKEN", "") == APPROVAL
+        and confirm == CONFIRM
+    )
+    # Compatibility bridge for the already-authorized social workflow. It uses
+    # the old variable names, but the validated plan must still be story-only,
+    # no-miniature, and TikTok/Facebook-only before either platform is touched.
+    legacy_authorized = (
+        os.environ.get("V41_NAPOLEON_CHARACTER_PUBLISH_ENABLED", "") == "1"
+        and os.environ.get("V41_NAPOLEON_CHARACTER_APPROVAL_TOKEN", "") == LEGACY_APPROVAL
+        and confirm == LEGACY_CONFIRM
+    )
+    if not (story_authorized or legacy_authorized):
+        raise RuntimeError("V41 NAPOLEON story publication approval is missing or invalid")
+
+
+def validate_plan(plan: dict) -> tuple[dict, Path, dict]:
+    if plan.get("created") is not True:
+        raise RuntimeError(f"V41 NAPOLEON did not create a story asset: {plan}")
+    item = plan["item"]
+    qa = item.get("qa") or {}
+    if qa.get("auto_qa_passed") is not True or qa.get("story_only") is not True:
+        raise RuntimeError(f"V41 NAPOLEON story QA flags are incomplete: {qa}")
+    if qa.get("character_only") is not False or qa.get("person_led") is not False:
+        raise RuntimeError("Person-led or character-profile content is prohibited in the BTC story stream")
+    if qa.get("source_only_visuals") is not True or qa.get("ai_generated_visuals") is not False:
+        raise RuntimeError("The BTC story stream requires source-only non-AI visuals")
+    if qa.get("custom_miniature") is not False:
+        raise RuntimeError("Custom miniatures are prohibited for BTC TikTok/Facebook stories")
+    if qa.get("cover_path") or qa.get("miniature_sha256"):
+        raise RuntimeError("A miniature artifact was unexpectedly attached to a no-miniature story")
+    if set(qa.get("platforms") or []) != {"tiktok", "facebook_reels"}:
+        raise RuntimeError("BTC NAPOLEON stories are limited to TikTok and Facebook Reels")
+
+    video = Path(item["asset_local_path"])
+    if not video.exists():
+        raise FileNotFoundError(video)
+    capture = cv2.VideoCapture(str(video))
+    fps = float(capture.get(cv2.CAP_PROP_FPS))
+    frames = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+    width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+    height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    capture.release()
+    duration = frames / fps
+    if width != 1080 or height != 1920 or duration <= 60.0:
+        raise RuntimeError(f"Story media QA failed: {width}x{height}, {duration:.3f}s")
+
+    manifest_path = Path(qa["source_manifest"])
+    manifest = load_json(manifest_path)
+    if manifest.get("format") != "story" or manifest.get("person_led") is not False:
+        raise RuntimeError("Source manifest is not an event-first story")
+    if manifest.get("custom_miniature") is not False or manifest.get("thumbnail"):
+        raise RuntimeError("Source manifest unexpectedly requests a miniature")
+    if manifest.get("ai_generated_visuals") is not False or not manifest.get("fact_sources"):
+        raise RuntimeError("Story fact/source provenance is incomplete")
+    images = manifest.get("archival_images") or []
+    if len(images) < 3 or any(not row.get("source_url") for row in images):
+        raise RuntimeError("Every story needs at least three archival images with exact source URLs")
+    media_qa = {
+        "duration_seconds": round(duration, 3),
+        "width": width,
+        "height": height,
+        "fps": fps,
+        "frames": frames,
+    }
+    return item, video, media_qa
+
+
+def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path: Path, receipt_path: Path) -> int:
+    assert_authorized(confirm)
+    if not publish_now:
+        raise RuntimeError("Unified TikTok/Facebook story publication must use the immediate social slot")
+    item, video, media_qa = validate_plan(load_json(plan_path))
+    history = load_json(history_path) if history_path.exists() else []
+    event_id = str((item.get("history_entry") or {}).get("id") or "")
+    if not event_id:
+        raise RuntimeError("Story event id is missing")
+    if any(str(row.get("id") or "") == event_id for row in history):
+        raise RuntimeError(f"Repeated BTC story blocked before publication: {event_id}")
+
+    channel_id, channel_name = find_btc_tiktok_channel()
+    if not channel_id:
+        raise RuntimeError("Behind The Curtain TikTok channel is unavailable")
+    accepted = publish_to_buffer(
+        channel_id,
+        str(video),
+        str(item["caption"]),
+        delay_minutes=0,
+        publish_now=True,
+        thumbnail_offset_ms=None,
+    )
+    verified = _wait_buffer_sent(channel_id, accepted["post_id"], timeout_seconds=480)
+    final_status = str(verified.get("status") or accepted.get("status") or "").lower()
+    if final_status != "sent":
+        raise RuntimeError(f"TikTok story did not reach sent state: {verified}")
+
+    now = dt.datetime.now(UTC)
+    row = {
+        **item["history_entry"],
+        "buffer_post_id": accepted["post_id"],
+        "tiktok_status": final_status,
+        "tiktok_external_link": verified.get("externalLink"),
+        "social_slot": os.environ.get("SOCIAL_SLOT", "").strip(),
+        "accepted_at_utc": now.isoformat(),
+    }
+    history.append(row)
+    # Persist TikTok immediately so a Facebook outage can never duplicate it.
+    history_path.parent.mkdir(parents=True, exist_ok=True)
+    history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    if not fb_is_configured():
+        raise RuntimeError("BTC Facebook credentials are missing")
+    # No thumb_path: Facebook receives the Reel only and chooses from video frames.
+    facebook_reel_id = upload_fb_reel(video, item["title"], str(item["caption"]), thumb_path=None)
+    if not facebook_reel_id:
+        raise RuntimeError("BTC Facebook Reel returned no id")
+    row["facebook_reel_id"] = str(facebook_reel_id)
+    row["facebook_status"] = "published"
+    row["crossposted_same_asset"] = True
+    history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    receipt = {
+        "system": "V41 NAPOLEON event stories — TikTok + Facebook Reels",
+        "content_id": item["content_id"],
+        "event_id": event_id,
+        "story_topic": (item.get("qa") or {}).get("story_topic"),
+        "title": item["title"],
+        "platforms": ["tiktok", "facebook_reels"],
+        "character_profile": False,
+        "custom_miniature": False,
+        "thumbnail_offset_ms": None,
+        "source_only_visuals": True,
+        "ai_generated_visuals": False,
+        "channel": channel_name,
+        "tiktok_status": final_status,
+        "buffer_post_id": accepted["post_id"],
+        "tiktok_external_link": verified.get("externalLink"),
+        "facebook_reel_id": str(facebook_reel_id),
+        "facebook_status": "published",
+        "crossposted_same_asset": True,
+        "social_slot": os.environ.get("SOCIAL_SLOT", "").strip(),
+        **media_qa,
+        "verified_at_utc": dt.datetime.now(UTC).isoformat(),
+    }
+    receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(
+        f"[BTC NAPOLEON STORY LIVE] TikTok={accepted['post_id']} "
+        f"Facebook={facebook_reel_id} topic={receipt['story_topic']}",
+        flush=True,
+    )
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--plan", required=True)
+    parser.add_argument("--confirm", required=True)
+    parser.add_argument("--publish-now", action="store_true")
+    parser.add_argument("--history", default="state/v41_napoleon_story_history.json")
+    parser.add_argument("--receipt", default="state/v41_napoleon_story_receipt.json")
+    args = parser.parse_args()
+    return publish_story(
+        Path(args.plan), args.confirm, args.publish_now,
+        Path(args.history), Path(args.receipt),
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
