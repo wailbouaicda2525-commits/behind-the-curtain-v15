@@ -34,26 +34,28 @@
         "verification": {
           "id": "30246502781617781",
           "status": {
-            "video_status": "processing",
-            "processing_progress": 0,
+            "video_status": "ready",
             "uploading_phase": {
               "status": "complete",
               "bytes_transferred": 4619115
             },
             "processing_phase": {
-              "status": "in_progress"
+              "status": "complete"
             },
             "publishing_phase": {
-              "status": "not_started"
+              "status": "complete",
+              "publish_status": "scheduled",
+              "publish_time": "2026-12-01T01:00:00+0000"
             },
             "copyright_check_status": {
-              "status": "in_progress"
+              "status": "complete",
+              "matches_found": false
             }
           },
           "permalink_url": "/reel/30246502781617781/"
         }
       },
-      "last_verified_at_utc": "2026-11-30T09:26:33.000Z"
+      "last_verified_at_utc": "2026-11-30T09:27:14.000Z"
     }
   }
 }
