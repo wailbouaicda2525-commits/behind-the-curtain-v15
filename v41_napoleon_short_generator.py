@@ -27,7 +27,7 @@ import imageio_ffmpeg
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
-from scout_v15 import scout_event
+from scout_v15 import scout_event, scout_character_event
 from scriptwriter_v20 import _call_gemini_v20, _call_groq_v20
 
 UTC = dt.timezone.utc
@@ -473,24 +473,34 @@ def main() -> int:
     if args.topic:
         character_topic = next((name for name in CHARACTER_TOPICS if norm(name) == norm(args.topic)), None)
         if not character_topic:
-            raise RuntimeError("V41 NAPOLEON TikTok accepts historical-character topics only")
+            raise RuntimeError("Manual V41 topic must be a preflighted historical character")
     else:
         character_topic = next(
             (name for name in CHARACTER_TOPICS if f"btc:{re.sub(r'[^a-z0-9]+', '_', name.lower())}" not in used_ids),
             None,
         )
+
+    if character_topic:
+        event = scout_event(
+            mode="behind_the_curtain",
+            topic_override=character_topic,
+            history_path=args.history,
+            work_dir=str(work / "scout"),
+            channel_name="BEHIND THE CURTAIN",
+        )
+        expected_id = f"btc:{re.sub(r'[^a-z0-9]+', '_', character_topic.lower())}"
+        if str(event.get("id")) != expected_id:
+            raise RuntimeError(f"Character source pack failed for {character_topic}; refusing non-character fallback {event.get('id')}")
+    else:
+        event = scout_character_event(
+            history_path=args.history,
+            work_dir=str(work / "scout"),
+            channel_name="BEHIND THE CURTAIN",
+        )
+        character_topic = str(event.get("character_name") or "").strip()
         if not character_topic:
-            raise RuntimeError("Curated V41 historical-character pool is exhausted; add sourced people before publishing")
-    event = scout_event(
-        mode="behind_the_curtain",
-        topic_override=character_topic,
-        history_path=args.history,
-        work_dir=str(work / "scout"),
-        channel_name="BEHIND THE CURTAIN",
-    )
-    expected_id = f"btc:{re.sub(r'[^a-z0-9]+', '_', character_topic.lower())}"
-    if str(event.get("id")) != expected_id:
-        raise RuntimeError(f"Character source pack failed for {character_topic}; refusing non-character fallback {event.get('id')}")
+            raise RuntimeError("Live character discovery returned no verified person name")
+
     if not args.topic and str(event.get("id")) in used_ids:
         raise RuntimeError("V41 character discovery returned a used person; refusing a repeat")
     event["character_name"] = character_topic
@@ -504,6 +514,7 @@ def main() -> int:
         "policy": "V41 NAPOLEON historical characters only; source-only visuals; no AI-generated scenes",
         "event_id": event.get("id"),
         "character": character_topic,
+        "character_discovery": event.get("character_discovery") or "preflighted curated person",
         "fact_sources": list(event.get("sources") or []),
         "archival_images": image_sources,
         "ai_generated_visuals": False,

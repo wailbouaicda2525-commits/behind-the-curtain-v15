@@ -1,4 +1,4 @@
-name: V41 NAPOLEON — BTC TikTok Characters 60s+
+name: V41 NAPOLEON — BTC TikTok Characters Infinite Ramp 1→2→3→4
 
 on:
   # Triggered by cron-job.org through workflow_dispatch; no duplicate native GitHub schedule.
@@ -63,74 +63,76 @@ jobs:
           immediate = os.environ.get('PUBLISH_NOW','false').lower() == 'true'
           external_cron = os.environ.get('EXTERNAL_CRON','false').lower() == 'true'
           scheduled_driver = external_cron or os.environ.get('EVENT_NAME') == 'schedule'
+          rng = random.SystemRandom()
+          delays = []
           if immediate:
               if os.environ.get('CONFIRM') != 'PUBLISH_V41_NAPOLEON_CHARACTER_60S_NOW':
                   raise SystemExit('Owner confirmation is missing or invalid')
-              count, phase, delay = 1, 'owner replacement now', 0
+              count, phase, delays = 1, 'owner replacement now', [0]
           elif not scheduled_driver:
-              count, phase, delay = 0, 'manual hold', 0
+              count, phase = 0, 'manual hold'
           elif 1 <= day <= 4:
-              # Owner-approved five-day campaign: day 0 was published manually;
-              # days 1-4 use deliberately different US peak windows.
+              # Day 0 was published manually; days 1-4 complete the five-day one/day stage.
               windows = {
-                  1: (543, 573),  # 16:20-16:50 UTC
-                  2: (753, 783),  # 19:50-20:20 UTC
-                  3: (633, 663),  # 17:50-18:20 UTC
-                  4: (843, 873),  # 21:20-21:50 UTC
+                  1: (543, 573), 2: (753, 783), 3: (633, 663), 4: (843, 873),
               }
               lo, hi = windows[day]
-              count, delay = 1, random.SystemRandom().randint(lo, hi)
-              phase = f'owner five-day daily campaign (remaining day {day}/4)'
-          elif day == 5:
-              count, phase, delay = 0, 'mandatory rest after five-day campaign', 0
-          elif day <= 8:
-              count, phase = (1 if day % 2 == 0 else 0), 'return to one character every two days'
-              delay = random.SystemRandom().randint(320, 810) if count else 0
+              count, delays = 1, [rng.randint(lo, hi)]
+              phase = f'five-day warm-up: one/day (remaining day {day}/4)'
           else:
-              count, phase = 1, 'one sourced character daily maximum'
-              delay = random.SystemRandom().randint(320, 810)
-          target = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=delay)
-          planned_utc = target.strftime('%Y-%m-%d %H:%M UTC') if count else 'no post'
-          planned_dz = (target + dt.timedelta(hours=1)).strftime('%Y-%m-%d %H:%M DZ') if count else 'no post'
-          print(f'[V41 NAPOLEON CHARACTER WARM-UP] day={day} phase={phase} count={count} delay={delay} target={planned_utc}')
+              if 5 <= day <= 8:
+                  count, phase, bases = 2, f'two videos/day stage ({day - 4}/4)', [643, 943]
+              elif 9 <= day <= 13:
+                  count, phase, bases = 3, f'three videos/day stage ({day - 8}/5)', [543, 753, 963]
+              else:
+                  count, phase, bases = 4, 'four videos/day permanent cruise', [528, 688, 848, 1008]
+              # Both channels derive the same day shift; channel-specific base windows stay separated.
+              day_shift = (-30, 0, 30)[today.toordinal() % 3]
+              delays = [base + day_shift + rng.randint(-7, 7) for base in bases]
+          now = dt.datetime.now(dt.timezone.utc)
+          targets = [now + dt.timedelta(minutes=value) for value in delays]
+          planned_utc = ' | '.join(x.strftime('%Y-%m-%d %H:%M UTC') for x in targets) if count else 'no post'
+          planned_dz = ' | '.join((x + dt.timedelta(hours=1)).strftime('%Y-%m-%d %H:%M DZ') for x in targets) if count else 'no post'
+          delay_csv = ','.join(str(x) for x in delays)
+          print(f'[V41 NAPOLEON CHARACTER RAMP] day={day} phase={phase} count={count} delays={delay_csv}')
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
-              f.write(f'count={count}\nimmediate={str(immediate).lower()}\ndelay={delay}\n')
+              f.write(f'count={count}\nimmediate={str(immediate).lower()}\ndelays={delay_csv}\n')
               f.write(f'phase={phase}\nplanned_utc={planned_utc}\nplanned_dz={planned_dz}\n')
 
       - name: GitHub cron publication alert
-        if: steps.warmup.outputs.count == '1'
+        if: steps.warmup.outputs.count != '0'
         run: |
           echo "::notice title=BTC TikTok V41 cron alert::${{ steps.warmup.outputs.phase }} — planned ${{ steps.warmup.outputs.planned_utc }} / ${{ steps.warmup.outputs.planned_dz }}"
           {
-            echo "## ⏰ BTC TikTok five-day campaign alert"
+            echo "## ⏰ BTC TikTok infinite ramp alert"
             echo "- Phase: **${{ steps.warmup.outputs.phase }}**"
             echo "- Planned publication: **${{ steps.warmup.outputs.planned_utc }}**"
             echo "- Algeria time: **${{ steps.warmup.outputs.planned_dz }}**"
-            echo "- One V41 NAPOLEON sourced character video only."
+            echo "- Planned videos today: **${{ steps.warmup.outputs.count }}** — each uses its own separated window."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Checkout repository
-        if: steps.warmup.outputs.count == '1'
+        if: steps.warmup.outputs.count != '0'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Set up Python
-        if: steps.warmup.outputs.count == '1'
+        if: steps.warmup.outputs.count != '0'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: pip
 
       - name: Install V41 production runtime
-        if: steps.warmup.outputs.count == '1'
+        if: steps.warmup.outputs.count != '0'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
           pip install --disable-pip-version-check -r requirements.txt
 
       - name: Cancel only the queued legacy 30-second release
-        if: steps.warmup.outputs.count == '1' && steps.warmup.outputs.immediate == 'true'
+        if: steps.warmup.outputs.count != '0' && steps.warmup.outputs.immediate == 'true'
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
@@ -139,40 +141,45 @@ jobs:
           V41_CANCEL_LEGACY_30S_APPROVAL_TOKEN: 'OWNER-APPROVED-CANCEL-LEGACY-30S-SCHEDULE-2026-11-30'
         run: python3 v41_cancel_legacy_30s_schedule.py
 
-      - name: Generate V41 NAPOLEON 72-second character video
-        if: steps.warmup.outputs.count == '1'
+      - name: Generate and publish separated V41 NAPOLEON character videos
+        if: steps.warmup.outputs.count != '0'
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          python3 v41_napoleon_short_generator.py \
-            --standalone \
-            --topic '${{ inputs.topic }}' \
-            --history state/v41_napoleon_character_tiktok_history.json \
-            --work-dir /tmp/v41_napoleon_character \
-            --plan-out /tmp/v41_napoleon_character/plan.json
-
-      - name: Publish only to Behind The Curtain TikTok
-        if: steps.warmup.outputs.count == '1'
-        env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_BTC_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_ID }}
           GITHUB_TOKEN: ${{ github.token }}
+          COUNT: ${{ steps.warmup.outputs.count }}
+          DELAYS: ${{ steps.warmup.outputs.delays }}
+          IMMEDIATE: ${{ steps.warmup.outputs.immediate }}
+          TOPIC: ${{ inputs.topic || '' }}
         run: |
           set -euo pipefail
-          args=(--plan /tmp/v41_napoleon_character/plan.json --confirm PUBLISH_V41_NAPOLEON_CHARACTER_60S_NOW)
-          if [[ '${{ steps.warmup.outputs.immediate }}' == 'true' ]]; then
-            args+=(--publish-now)
-          else
-            args+=(--delay-minutes '${{ steps.warmup.outputs.delay }}')
-          fi
-          python3 v41_napoleon_character_tiktok_publish.py "${args[@]}"
-          cp /tmp/v41_napoleon_character/SOURCE_MANIFEST.json state/v41_napoleon_character_source_manifest_last.json
+          IFS=',' read -r -a delay_list <<< "$DELAYS"
+          test "${#delay_list[@]}" -eq "$COUNT" || { echo "Delay/count mismatch"; exit 1; }
+          for i in $(seq 1 "$COUNT"); do
+            work="/tmp/v41_napoleon_character_${i}"
+            topic_args=()
+            if [[ "$i" == "1" && -n "$TOPIC" ]]; then topic_args=(--topic "$TOPIC"); fi
+            python3 v41_napoleon_short_generator.py \
+              --standalone \
+              "${topic_args[@]}" \
+              --history state/v41_napoleon_character_tiktok_history.json \
+              --work-dir "$work" \
+              --plan-out "$work/plan.json"
+            publish_args=(--plan "$work/plan.json" --confirm PUBLISH_V41_NAPOLEON_CHARACTER_60S_NOW)
+            if [[ "$IMMEDIATE" == "true" ]]; then
+              publish_args+=(--publish-now)
+            else
+              publish_args+=(--delay-minutes "${delay_list[$((i-1))]}")
+            fi
+            python3 v41_napoleon_character_tiktok_publish.py "${publish_args[@]}"
+            cp "$work/SOURCE_MANIFEST.json" state/v41_napoleon_character_source_manifest_last.json
+          done
 
       - name: Persist V41 character history and receipt
-        if: steps.warmup.outputs.count == '1'
+        if: steps.warmup.outputs.count != '0'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -183,15 +190,15 @@ jobs:
           git push origin HEAD:main
 
       - name: Upload V41 video and cover evidence
-        if: steps.warmup.outputs.count == '1'
+        if: steps.warmup.outputs.count != '0'
         uses: actions/upload-artifact@v4
         with:
           name: v41-napoleon-character-${{ github.run_id }}
           path: |
-            /tmp/v41_napoleon_character/*.mp4
-            /tmp/v41_napoleon_character/V41_NAPOLEON_TIKTOK_SOURCE_COVER.jpg
-            /tmp/v41_napoleon_character/V41_NAPOLEON_TIKTOK_PROFILE_GRID_PREVIEW.jpg
-            /tmp/v41_napoleon_character/SOURCE_MANIFEST.json
-            /tmp/v41_napoleon_character/plan.json
+            /tmp/v41_napoleon_character_*/*.mp4
+            /tmp/v41_napoleon_character_*/V41_NAPOLEON_TIKTOK_SOURCE_COVER.jpg
+            /tmp/v41_napoleon_character_*/V41_NAPOLEON_TIKTOK_PROFILE_GRID_PREVIEW.jpg
+            /tmp/v41_napoleon_character_*/SOURCE_MANIFEST.json
+            /tmp/v41_napoleon_character_*/plan.json
           retention-days: 30
           if-no-files-found: error

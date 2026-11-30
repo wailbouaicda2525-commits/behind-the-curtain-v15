@@ -536,12 +536,12 @@ def _build_catalog_dossier(topic_tuple, work_dir, channel_name="BEHIND THE CURTA
     try:
         q_api = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
             "action": "query", "titles": wiki_title, "prop": "extracts",
-            "exintro": "1", "explaintext": "1", "format": "json"
+            "explaintext": "1", "format": "json"
         })
         qd = _get_json(q_api, timeout=12)
         for qp in qd.get("query", {}).get("pages", {}).values():
             if qp.get("extract"):
-                deep_extract = qp["extract"][:2600]
+                deep_extract = qp["extract"][:6000]
                 break
     except Exception:
         pass
@@ -618,6 +618,21 @@ BTC_INFINITE_CATEGORIES = [
     "Category:Military bunkers in the United States",
     "Category:Stealth aircraft",
     "Category:World War II intelligence",
+]
+
+CHARACTER_INFINITE_CATEGORIES = [
+    "Category:Cold War spies",
+    "Category:American spies",
+    "Category:Soviet spies",
+    "Category:British spies",
+    "Category:Double agents",
+    "Category:KGB officers",
+    "Category:Central Intelligence Agency people",
+    "Category:Federal Bureau of Investigation people",
+    "Category:People of the Office of Strategic Services",
+    "Category:Women spies",
+    "Category:World War II spies",
+    "Category:Defectors to the United States",
 ]
 
 DAILY_ARCHIVE_INFINITE_CATEGORIES = [
@@ -739,6 +754,107 @@ def discover_live_wiki_topic_tuple(mode, used_ids, min_summary_chars=260, requir
 
 def _build_btc_dossier(topic_tuple, work_dir, channel_name="BEHIND THE CURTAIN"):
     return _build_catalog_dossier(topic_tuple, work_dir, channel_name=channel_name, mode="behind_the_curtain", id_prefix="btc")
+
+
+def _wikidata_human_and_birth_year(wiki_title):
+    """Return (is_human, birth_year) using Wikidata P31=Q5 and P569."""
+    try:
+        page_api = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
+            "action": "query", "titles": wiki_title, "prop": "pageprops", "ppprop": "wikibase_item", "format": "json"
+        })
+        page_data = _get_json(page_api, timeout=12)
+        qid = ""
+        for page in page_data.get("query", {}).get("pages", {}).values():
+            qid = str((page.get("pageprops") or {}).get("wikibase_item") or "")
+            break
+        if not qid:
+            return False, None
+        entity_api = "https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode({
+            "action": "wbgetentities", "ids": qid, "props": "claims", "format": "json"
+        })
+        entity = (_get_json(entity_api, timeout=12).get("entities") or {}).get(qid) or {}
+        claims = entity.get("claims") or {}
+        human = any(
+            (((row.get("mainsnak") or {}).get("datavalue") or {}).get("value") or {}).get("id") == "Q5"
+            for row in claims.get("P31", [])
+        )
+        birth_year = None
+        for row in claims.get("P569", []):
+            value = ((row.get("mainsnak") or {}).get("datavalue") or {}).get("value") or {}
+            match = re.search(r"[+-](\d{4,})-", str(value.get("time") or ""))
+            if match:
+                birth_year = int(match.group(1))
+                break
+        return human, birth_year
+    except Exception:
+        return False, None
+
+
+def discover_live_character_topic_tuple(used_ids, rejected_ids=None):
+    """Find a non-repeating verified human biography from live Wikipedia/Wikidata."""
+    rejected = set(rejected_ids or [])
+    seed = int(datetime.now(timezone.utc).strftime("%Y%m%d%H")) + len(used_ids) * 17 + len(rejected) * 31
+    rng = random.Random(seed)
+    categories = list(CHARACTER_INFINITE_CATEGORIES)
+    rng.shuffle(categories)
+    for category in categories:
+        try:
+            api = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
+                "action": "query", "list": "categorymembers", "cmtitle": category,
+                "cmtype": "page", "cmlimit": "50", "format": "json"
+            })
+            members = [row.get("title", "") for row in _get_json(api, timeout=15).get("query", {}).get("categorymembers", [])]
+            rng.shuffle(members)
+        except Exception:
+            continue
+        for title in members:
+            slug = re.sub(r"[^a-z0-9]+", "_", title.lower())
+            event_id = f"btc:{slug}"
+            if not title or event_id in used_ids or event_id in rejected:
+                continue
+            try:
+                summary_api = "https://en.wikipedia.org/api/rest_v1/page/summary/" + urllib.parse.quote(title.replace(" ", "_"))
+                page = _get_json(summary_api, timeout=12)
+                if page.get("type") == "disambiguation":
+                    continue
+                summary = _clean_summary(page.get("extract") or "")
+                if len(summary) < 280 or not ((page.get("originalimage") or {}).get("source") or (page.get("thumbnail") or {}).get("source")):
+                    continue
+                human, birth_year = _wikidata_human_and_birth_year(title)
+                if not human:
+                    continue
+                year = birth_year or _extract_year_from_text(summary, default_year=1950)
+                description = str(page.get("description") or "historical intelligence figure").strip()
+                hook = f"The documented story of {title}, {description}"[:118]
+                return (title, str(year), "DECLASSIFIED PERSONNEL FILE", 38.9072, -77.0369, hook)
+            except Exception:
+                continue
+    return None
+
+
+def scout_character_event(history_path="state/v41_napoleon_character_tiktok_history.json", work_dir="/tmp/v41_character", channel_name="BEHIND THE CURTAIN"):
+    """Endless source-gated character scout: no repeats, humans only, >=3 exact-URL images."""
+    os.makedirs(work_dir, exist_ok=True)
+    try:
+        history = json.load(open(history_path)) if os.path.exists(history_path) else []
+    except Exception:
+        history = []
+    used_ids = {str(row.get("id") or "") for row in history}
+    rejected = set()
+    for _ in range(24):
+        topic = discover_live_character_topic_tuple(used_ids, rejected)
+        if not topic:
+            break
+        event_id = f"btc:{re.sub(r'[^a-z0-9]+', '_', topic[0].lower())}"
+        rejected.add(event_id)
+        event = _build_catalog_dossier(
+            topic, work_dir, channel_name=channel_name, mode="behind_the_curtain", id_prefix="btc"
+        )
+        if event and len(event.get("image_sources") or []) >= 3:
+            event["character_name"] = topic[0]
+            event["character_discovery"] = "live Wikipedia categories + Wikidata P31 human gate"
+            return event
+    raise RuntimeError("No unused historical person passed the strict >=3 exact-source image gate")
 
 
 def scout_event(mode="daily_archive", month=None, day=None, topic_override=None, history_path="state/history_log.json", work_dir="/tmp/v15_work", channel_name=None):
