@@ -1,8 +1,8 @@
 """
-tiktok_buffer_v21.py — 100% Autonomous PUBLIC TikTok Publisher + Anti-Bot Warm-Up Engine
-for BEHIND THE CURTAIN (`behind-the-curtain-v15`) via Buffer Free GraphQL API ($0/mo).
+tiktok_buffer_v21.py — Autonomous Sourced TikTok Publisher + Cautious Warm-Up Engine
+for BEHIND THE CURTAIN (`behind-the-curtain-v15`) via Buffer GraphQL.
 
-Key anti-bot protections built-in from Day 0:
+Key publication controls:
   - Strict channel isolation: NEVER posts to @lastmapstanding (`6b09cf518541f09ecbc5d3b2`)!
     Automatically discovers the connected Behind The Curtain TikTok channel in Buffer.
   - 100% unpredictable US/EU Prime Peak posting times (12:30-21:30 UTC via OS SystemRandom) —
@@ -10,12 +10,13 @@ Key anti-bot protections built-in from Day 0:
   - 10 unique human-style declassified thriller captions + rotating topic-matched <=5 hashtags
     (zero Copy-Paste template spam!).
   - Clean MP4 hosted via GitHub Releases (`tiktok-media-buffer`, auto-cleaned >48h) with
-    stripped FFmpeg metadata (`-map_metadata -1`) and Frame-0 V21 cover locked at `100ms`!
+    stripped FFmpeg metadata (`-map_metadata -1`) and the sourced cover baked into frame 0.00.
 """
 import os
 import json
 import time
 import random
+import re
 import hashlib
 import argparse
 import datetime
@@ -256,6 +257,29 @@ def build_btc_tiktok_caption(ev, script):
     return f"{openers[seed % len(openers)]}\n\n{ctas[(seed // 5) % len(ctas)]}\n\n{' '.join(tags)}"
 
 
+def _sanitize_script_proper_nouns(ev, script):
+    """Deterministic last-mile guard for source-verified names before render/publish."""
+    event_id = str(ev.get("id") or "").lower()
+
+    def replace_case(match, proper):
+        raw = match.group(0)
+        if raw.isupper():
+            return proper.upper()
+        if raw[:1].isupper():
+            return proper
+        return proper.lower()
+
+    for key, value in list(script.items()):
+        if not isinstance(value, str):
+            continue
+        cleaned = value
+        if "project_azorian" in event_id:
+            cleaned = re.sub(r"\bglomag\b", lambda m: replace_case(m, "Glomar"), cleaned, flags=re.I)
+            cleaned = re.sub(r"\ba \$(?=\d)", "an $", cleaned, flags=re.I)
+        script[key] = cleaned
+    return script
+
+
 def generate_random_us_peak_delays(n_batch):
     """
     Generate OS-random publish delays (minutes from ~07:17 UTC) targeting US/EU Prime Peak Hours
@@ -368,7 +392,7 @@ def main():
         ev.pop("v41_ai_scenes", None)
         ev["v100_archive_first"] = True
         # 🔥 TIKTOK CREATOR REWARDS MODE (>60s GUARANTEED + SOURCE-BASED FRAME-0 MINIATURE!)
-        script = write_script_v20(ev, target_mode="tiktok_rewards")
+        script = _sanitize_script_proper_nouns(ev, write_script_v20(ev, target_mode="tiktok_rewards"))
         video_clips = scout_real_videos_v20(ev, script, work_dir=sub_dir, vertical=True, target_clips=7, dur_sec=9.0)
         source_manifest_path = os.path.join(sub_dir, "SOURCE_MANIFEST.json")
         source_manifest = {
@@ -377,8 +401,11 @@ def main():
             "canvas": {"width": 1080, "height": 1920, "aspect_ratio": "9:16"},
             "event_id": ev.get("id"),
             "event_title": ev.get("title"),
-            "event_sources": list(ev.get("sources") or []),
-            "archival_images": list(ev.get("images") or []),
+            "fact_sources": list(ev.get("sources") or []),
+            "archival_images": list(ev.get("image_sources") or [
+                {"path": path, "source_url": None} for path in (ev.get("images") or [])
+            ]),
+            "map_sources": list(ev.get("map_sources") or []),
             "moving_clips": [
                 {k: clip.get(k) for k in ("source", "source_url", "source_start_sec", "source_duration_sec", "desc")}
                 for clip in video_clips

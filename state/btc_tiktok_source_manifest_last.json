@@ -8,9 +8,6 @@
   },
   "event_id": "btc:project_azorian",
   "event_title": null,
-  "event_sources": [
-    "https://en.wikipedia.org/wiki/Project_Azorian"
-  ],
   "archival_images": [
     "/tmp/v41_btc_tiktok/vid_1/images/arch_01.jpg",
     "/tmp/v41_btc_tiktok/vid_1/images/arch_02.jpg",
@@ -54,5 +51,44 @@
     "width": 1080,
     "height": 1920,
     "cover_path": "/tmp/v41_btc_tiktok/vid_1/BTC_TIKTOK_SOURCE_COVER.jpg"
-  }
+  },
+  "fact_sources": [
+    "https://en.wikipedia.org/wiki/Project_Azorian"
+  ],
+  "archival_visual_source_catalog": [
+    {
+      "title": "USNS Glomar Explorer (T-AG-193)",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/USNS_Glomar_Explorer_%28T-AG-193%29.jpg"
+    },
+    {
+      "title": "Glomar manganese nodule encased in lucite",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Glomar_Manganese_Nodule_Encased_in_Lucite.jpg"
+    },
+    {
+      "title": "Glomar patch",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Glomar_Patch.jpg"
+    },
+    {
+      "title": "CIA museum model of the sunken K-129 submarine",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Model_of_the_sunken_and_deteriorated_K-129_submarine_was_created_by_the_CIA_during_the_AZORIAN_mission_that_has_never_been_displayed_before_at_the_CIA_Museum_in_2022.jpg"
+    },
+    {
+      "title": "Painting of the AZORIAN mission",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Painting-of-AZORIAN-mission-approved.jpg"
+    },
+    {
+      "title": "Project AZORIAN artifacts display",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Sherman_Wetmore_poses_next_to_a_collection_of_Project_AZORIAN_artifacts_on_display.jpg"
+    },
+    {
+      "title": "Soviet ballistic missile submarine K-129",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Soviet_ballistic_missile_submarine_K-129.jpg"
+    }
+  ],
+  "map_sources": [
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer",
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer"
+  ],
+  "source_coverage_note": "The production selected five downloaded archival stills from this exact Project Azorian source catalog; all moving clips retain direct source URLs and source timecodes."
 }

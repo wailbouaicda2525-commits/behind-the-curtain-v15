@@ -369,9 +369,10 @@ def fetch_extra_page_images(page_titles, max_imgs=8):
     return urls
 
 
-def download_clean_images(urls, out_dir, target_count=5):
+def download_clean_images(urls, out_dir, target_count=5, return_records=False):
     os.makedirs(out_dir, exist_ok=True)
     saved = []
+    records = []
     seen_hashes = set()
     for idx, url in enumerate(urls):
         if len(saved) >= target_count:
@@ -396,10 +397,11 @@ def download_clean_images(urls, out_dir, target_count=5):
             out_p = os.path.join(out_dir, f"arch_{len(saved)+1:02d}.jpg")
             im.save(out_p, "JPEG", quality=92)
             saved.append(out_p)
+            records.append({"path": out_p, "source_url": url, "width": w, "height": h})
             time.sleep(0.35)
         except Exception:
             continue
-    return saved
+    return records if return_records else saved
 
 
 def _latlon_to_tile_xy(lat, lon, zoom):
@@ -525,7 +527,8 @@ def _build_catalog_dossier(topic_tuple, work_dir, channel_name="BEHIND THE CURTA
     if os.path.exists(imgs_dir):
         for fn in os.listdir(imgs_dir):
             os.remove(os.path.join(imgs_dir, fn))
-    saved_imgs = download_clean_images(img_urls, imgs_dir, target_count=5)
+    image_records = download_clean_images(img_urls, imgs_dir, target_count=5, return_records=True)
+    saved_imgs = [record["path"] for record in image_records]
     if len(saved_imgs) < 2:
         return None
 
@@ -572,8 +575,14 @@ def _build_catalog_dossier(topic_tuple, work_dir, channel_name="BEHIND THE CURTA
         "origin_name": oname,
         "dist_km": dist_km,
         "images": saved_imgs,
+        "image_sources": image_records,
         "map_macro": {"path": macro_png, "px": mpx, "py": mpy, "w": mmw, "h": mmh},
         "map_local": {"path": local_png, "px": lpx, "py": lpy, "w": lmw, "h": lmh},
+        "map_sources": [
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+            "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer",
+            "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer",
+        ],
         "sources": [p.get("content_urls", {}).get("desktop", {}).get("page", "")],
     }
     print(f"[SCOUT {id_prefix.upper()} PICKED] [{yr_int}] {wiki_title} | loc={loc_label} ({lat:.2f}, {lon:.2f}) | imgs={len(saved_imgs)}")
