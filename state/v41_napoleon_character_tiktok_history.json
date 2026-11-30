@@ -11,5 +11,24 @@
     "due_at": "2026-11-30T12:51:45.335Z",
     "external_link": "https://tiktok.com/@behind.the.curtai840/video/7713946465504087329",
     "accepted_at_utc": "2026-11-30T12:53:33.082863+00:00"
+  },
+  {
+    "id": "btc:aldrich_ames",
+    "character": "Aldrich Ames",
+    "title": "Aldrich Ames: How One CIA Officer Betrayed the Entire Soviet Spy Network",
+    "release_at_utc": "2026-12-03T01:00:00Z",
+    "duration_seconds": 72.0,
+    "source_only_visuals": true,
+    "miniature_sha256": "1c8f81327bdc6749d42c28fba294f62a0926543c3cac76e3145cb7cd92dd75f5",
+    "miniature_unique_per_episode": true,
+    "visual_identity": "BTC DECLASSIFIED ARCHIVAL DOSSIER",
+    "buffer_post_id": "6b0dbc65607a93b662b0f60e",
+    "status": "sent",
+    "due_at": "2026-11-30T18:11:49.781Z",
+    "external_link": "https://tiktok.com/@behind.the.curtai840/video/7714028944093203751",
+    "social_slot": "owner-after-2h",
+    "accepted_at_utc": "2026-11-30T18:13:38.389324+00:00",
+    "facebook_reel_id": "2961825604183661",
+    "crossposted_same_asset": true
   }
 ]
