@@ -1,0 +1,61 @@
+{
+  "policy": "V41 NAPOLEON historical characters only; source-only visuals; no AI-generated scenes",
+  "event_id": "btc:d_b_cooper",
+  "character": "D. B. Cooper",
+  "fact_sources": [
+    "https://en.wikipedia.org/wiki/D._B._Cooper"
+  ],
+  "archival_images": [
+    {
+      "path": "/tmp/v41_napoleon_character/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/99/CompositeB-FBI-1973.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 506,
+      "height": 810
+    },
+    {
+      "path": "/tmp/v41_napoleon_character/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Aviacionavion.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1600,
+      "height": 1600
+    },
+    {
+      "path": "/tmp/v41_napoleon_character/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Boeing_727-51_N838N_Piedmont_ORD_30.09.79_edited-2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1024,
+      "height": 743
+    },
+    {
+      "path": "/tmp/v41_napoleon_character/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Crew_of_Northwest_Airlines_Flight_305_after_D._B._Cooper_hijacking_2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 609,
+      "height": 471
+    },
+    {
+      "path": "/tmp/v41_napoleon_character/scout/images/arch_05.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Db_Cooper_Vane.JPG/1920px-Db_Cooper_Vane.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1275
+    }
+  ],
+  "ai_generated_visuals": false,
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "aspect_ratio": "9:16"
+  },
+  "thumbnail": {
+    "method": "professional V41 NAPOLEON character miniature baked into frame 0.00 and central 3:4 profile-grid safe",
+    "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/99/CompositeB-FBI-1973.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "ai_generated": false
+  },
+  "output_qa": {
+    "duration_seconds": 72.0,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "frames": 2160,
+    "cover_path": "/tmp/v41_napoleon_character/V41_NAPOLEON_TIKTOK_SOURCE_COVER.jpg",
+    "profile_grid_preview_path": "/tmp/v41_napoleon_character/V41_NAPOLEON_TIKTOK_PROFILE_GRID_PREVIEW.jpg",
+    "thumbnail_offset_ms": 0
+  }
+}
