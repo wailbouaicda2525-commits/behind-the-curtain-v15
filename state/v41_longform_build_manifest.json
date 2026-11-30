@@ -1,0 +1,13 @@
+{
+  "system": "V41",
+  "format": "NAPOLEON 16:9",
+  "channel": "BEHIND THE CURTAIN",
+  "duration_policy_minutes": [
+    12,
+    45
+  ],
+  "publication": "YouTube only",
+  "target_time": "20:00 America/New_York",
+  "dry_run": false,
+  "built_at_utc": "2026-11-30T10:01:42.778635+00:00"
+}

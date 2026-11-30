@@ -30,5 +30,17 @@
     "chapters": 15,
     "duration": "23:33",
     "video_id": "CWrBvPKEg58"
+  },
+  {
+    "id": "doc:east_berlin",
+    "date": "2026-11-30",
+    "system": "V41",
+    "format": "NAPOLEON 16:9",
+    "title": "What Daily Life Really Was Like Behind the Berlin Wall (1961\u20111989)",
+    "chapters": 7,
+    "duration": "20:48",
+    "video_id": "B2t_ysoBJpo",
+    "publish_at_utc": "2026-12-01T01:00:00Z",
+    "target_time": "20:00 America/New_York"
   }
 ]

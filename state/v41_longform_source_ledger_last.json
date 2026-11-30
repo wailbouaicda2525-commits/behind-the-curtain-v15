@@ -1,0 +1,75 @@
+{
+  "system": "V41",
+  "format": "NAPOLEON 16:9",
+  "channel": "Behind The Curtain",
+  "subject": "East Berlin",
+  "generated_at_utc": "2026-11-30T10:16:13.671616+00:00",
+  "clips": [
+    {
+      "path": "/tmp/v41_napoleon_longform/real_videos_16x9/v20_wikimedia_exact_FileSwigartsMillwebm_c01.mp4",
+      "source": "wikimedia_exact",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/v41_napoleon_longform/real_videos_16x9/v20_wikimedia_exact_FileSwigartsMillwebm_c02.mp4",
+      "source": "wikimedia_exact",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/v41_napoleon_longform/real_videos_16x9/v20_wikimedia_exact_FileSwigartsMillwebm_c03.mp4",
+      "source": "wikimedia_exact",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/v41_napoleon_longform/real_videos_16x9/v20_wikimedia_exact_FileSwigartsMillwebm_c04.mp4",
+      "source": "wikimedia_exact",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/v41_napoleon_longform/real_videos_16x9/v20_wikimedia_exact_FileSwigartsMillwebm_c05.mp4",
+      "source": "wikimedia_exact",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/v41_napoleon_longform/real_videos_16x9/v20_wikimedia_exact_FileBerlinDocumentaryweb_c01.mp4",
+      "source": "wikimedia_exact",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/v41_napoleon_longform/real_videos_16x9/v20_wikimedia_exact_FileBerlinDocumentaryweb_c02.mp4",
+      "source": "wikimedia_exact",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/v41_napoleon_longform/real_videos_16x9/v20_wikimedia_exact_FileBerlinDocumentaryweb_c03.mp4",
+      "source": "wikimedia_exact",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/v41_napoleon_longform/real_videos_16x9/v20_wikimedia_exact_FileTeardownthiswallogv_c01.mp4",
+      "source": "wikimedia_exact",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/v41_napoleon_longform/real_videos_16x9/v20_wikimedia_exact_FileTeardownthiswallogv_c02.mp4",
+      "source": "wikimedia_exact",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/v41_napoleon_longform/real_videos_16x9/v20_wikimedia_exact_FileTeardownthiswallogv_c03.mp4",
+      "source": "wikimedia_exact",
+      "is_archival": true,
+      "exact_story": true
+    }
+  ]
+}
