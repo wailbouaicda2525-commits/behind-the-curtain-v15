@@ -61,17 +61,45 @@ jobs:
               count, phase, delay = 1, 'owner replacement now', 0
           elif os.environ.get('EVENT_NAME') != 'schedule':
               count, phase, delay = 0, 'manual hold', 0
-          elif day <= 1:
-              count, phase, delay = 0, 'post-launch rest window', 0
+          elif 1 <= day <= 4:
+              # Owner-approved five-day campaign: day 0 was published manually;
+              # days 1-4 use deliberately different US peak windows.
+              windows = {
+                  1: (543, 573),  # 16:20-16:50 UTC
+                  2: (753, 783),  # 19:50-20:20 UTC
+                  3: (633, 663),  # 17:50-18:20 UTC
+                  4: (843, 873),  # 21:20-21:50 UTC
+              }
+              lo, hi = windows[day]
+              count, delay = 1, random.SystemRandom().randint(lo, hi)
+              phase = f'owner five-day daily campaign (remaining day {day}/4)'
+          elif day == 5:
+              count, phase, delay = 0, 'mandatory rest after five-day campaign', 0
           elif day <= 8:
-              count, phase = (1 if day % 2 == 0 else 0), 'one character every two days'
+              count, phase = (1 if day % 2 == 0 else 0), 'return to one character every two days'
               delay = random.SystemRandom().randint(320, 810) if count else 0
           else:
               count, phase = 1, 'one sourced character daily maximum'
               delay = random.SystemRandom().randint(320, 810)
-          print(f'[V41 NAPOLEON CHARACTER WARM-UP] day={day} phase={phase} count={count} delay={delay}')
+          target = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=delay)
+          planned_utc = target.strftime('%Y-%m-%d %H:%M UTC') if count else 'no post'
+          planned_dz = (target + dt.timedelta(hours=1)).strftime('%Y-%m-%d %H:%M DZ') if count else 'no post'
+          print(f'[V41 NAPOLEON CHARACTER WARM-UP] day={day} phase={phase} count={count} delay={delay} target={planned_utc}')
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               f.write(f'count={count}\nimmediate={str(immediate).lower()}\ndelay={delay}\n')
+              f.write(f'phase={phase}\nplanned_utc={planned_utc}\nplanned_dz={planned_dz}\n')
+
+      - name: GitHub cron publication alert
+        if: steps.warmup.outputs.count == '1'
+        run: |
+          echo "::notice title=BTC TikTok V41 cron alert::${{ steps.warmup.outputs.phase }} — planned ${{ steps.warmup.outputs.planned_utc }} / ${{ steps.warmup.outputs.planned_dz }}"
+          {
+            echo "## ⏰ BTC TikTok five-day campaign alert"
+            echo "- Phase: **${{ steps.warmup.outputs.phase }}**"
+            echo "- Planned publication: **${{ steps.warmup.outputs.planned_utc }}**"
+            echo "- Algeria time: **${{ steps.warmup.outputs.planned_dz }}**"
+            echo "- One V41 NAPOLEON sourced character video only."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Checkout repository
         if: steps.warmup.outputs.count == '1'
