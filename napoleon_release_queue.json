@@ -1,0 +1,43 @@
+{
+  "policy": {
+    "name": "NAPOLEON",
+    "channel": "Behind The Curtain Shorts",
+    "platforms": [
+      "TikTok",
+      "Facebook Reels"
+    ],
+    "cadence": "exactly one approved Short per release day",
+    "target_timezone": "America/New_York",
+    "target_local_time": "20:00",
+    "first_release_at_utc": "2026-12-01T01:00:00Z",
+    "first_release_at_algiers": "2026-12-01T02:00:00+01:00",
+    "format": "V1-derived vertical 30-second historical Short",
+    "rejected_format": "V2"
+  },
+  "items": [
+    {
+      "release_at_utc": "2026-12-01T01:00:00Z",
+      "release_at_us_eastern": "2026-11-30T20:00:00-05:00",
+      "release_at_algiers": "2026-12-01T02:00:00+01:00",
+      "content_id": "napoleon-db-cooper-v1",
+      "title": "D.B. Cooper: The Hijacker Who Vanished",
+      "asset_url": "https://github.com/wailbouaicda2525-commits/behind-the-curtain-v15/releases/download/napoleon-daily-media/V41-DB-COOPER-30S-V1-PRIVATE-REVIEW.mp4",
+      "asset_filename": "V41-DB-COOPER-30S-V1-PRIVATE-REVIEW.mp4",
+      "sha256": "a3b8100ca5f891c31582e023ead1d55ad40cf0d530ec8e2e5ac98cecf72216cd",
+      "duration_seconds": 30.0,
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "frames": 900,
+      "caption": "On November 24, 1971, a man called D. B. Cooper hijacked Flight 305, collected $200,000, jumped into the night—and vanished.\n\nWhat do you think happened to him?\n\n#DBCooper #UnsolvedMystery #HistoryTok #BehindTheCurtain",
+      "qa": {
+        "approved_format": "NAPOLEON V1",
+        "private_review_passed": true,
+        "authentic_archive": "FBI archival imagery",
+        "synchronized_captions": true,
+        "english_cinematic_narration": true,
+        "rejected_v2_used": false
+      }
+    }
+  ]
+}

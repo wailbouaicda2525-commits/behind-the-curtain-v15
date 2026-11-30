@@ -1,7 +1,8 @@
 """SUPERNOVA — shared visual policy, scoped publication locks, and safety.
 
-General publishing remains fail-closed. The only scoped exception is the owner-approved
-Facebook Reels warm-up beginning 2026-11-30; non-Reel Facebook formats stay blocked.
+General publishing remains fail-closed. Scoped exceptions exist only for explicitly
+owner-approved jobs: the legacy Facebook Reels warm-up and the one-daily Behind The
+Curtain NAPOLEON TikTok/Facebook distribution. Non-Reel Facebook formats stay blocked.
 Every publisher must call assert_publish_unlocked() before its first network write.
 """
 from __future__ import annotations
@@ -16,6 +17,7 @@ SYSTEM_NAME = "SUPERNOVA"
 SYSTEM_VERSION = "1.0-build"
 UNLOCK_TOKEN = "OWNER-APPROVED-SUPERNOVA-GO-LIVE"
 FB_REELS_UNLOCK_TOKEN = "OWNER-APPROVED-FACEBOOK-REELS-WARMUP-2026-11-30"
+NAPOLEON_UNLOCK_TOKEN = "OWNER-APPROVED-NAPOLEON-BTC-DAILY-2026-12-01"
 
 DESIGN: Dict[str, Any] = {
     "language": "en",
@@ -51,21 +53,37 @@ def facebook_reels_publishing_enabled() -> bool:
     return flag in {"1", "true", "yes", "on"} and token == FB_REELS_UNLOCK_TOKEN
 
 
+def napoleon_publishing_enabled() -> bool:
+    """Scoped owner unlock for the one-daily BTC NAPOLEON distribution job."""
+    flag = os.environ.get("NAPOLEON_PUBLISH_ENABLED", "0").strip().lower()
+    token = os.environ.get("NAPOLEON_APPROVAL_TOKEN", "").strip()
+    job = os.environ.get("NAPOLEON_JOB", "0").strip().lower()
+    return (
+        flag in {"1", "true", "yes", "on"}
+        and job in {"1", "true", "yes", "on"}
+        and token == NAPOLEON_UNLOCK_TOKEN
+    )
+
+
 def _is_facebook_reel_surface(surface: str) -> bool:
     return str(surface or "").strip().lower().startswith("facebook reel")
 
 
 def assert_publish_unlocked(surface: str = "video") -> None:
-    """Fail closed; Facebook is permanently Reels-only and uses a scoped warm-up unlock."""
+    """Fail closed except for explicitly scoped, owner-approved publication jobs."""
     normalized = str(surface or "").strip().lower()
     if normalized.startswith("facebook") and not _is_facebook_reel_surface(surface):
         raise RuntimeError(f"[FACEBOOK REELS-ONLY POLICY] {surface} is disabled; only Reels may publish")
+    if napoleon_publishing_enabled() and (
+        _is_facebook_reel_surface(surface) or normalized.startswith("tiktok")
+    ):
+        return
     if _is_facebook_reel_surface(surface) and facebook_reels_publishing_enabled():
         return
     if not publishing_enabled():
         raise RuntimeError(
-            f"[SUPERNOVA PUBLISH LOCK] {surface} is blocked. Only the owner-approved "
-            "Facebook Reels warm-up is unlocked; all other publication surfaces remain locked."
+            f"[SUPERNOVA PUBLISH LOCK] {surface} is blocked. Only an owner-approved "
+            "scoped publication job may write to a platform."
         )
 
 

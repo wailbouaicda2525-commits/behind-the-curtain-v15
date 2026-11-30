@@ -1,0 +1,108 @@
+name: NAPOLEON — Daily TikTok + Facebook
+
+on:
+  schedule:
+    # Platform-native scheduling is used. This run prepares the next approved
+    # queue item well before its exact 20:00 America/New_York release time.
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+    inputs:
+      release_at_utc:
+        description: "Exact approved queue timestamp (blank selects next pending item)"
+        required: false
+        type: string
+      validate_only:
+        description: "Check media and authenticated routes without creating posts"
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: "Check only local media/policy; do not call platform APIs"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+env:
+  NAPOLEON_JOB: "1"
+  NAPOLEON_PUBLISH_ENABLED: "1"
+  NAPOLEON_APPROVAL_TOKEN: "OWNER-APPROVED-NAPOLEON-BTC-DAILY-2026-12-01"
+  BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+  BUFFER_BTC_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_ID }}
+  FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+  FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+  FB_GRAPH_VERSION: "v24.0"
+
+concurrency:
+  group: napoleon-behind-the-curtain-daily
+  cancel-in-progress: false
+
+jobs:
+  distribute:
+    name: Schedule one approved NAPOLEON Short
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout live repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install runtime
+        run: |
+          python -m pip install --disable-pip-version-check requests
+          ffprobe -version | head -1
+
+      - name: Validate and distribute one queue item
+        env:
+          RELEASE_AT_UTC: ${{ inputs.release_at_utc }}
+          VALIDATE_ONLY: ${{ inputs.validate_only }}
+          DRY_RUN_REQUESTED: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          args=(
+            --queue napoleon_release_queue.json
+            --ledger state/napoleon_distribution_ledger.json
+            --work-dir /tmp/napoleon_daily
+          )
+          if [[ -n "${RELEASE_AT_UTC:-}" ]]; then
+            args+=(--release-at "$RELEASE_AT_UTC")
+          fi
+          if [[ "${VALIDATE_ONLY:-false}" == "true" ]]; then
+            args+=(--validate-only)
+          fi
+          if [[ "${DRY_RUN_REQUESTED:-false}" == "true" ]]; then
+            args+=(--dry-run)
+          fi
+          python napoleon_daily_distributor.py "${args[@]}"
+
+      - name: Persist idempotency ledger
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/napoleon_distribution_ledger.json
+          if git diff --cached --quiet; then
+            echo "Ledger unchanged."
+            exit 0
+          fi
+          git commit -m "chore(napoleon): persist distribution ledger"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Upload distribution ledger
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: napoleon-distribution-ledger-${{ github.run_id }}
+          path: state/napoleon_distribution_ledger.json
+          retention-days: 30
+          if-no-files-found: error
