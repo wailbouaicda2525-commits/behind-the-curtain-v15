@@ -1,0 +1,103 @@
+name: V41 — Behind The Curtain Owner-Authorized Publish Now
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Exact confirmation: PUBLISH_BEHIND_THE_CURTAIN_NOW"
+        required: true
+        type: string
+      short_content_id:
+        description: "Approved queued V41 NAPOLEON Short"
+        required: true
+        default: "napoleon-db-cooper-v1"
+        type: string
+      youtube_video_id:
+        description: "Already-uploaded Behind The Curtain documentary"
+        required: true
+        default: "B2t_ysoBJpo"
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  V41_NAPOLEON_JOB: "1"
+  V41_NAPOLEON_PUBLISH_ENABLED: "1"
+  V41_NAPOLEON_APPROVAL_TOKEN: "OWNER-APPROVED-V41-NAPOLEON-BTC-DAILY-2026-12-01"
+  V41_IMMEDIATE_RELEASE_ENABLED: "1"
+  V41_IMMEDIATE_RELEASE_APPROVAL_TOKEN: "OWNER-APPROVED-V41-BTC-START-NOW-2026-11-30"
+  V41_EXPECTED_YOUTUBE_CHANNEL_TITLE: "Behind The Curtain"
+  BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+  BUFFER_BTC_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_ID }}
+  FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+  FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+  FB_GRAPH_VERSION: "v24.0"
+  YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+  YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+  YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+
+concurrency:
+  group: v41-behind-the-curtain-immediate-launch
+  cancel-in-progress: false
+
+jobs:
+  publish-now:
+    name: Publish approved V41 Short and documentary now
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout V41 repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install V41 runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Publish Behind The Curtain now and verify every platform
+        run: |
+          set -euo pipefail
+          python v41_publish_now.py \
+            --confirm "${{ inputs.confirm }}" \
+            --short-content-id "${{ inputs.short_content_id }}" \
+            --youtube-video-id "${{ inputs.youtube_video_id }}" \
+            --work-dir /tmp/v41_publish_now
+
+      - name: Persist immediate-release receipts and platform IDs
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/napoleon_distribution_ledger.json state/longform_log.json
+          [[ -f state/v41_immediate_release_receipt.json ]] && git add state/v41_immediate_release_receipt.json || true
+          if git diff --cached --quiet; then
+            echo "No immediate-release state change."
+            exit 0
+          fi
+          git commit -m "chore(v41): persist owner-authorized immediate launch"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Upload immediate-release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v41-immediate-release-${{ github.run_id }}
+          path: |
+            state/v41_immediate_release_receipt.json
+            state/napoleon_distribution_ledger.json
+            state/longform_log.json
+          retention-days: 30
+          if-no-files-found: warn
