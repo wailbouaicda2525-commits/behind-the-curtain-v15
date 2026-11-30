@@ -9,6 +9,7 @@ import re
 import gc
 import ssl
 import json
+import hashlib
 import time
 import shutil
 import argparse
@@ -907,6 +908,22 @@ def main():
             _im500.save(thumb_jpg, "JPEG", quality=93, optimize=True, progressive=True, dpi=(500, 500))
     except Exception:
         pass
+    miniature_hasher = hashlib.sha256()
+    with open(thumb_jpg, "rb") as miniature_file:
+        for miniature_chunk in iter(lambda: miniature_file.read(1024 * 1024), b""):
+            miniature_hasher.update(miniature_chunk)
+    longform_miniature_sha256 = miniature_hasher.hexdigest()
+    longform_history_path = "state/longform_log.json"
+    longform_history = json.load(open(longform_history_path)) if os.path.exists(longform_history_path) else []
+    reused_miniature = next(
+        (row for row in longform_history if row.get("miniature_sha256") == longform_miniature_sha256),
+        None,
+    )
+    if reused_miniature:
+        raise RuntimeError(
+            f"[MINIATURE UNIQUENESS] BTC long-form cover was already used by {reused_miniature.get('id')}"
+        )
+    print(f"[BTC LONGFORM MINIATURE UNIQUE] sha256={longform_miniature_sha256[:16]}…", flush=True)
     _raw_yt_t = doc_script["video_title"].strip()
     yt_title = (_raw_yt_t[:76].rsplit(" ", 1)[0].rstrip(":,-— ") if len(_raw_yt_t) > 76 else _raw_yt_t)
     yt_title = re.sub(r"\s+(?:that|the|a|an|of|in|to|for|with|and|or|on|at|by|from|into)$", "", yt_title, flags=re.I).rstrip(":,-— ")
@@ -941,6 +958,8 @@ def main():
             "title": yt_title, "chapters": total_ch, "duration": fmt_ts(cursor_t),
             "video_id": vid_id, "publish_at_utc": pub_at_iso,
             "target_time": "20:00 America/New_York",
+            "miniature_sha256": longform_miniature_sha256,
+            "miniature_unique": True,
         })
         json.dump(hist[-3000:], open(lf_p, "w"), indent=2)
 

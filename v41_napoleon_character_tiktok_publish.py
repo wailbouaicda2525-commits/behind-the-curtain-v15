@@ -13,6 +13,7 @@ import cv2
 
 from tiktok_buffer_v21 import find_btc_tiktok_channel, publish_to_buffer, _wait_buffer_sent
 from publisher_facebook_v21 import fb_is_configured, upload_fb_reel
+from uploader_v15 import upload_video_to_youtube
 
 UTC = dt.timezone.utc
 CONFIRM = "PUBLISH_V41_NAPOLEON_CHARACTER_60S_NOW"
@@ -172,6 +173,36 @@ def main() -> int:
         history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"[BTC SOCIAL CROSS-POST LIVE] TikTok={accepted['post_id']} Facebook={fb_reel_id}", flush=True)
+
+    youtube_crosspost = os.environ.get("SOCIAL_CROSSPOST_YOUTUBE", "0").strip().lower() in {"1", "true", "yes", "on"}
+    if youtube_crosspost:
+        if not args.publish_now:
+            raise RuntimeError("Unified BTC YouTube cross-post requires immediate slot publication")
+        short_title = str(item.get("title") or "Behind The Curtain").strip()
+        if "#shorts" not in short_title.lower():
+            short_title = f"{short_title} #Shorts"
+        youtube_id = upload_video_to_youtube(
+            str(video),
+            title=short_title,
+            description=f"{item['caption']}\n\n#BehindTheCurtain #History #Shorts",
+            tags=["behind the curtain", "history shorts", "declassified", "napoleon", "shorts"],
+            privacy="public",
+            thumbnail_path=str(cover_path),
+            publish_at=None,
+        )
+        receipt["youtube_short_id"] = str(youtube_id)
+        receipt["youtube_url"] = f"https://www.youtube.com/shorts/{youtube_id}"
+        receipt["crossposted_same_asset"] = True
+        receipt["system"] = "V41 NAPOLEON unified YouTube + Facebook + TikTok social episode"
+        history[-1]["youtube_short_id"] = str(youtube_id)
+        history[-1]["crossposted_same_asset"] = True
+        history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(
+            f"[BTC THREE-PLATFORM LIVE] YouTube={youtube_id} "
+            f"Facebook={receipt.get('facebook_reel_id')} TikTok={accepted['post_id']}",
+            flush=True,
+        )
 
     print(f"[V41 NAPOLEON CHARACTER {final_status.upper()}] {json.dumps(receipt, ensure_ascii=False, sort_keys=True)}", flush=True)
     return 0

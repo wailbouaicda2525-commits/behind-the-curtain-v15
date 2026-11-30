@@ -157,8 +157,11 @@ def upload_documentary(
         if status:
             print(f"[V41 YOUTUBE UPLOAD] {int(status.progress() * 100)}%", flush=True)
     video_id = str(response["id"])
+    thumbnail_set = False
     if thumbnail_path:
-        set_thumbnail_after_processing(yt, video_id, thumbnail_path)
+        thumbnail_set = set_thumbnail_after_processing(yt, video_id, thumbnail_path)
+    if not thumbnail_set:
+        raise RuntimeError(f"[MINIATURE REQUIRED] YouTube did not accept the unique BTC long-form cover for {video_id}")
     readback = yt.videos().list(part="id,snippet,status,processingDetails", id=video_id).execute()
     item = (readback.get("items") or [{}])[0]
     actual_publish = str((item.get("status") or {}).get("publishAt") or "")

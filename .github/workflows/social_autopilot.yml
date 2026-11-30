@@ -1,4 +1,4 @@
-name: Behind The Curtain — TikTok + Facebook Unified Social Ramp (3→4/Day)
+name: Behind The Curtain — YouTube + Facebook + TikTok Social Ramp (3→4/Day)
 
 on:
   schedule:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_owner_release:
-        description: 'Owner-authorized one episode cross-post to TikTok + Facebook'
+        description: 'Owner-authorized one episode cross-post to YouTube + Facebook + TikTok'
         required: false
         default: 'false'
         type: choice
@@ -137,13 +137,21 @@ jobs:
             --history state/v41_napoleon_character_tiktok_history.json \
             --work-dir "$work" --plan-out "$work/plan.json"
 
-      - name: Cross-post the exact same episode to TikTok and Facebook
+      - name: Cross-post the exact same episode to YouTube, Facebook and TikTok
         if: steps.policy.outputs.run == 'true'
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_BTC_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_ID }}
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          V100_RELEASE_NOT_BEFORE_UTC: '1970-01-01T00:00:00Z'
+          V100_ALLOW_EARLY_UPLOAD: 'true'
+          SUPERNOVA_PUBLISH_ENABLED: 'true'
+          SUPERNOVA_APPROVAL_TOKEN: 'OWNER-APPROVED-SUPERNOVA-GO-LIVE'
+          REQUIRE_YOUTUBE_MINIATURE: '1'
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
           V41_NAPOLEON_CHARACTER_PUBLISH_ENABLED: '1'
@@ -154,6 +162,7 @@ jobs:
           FACEBOOK_REELS_PUBLISH_ENABLED: 'true'
           FACEBOOK_REELS_APPROVAL_TOKEN: 'OWNER-APPROVED-FACEBOOK-REELS-WARMUP-2026-11-30'
           SOCIAL_CROSSPOST_FACEBOOK: '1'
+          SOCIAL_CROSSPOST_YOUTUBE: '1'
           SOCIAL_SLOT: ${{ steps.policy.outputs.slot }}
         run: |
           python3 v41_napoleon_character_tiktok_publish.py \
@@ -168,7 +177,7 @@ jobs:
           git config user.email 'bot@behindthecurtain.local'
           git add state/v41_napoleon_character_tiktok_history.json state/v41_napoleon_character_tiktok_receipt.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m 'chore(btc): persist unified TikTok/Facebook social slot [skip ci]'
+            git commit -m 'chore(btc): persist unified three-platform social slot [skip ci]'
             git pull --rebase --autostash origin main
             git push origin HEAD:main
           fi

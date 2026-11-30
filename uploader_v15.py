@@ -159,9 +159,12 @@ def upload_video_to_youtube(mp4_path, title, description, tags, privacy="public"
     _pub_lbl = f"SCHEDULED US PRIME publishAt={publish_at}" if (publish_at and privacy == "public") else f"privacy={privacy}"
     print(f"[YOUTUBE LIVE!] https://www.youtube.com/watch?v={vid_id} ({_pub_lbl})")
 
+    thumbnail_set = False
     if thumbnail_path and os.path.exists(thumbnail_path):
         is_sh = ("#shorts" in (title or "").lower()) or ("#shorts" in (description or "").lower()) or ("short" in str(mp4_path).lower())
-        _set_thumbnail_with_shorts_guarantee(yt, vid_id, thumbnail_path, is_short=is_sh)
+        thumbnail_set = _set_thumbnail_with_shorts_guarantee(yt, vid_id, thumbnail_path, is_short=is_sh)
+    if os.environ.get("REQUIRE_YOUTUBE_MINIATURE", "0").strip().lower() in {"1", "true", "yes", "on"} and not thumbnail_set:
+        raise RuntimeError(f"[MINIATURE REQUIRED] YouTube did not accept the unique cover for {vid_id}")
 
     try:
         from yt_multilang_seo import apply_multilang_localizations
