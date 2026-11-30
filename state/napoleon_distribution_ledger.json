@@ -56,6 +56,60 @@
         }
       },
       "last_verified_at_utc": "2026-11-30T09:31:31.000Z"
+    },
+    "v41-napoleon-btc-project-azorian-20261202": {
+      "content_id": "v41-napoleon-btc-project-azorian-20261202",
+      "title": "What Secret Ship Did the CIA Build to Snag a Sunken Soviet Sub?",
+      "release_at_utc": "2026-12-02T01:00:00.000Z",
+      "asset_sha256": "c90a3577c73d9bdd9c456890c5935e0863a8db781cec47032df0311ac1c6ee88",
+      "tiktok": {
+        "post_id": "6b0d530608525149d251121e",
+        "status": "scheduled",
+        "due_at": "2026-12-02T01:00:00.000Z",
+        "channel_id": "6b0a87778541f09ecbcfe393",
+        "verified_at_utc": "2026-11-30T10:42:14.000Z",
+        "verification": {
+          "id": "6b0d530608525149d251121e",
+          "status": "scheduled",
+          "dueAt": "2026-12-02T01:00:00.000Z",
+          "sentAt": null,
+          "externalLink": null
+        }
+      },
+      "facebook": {
+        "video_id": "2306178496827370",
+        "status": "scheduled",
+        "scheduled_publish_time": 1796173200,
+        "finish_response": {
+          "success": true,
+          "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+          "post_id": "122109865815554789"
+        },
+        "page_id": "1451228088082255",
+        "verified_at_utc": "2026-11-30T10:42:21.000Z",
+        "verification": {
+          "id": "2306178496827370",
+          "status": {
+            "video_status": "processing",
+            "processing_progress": 0,
+            "uploading_phase": {
+              "status": "complete",
+              "bytes_transferred": 4879777
+            },
+            "processing_phase": {
+              "status": "in_progress"
+            },
+            "publishing_phase": {
+              "status": "not_started"
+            },
+            "copyright_check_status": {
+              "status": "in_progress"
+            }
+          },
+          "permalink_url": "/reel/2306178496827370/"
+        }
+      },
+      "last_verified_at_utc": "2026-11-30T10:42:21.000Z"
     }
   }
 }
