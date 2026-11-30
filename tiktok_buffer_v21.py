@@ -280,6 +280,21 @@ def _sanitize_script_proper_nouns(ev, script):
     return script
 
 
+def _assert_source_ledger_complete(manifest):
+    if manifest.get("ai_generated_visuals") is not False:
+        raise RuntimeError("Source policy QA failed: AI-generated visual flag is not false")
+    if not manifest.get("fact_sources"):
+        raise RuntimeError("Source policy QA failed: fact sources are missing")
+    images = manifest.get("archival_images") or []
+    if len(images) < 2 or any(not item.get("source_url") for item in images):
+        raise RuntimeError("Source policy QA failed: every archival image needs an exact source URL")
+    if not manifest.get("map_sources"):
+        raise RuntimeError("Source policy QA failed: map services are missing")
+    clips = manifest.get("moving_clips") or []
+    if not clips or any(not item.get("source_url") for item in clips):
+        raise RuntimeError("Source policy QA failed: every moving clip needs an exact source URL")
+
+
 def generate_random_us_peak_delays(n_batch):
     """
     Generate OS-random publish delays (minutes from ~07:17 UTC) targeting US/EU Prime Peak Hours
@@ -400,7 +415,7 @@ def main():
             "ai_generated_visuals": False,
             "canvas": {"width": 1080, "height": 1920, "aspect_ratio": "9:16"},
             "event_id": ev.get("id"),
-            "event_title": ev.get("title"),
+            "event_title": script.get("title"),
             "fact_sources": list(ev.get("sources") or []),
             "archival_images": list(ev.get("image_sources") or [
                 {"path": path, "source_url": None} for path in (ev.get("images") or [])
@@ -412,6 +427,7 @@ def main():
             ],
             "thumbnail_source": "frame zero built from the event's sourced archival image/video",
         }
+        _assert_source_ledger_complete(source_manifest)
         with open(source_manifest_path, "w", encoding="utf-8") as sf:
             json.dump(source_manifest, sf, indent=2, ensure_ascii=False)
 
