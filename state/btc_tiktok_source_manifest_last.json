@@ -1,0 +1,58 @@
+{
+  "policy": "100% sourced visuals; AI-generated visuals prohibited",
+  "ai_generated_visuals": false,
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "aspect_ratio": "9:16"
+  },
+  "event_id": "btc:project_azorian",
+  "event_title": null,
+  "event_sources": [
+    "https://en.wikipedia.org/wiki/Project_Azorian"
+  ],
+  "archival_images": [
+    "/tmp/v41_btc_tiktok/vid_1/images/arch_01.jpg",
+    "/tmp/v41_btc_tiktok/vid_1/images/arch_02.jpg",
+    "/tmp/v41_btc_tiktok/vid_1/images/arch_03.jpg",
+    "/tmp/v41_btc_tiktok/vid_1/images/arch_04.jpg",
+    "/tmp/v41_btc_tiktok/vid_1/images/arch_05.jpg"
+  ],
+  "moving_clips": [
+    {
+      "source": "wikimedia_exact",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Burial_At_Sea_of_Soviet_Submariners_from_Hughes_Glomar_Explorer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 42.15,
+      "source_duration_sec": 843.057,
+      "desc": null
+    },
+    {
+      "source": "wikimedia_exact",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/The_Debrief_Behind_The_Artifact_Glomar.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 7.12,
+      "source_duration_sec": 142.337,
+      "desc": null
+    },
+    {
+      "source": "wikimedia_exact",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/The_Debrief_Behind_The_Artifact_Glomar.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 46.5,
+      "source_duration_sec": 142.337,
+      "desc": null
+    },
+    {
+      "source": "wikimedia_exact",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/The_Debrief_Behind_The_Artifact_Glomar.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 85.88,
+      "source_duration_sec": 142.337,
+      "desc": null
+    }
+  ],
+  "thumbnail_source": "frame zero built from the event's sourced archival image/video",
+  "output_qa": {
+    "duration_seconds": 75.767,
+    "width": 1080,
+    "height": 1920,
+    "cover_path": "/tmp/v41_btc_tiktok/vid_1/BTC_TIKTOK_SOURCE_COVER.jpg"
+  }
+}
