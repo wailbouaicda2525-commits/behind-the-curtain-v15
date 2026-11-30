@@ -1,0 +1,161 @@
+name: V41 NAPOLEON — BTC TikTok Characters 60s+
+
+on:
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+    inputs:
+      publish_now:
+        description: 'Publish the one owner-approved replacement now'
+        required: false
+        default: 'false'
+        type: choice
+        options: ['false', 'true']
+      confirm:
+        description: 'For immediate release enter PUBLISH_V41_NAPOLEON_CHARACTER_60S_NOW'
+        required: false
+        default: ''
+      topic:
+        description: 'Historical person (blank uses next unused sourced person)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  V41_NAPOLEON_JOB: '1'
+  V41_NAPOLEON_PUBLISH_ENABLED: '1'
+  V41_NAPOLEON_APPROVAL_TOKEN: 'OWNER-APPROVED-V41-NAPOLEON-BTC-DAILY-2026-12-01'
+  V41_NAPOLEON_CHARACTER_PUBLISH_ENABLED: '1'
+  V41_NAPOLEON_CHARACTER_APPROVAL_TOKEN: 'OWNER-APPROVED-V41-NAPOLEON-CHARACTER-60S-2026-11-30'
+  BTC_TIKTOK_PUBLISH_ENABLED: '1'
+  BTC_TIKTOK_APPROVAL_TOKEN: 'OWNER-APPROVED-BTC-TIKTOK-SOURCED-60S-WARMUP-2026-11-30'
+
+concurrency:
+  group: v41-napoleon-btc-tiktok-characters-60s
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Evaluate cautious character warm-up
+        id: warmup
+        shell: python3 {0}
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUBLISH_NOW: ${{ inputs.publish_now || 'false' }}
+          CONFIRM: ${{ inputs.confirm || '' }}
+        run: |
+          import datetime as dt, os, random
+          today = dt.datetime.now(dt.timezone.utc).date()
+          anchor = dt.date(2026, 11, 30)
+          day = (today - anchor).days
+          immediate = os.environ.get('PUBLISH_NOW','false').lower() == 'true'
+          if immediate:
+              if os.environ.get('CONFIRM') != 'PUBLISH_V41_NAPOLEON_CHARACTER_60S_NOW':
+                  raise SystemExit('Owner confirmation is missing or invalid')
+              count, phase, delay = 1, 'owner replacement now', 0
+          elif os.environ.get('EVENT_NAME') != 'schedule':
+              count, phase, delay = 0, 'manual hold', 0
+          elif day <= 1:
+              count, phase, delay = 0, 'post-launch rest window', 0
+          elif day <= 8:
+              count, phase = (1 if day % 2 == 0 else 0), 'one character every two days'
+              delay = random.SystemRandom().randint(320, 810) if count else 0
+          else:
+              count, phase = 1, 'one sourced character daily maximum'
+              delay = random.SystemRandom().randint(320, 810)
+          print(f'[V41 NAPOLEON CHARACTER WARM-UP] day={day} phase={phase} count={count} delay={delay}')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write(f'count={count}\nimmediate={str(immediate).lower()}\ndelay={delay}\n')
+
+      - name: Checkout repository
+        if: steps.warmup.outputs.count == '1'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        if: steps.warmup.outputs.count == '1'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install V41 production runtime
+        if: steps.warmup.outputs.count == '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Cancel only the queued legacy 30-second release
+        if: steps.warmup.outputs.count == '1' && steps.warmup.outputs.immediate == 'true'
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_GRAPH_VERSION: 'v24.0'
+          V41_CANCEL_LEGACY_30S_APPROVAL_TOKEN: 'OWNER-APPROVED-CANCEL-LEGACY-30S-SCHEDULE-2026-11-30'
+        run: python3 v41_cancel_legacy_30s_schedule.py
+
+      - name: Generate V41 NAPOLEON 72-second character video
+        if: steps.warmup.outputs.count == '1'
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 v41_napoleon_short_generator.py \
+            --standalone \
+            --topic '${{ inputs.topic }}' \
+            --history state/v41_napoleon_character_tiktok_history.json \
+            --work-dir /tmp/v41_napoleon_character \
+            --plan-out /tmp/v41_napoleon_character/plan.json
+
+      - name: Publish only to Behind The Curtain TikTok
+        if: steps.warmup.outputs.count == '1'
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_BTC_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          args=(--plan /tmp/v41_napoleon_character/plan.json --confirm PUBLISH_V41_NAPOLEON_CHARACTER_60S_NOW)
+          if [[ '${{ steps.warmup.outputs.immediate }}' == 'true' ]]; then
+            args+=(--publish-now)
+          else
+            args+=(--delay-minutes '${{ steps.warmup.outputs.delay }}')
+          fi
+          python3 v41_napoleon_character_tiktok_publish.py "${args[@]}"
+          cp /tmp/v41_napoleon_character/SOURCE_MANIFEST.json state/v41_napoleon_character_source_manifest_last.json
+
+      - name: Persist V41 character history and receipt
+        if: steps.warmup.outputs.count == '1'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add state/napoleon_distribution_ledger.json state/v41_napoleon_character_tiktok_history.json state/v41_napoleon_character_tiktok_receipt.json state/v41_napoleon_character_source_manifest_last.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore(v41): persist NAPOLEON 60s character release [skip ci]'
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Upload V41 video and cover evidence
+        if: steps.warmup.outputs.count == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v41-napoleon-character-${{ github.run_id }}
+          path: |
+            /tmp/v41_napoleon_character/*.mp4
+            /tmp/v41_napoleon_character/V41_NAPOLEON_TIKTOK_SOURCE_COVER.jpg
+            /tmp/v41_napoleon_character/V41_NAPOLEON_TIKTOK_PROFILE_GRID_PREVIEW.jpg
+            /tmp/v41_napoleon_character/SOURCE_MANIFEST.json
+            /tmp/v41_napoleon_character/plan.json
+          retention-days: 30
+          if-no-files-found: error

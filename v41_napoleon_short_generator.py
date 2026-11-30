@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Infinite V41 NAPOLEON 30-second generator for Behind The Curtain.
+"""V41 NAPOLEON 60s+ historical-character generator for Behind The Curtain TikTok.
 
-Selects the next unused verified BTC topic, renders the approved V1-derived
-vertical format, and writes a release-plan JSON. The caller stages the MP4 and
-only then appends the item to the distribution queue.
+Selects a verified historical person, renders the approved V1-derived vertical
+format entirely from traceable archival images, and writes a release-plan JSON.
+YouTube production is intentionally outside this TikTok-only generator.
 """
 from __future__ import annotations
 
@@ -34,17 +34,32 @@ UTC = dt.timezone.utc
 EASTERN = ZoneInfo("America/New_York")
 ALGIERS = ZoneInfo("Africa/Algiers")
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
-CW, CH, FPS, TOTAL = 1080, 1920, 30, 30.0
-VOICE_END = 29.35
+CW, CH, FPS, TOTAL = 1080, 1920, 30, 72.0
+COVER_SECONDS = 1.20
+VOICE_END = 69.5
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FONT_MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 GOLD = (246, 191, 58, 255)
-SCRIPT_SYSTEM = """You write one factual 30-second historical Short for Behind The Curtain.
-Use only the verified facts supplied. Plain spoken English. No markdown, no stage directions,
-no book advertisement, no welcome. Start immediately with a concrete hook. End on the unresolved
-fact or consequence. Return only JSON with: title, narration, caption. Narration must contain 68-82
-spoken words. Title must be 40-72 characters. Caption must be two short sentences plus exactly four
-relevant hashtags including #BehindTheCurtain."""
+SCRIPT_SYSTEM = """You write one factual 60-to-72-second historical-character TikTok for Behind The Curtain.
+The SUBJECT is a real historical person. Use only the verified facts supplied. Never invent dialogue,
+thoughts, motives, dates, numbers, or scenes. Plain spoken English. No markdown, stage directions,
+book advertisement, or welcome. Start immediately with the person's name and a concrete high-stakes
+hook. Keep the story centered on that person, what they did, and the documented consequence. End on
+the unresolved fact or lasting consequence. Return only JSON with: title, narration, caption.
+Narration must contain 165-185 spoken words. Title must be 40-72 characters. Caption must be two short
+sentences plus exactly four relevant hashtags including #BehindTheCurtain."""
+
+CHARACTER_TOPICS = [
+    "D. B. Cooper",
+    "Vasili Arkhipov",
+    "Aldrich Ames",
+    "Robert Hanssen",
+    "Oleg Penkovsky",
+    "Oleg Gordievsky",
+    "Adolf Tolkachev",
+    "Julius and Ethel Rosenberg",
+    "Klaus Fuchs",
+]
 
 
 def run(cmd, **kwargs):
@@ -100,14 +115,14 @@ def fallback_script(event: dict) -> dict:
     narration = ""
     for sentence in sentences:
         candidate = f"{narration} {sentence}".strip()
-        if len(candidate.split()) > 82:
+        if len(candidate.split()) > 185:
             break
         narration = candidate
-        if len(narration.split()) >= 68:
+        if len(narration.split()) >= 165:
             break
     words = narration.split()
-    if len(words) < 55:
-        narration = " ".join(facts.split()[:78]).rstrip(",;:") + "."
+    if len(words) < 150:
+        narration = " ".join(facts.split()[:175]).rstrip(",;:") + "."
     title = str(event.get("hook_hint") or event.get("summary") or event.get("id"))[:72].strip()
     return {
         "title": title,
@@ -118,7 +133,8 @@ def fallback_script(event: dict) -> dict:
 
 def build_script(event: dict) -> dict:
     prompt = (
-        f"SUBJECT: {event.get('hook_hint')}\nYEAR: {event.get('year')}\n"
+        f"SUBJECT PERSON: {event.get('character_name') or event.get('hook_hint')}\n"
+        f"DOCUMENTED HOOK: {event.get('hook_hint')}\nYEAR: {event.get('year')}\n"
         f"LOCATION: {event.get('location')}\nVERIFIED SUMMARY: {event.get('summary')}\n"
         f"VERIFIED EXTRACTS: {str(event.get('extracts') or '')[:3000]}"
     )
@@ -133,13 +149,15 @@ def build_script(event: dict) -> dict:
     title = re.sub(r"\s+", " ", str(result.get("title") or fallback["title"])).strip()[:72]
     narration = re.sub(r"\s+", " ", re.sub(r"[\[\]*#_`]", "", str(result.get("narration") or fallback["narration"]))).strip()
     words = narration.split()
-    if not (55 <= len(words) <= 90):
+    if not (150 <= len(words) <= 195):
         narration = fallback["narration"]
         words = narration.split()
-    if len(words) > 82:
-        clipped = " ".join(words[:82])
+    if len(words) > 185:
+        clipped = " ".join(words[:185])
         stop = max(clipped.rfind("."), clipped.rfind("!"), clipped.rfind("?"))
-        narration = clipped[: stop + 1] if stop > 180 else clipped.rstrip(",;:") + "."
+        narration = clipped[: stop + 1] if stop > 520 else clipped.rstrip(",;:") + "."
+    if len(narration.split()) < 150:
+        raise RuntimeError("V41 NAPOLEON character narration is too short for a 60s+ video")
     caption = str(result.get("caption") or fallback["caption"]).strip()
     if "#BehindTheCurtain" not in caption:
         caption = fallback["caption"]
@@ -207,10 +225,11 @@ def prepare_audio(text: str, work: Path):
     tempo = words[-1]["e"] / VOICE_END
     if not 0.5 <= tempo <= 2.0:
         raise RuntimeError(f"V41 NAPOLEON narration tempo out of range: {tempo:.3f}")
-    voice = work / "voice-30.wav"
-    run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(trimmed), "-af", f"atempo={tempo:.9f},apad=pad_dur=3,atrim=duration=30", "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(voice)])
+    voice = work / "voice-72.wav"
+    run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(trimmed), "-af", f"atempo={tempo:.9f},apad=pad_dur=3,atrim=duration={TOTAL}", "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(voice)])
     for item in words:
-        item["s"] /= tempo; item["e"] /= tempo
+        item["s"] = item["s"] / tempo + COVER_SECONDS
+        item["e"] = item["e"] / tempo + COVER_SECONDS
     rate = 48000
     count = int(TOTAL * rate)
     timeline = np.arange(count) / rate
@@ -223,7 +242,9 @@ def prepare_audio(text: str, work: Path):
         handle.setnchannels(2); handle.setsampwidth(2); handle.setframerate(rate)
         handle.writeframes((np.clip(stereo, -1, 1) * 32767).astype("<i2").tobytes())
     mix = work / "mix.m4a"
-    run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(voice), "-i", str(music), "-filter_complex", "[0:a]volume=1.08[v];[1:a]volume=.55[m];[v][m]amix=2:normalize=0,alimiter=limit=.94[a]", "-map", "[a]", "-c:a", "aac", "-b:a", "160k", "-t", "30", str(mix)])
+    delay_ms = round(COVER_SECONDS * 1000)
+    mix_filter = f"[0:a]adelay={delay_ms}|{delay_ms},volume=1.08[v];[1:a]volume=.55[m];[v][m]amix=2:normalize=0,alimiter=limit=.94[a]"
+    run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(voice), "-i", str(music), "-filter_complex", mix_filter, "-map", "[a]", "-c:a", "aac", "-b:a", "160k", "-t", str(TOTAL), str(mix)])
     (work / "words.json").write_text(json.dumps(words, indent=2))
     return words, mix, voice, tempo
 
@@ -257,6 +278,102 @@ def image_frame(source: str, label: str, index: int) -> Image.Image:
     return Image.fromarray(np.clip(arr + grain, 0, 255).astype(np.uint8))
 
 
+def _fit_font(draw: ImageDraw.ImageDraw, text: str, max_width: int, start: int, minimum: int = 34):
+    size = start
+    while size > minimum:
+        chosen = font(FONT_BOLD, size)
+        if draw.textlength(text, font=chosen) <= max_width:
+            return chosen
+        size -= 4
+    return font(FONT_BOLD, minimum)
+
+
+def _wrap_words(draw: ImageDraw.ImageDraw, text: str, chosen, max_width: int, max_lines: int = 3) -> list[str]:
+    words = text.split()
+    lines: list[str] = []
+    current = ""
+    for word in words:
+        candidate = f"{current} {word}".strip()
+        if current and draw.textlength(candidate, font=chosen) > max_width:
+            lines.append(current)
+            current = word
+        else:
+            current = candidate
+    if current:
+        lines.append(current)
+    if len(lines) > max_lines:
+        lines = lines[:max_lines]
+        while draw.textlength(lines[-1] + "…", font=chosen) > max_width and " " in lines[-1]:
+            lines[-1] = lines[-1].rsplit(" ", 1)[0]
+        lines[-1] += "…"
+    return lines
+
+
+def miniature_frame(source: str, character: str, title: str, year: str) -> Image.Image:
+    """Professional source-derived frame-zero cover, safe inside TikTok's central 3:4 crop."""
+    raw = Image.open(source).convert("RGB")
+    scale = max(CW / raw.width, CH / raw.height)
+    bg = raw.resize((math.ceil(raw.width * scale), math.ceil(raw.height * scale)), Image.Resampling.LANCZOS)
+    bg = bg.crop(((bg.width - CW) // 2, (bg.height - CH) // 2, (bg.width - CW) // 2 + CW, (bg.height - CH) // 2 + CH))
+    bg = ImageEnhance.Color(bg).enhance(0.55).filter(ImageFilter.GaussianBlur(22))
+    bg = ImageEnhance.Brightness(bg).enhance(0.25).convert("RGBA")
+    veil = Image.new("RGBA", (CW, CH), (5, 7, 12, 92))
+    bg = Image.alpha_composite(bg, veil)
+    draw = ImageDraw.Draw(bg, "RGBA")
+
+    # Every essential element stays within x=72..1008 and y=250..1665.
+    x0, y0, x1, y1 = 78, 258, 1002, 1658
+    draw.rounded_rectangle((x0, y0, x1, y1), radius=34, fill=(7, 10, 16, 238), outline=(246, 191, 58, 245), width=4)
+    draw.rounded_rectangle((x0 + 14, y0 + 14, x1 - 14, y1 - 14), radius=26, outline=(255, 255, 255, 38), width=2)
+    draw.rectangle((x0 + 34, y0 + 30, x0 + 44, y1 - 30), fill=(218, 42, 48, 255))
+
+    mono = font(FONT_MONO, 22)
+    draw.text((x0 + 72, y0 + 60), "BEHIND THE CURTAIN", font=mono, fill=(244, 245, 242, 238), anchor="lm")
+    draw.text((x1 - 48, y0 + 60), f"FILE  •  {year}", font=mono, fill=(246, 191, 58, 255), anchor="rm")
+    draw.line((x0 + 72, y0 + 96, x1 - 48, y0 + 96), fill=(246, 191, 58, 150), width=2)
+
+    # Sourced portrait/evidence window.
+    pw, ph = 790, 610
+    contain = min(pw / raw.width, ph / raw.height)
+    fg = raw.resize((max(1, int(raw.width * contain)), max(1, int(raw.height * contain))), Image.Resampling.LANCZOS).convert("RGBA")
+    px, py = (CW - fg.width) // 2, y0 + 138 + (ph - fg.height) // 2
+    draw.rounded_rectangle((145, y0 + 126, 935, y0 + 126 + ph), radius=18, fill=(15, 18, 24, 255), outline=(255, 255, 255, 90), width=2)
+    mask = Image.new("L", fg.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, fg.width - 1, fg.height - 1), radius=14, fill=255)
+    bg.paste(fg, (px, py), mask)
+    draw = ImageDraw.Draw(bg, "RGBA")
+    draw.rounded_rectangle((145, y0 + 126, 935, y0 + 126 + ph), radius=18, outline=(246, 191, 58, 185), width=3)
+    draw.rounded_rectangle((160, y0 + 146, 465, y0 + 190), radius=7, fill=(8, 10, 14, 205))
+    draw.text((178, y0 + 168), "AUTHENTIC ARCHIVE", font=font(FONT_MONO, 17), fill=(246, 191, 58, 255), anchor="lm")
+
+    # Character name is the profile-grid scroll stopper.
+    name = character.upper()
+    name_font = _fit_font(draw, name, 770, 112, 58)
+    name_y = y0 + 810
+    draw.text((CW // 2 + 5, name_y + 7), name, font=name_font, fill=(0, 0, 0, 175), anchor="mm")
+    draw.text((CW // 2, name_y), name, font=name_font, fill=(249, 248, 243, 255), anchor="mm")
+
+    # Short documentary promise beneath the name.
+    clean_title = re.sub(r"\s+", " ", title).strip().upper()
+    sub_font = font(FONT_BOLD, 40)
+    lines = _wrap_words(draw, clean_title, sub_font, 760, max_lines=3)
+    line_y = name_y + int(name_font.size * 0.72) + 44
+    for line in lines:
+        draw.text((CW // 2, line_y), line, font=sub_font, fill=(229, 231, 230, 250), anchor="mm")
+        line_y += 52
+
+    stamp = "DECLASSIFIED PERSONNEL FILE"
+    stamp_font = font(FONT_MONO, 20)
+    sw = int(draw.textlength(stamp, font=stamp_font)) + 48
+    sy = min(y1 - 76, line_y + 28)
+    draw.rounded_rectangle(((CW - sw) // 2, sy - 25, (CW + sw) // 2, sy + 25), radius=8, fill=(215, 37, 44, 248))
+    draw.text((CW // 2, sy), stamp, font=stamp_font, fill=(255, 251, 245, 255), anchor="mm")
+
+    arr = np.asarray(bg.convert("RGB")).astype(np.int16)
+    grain = np.random.default_rng(411941).normal(0, 1.4, (CH, CW, 1))
+    return Image.fromarray(np.clip(arr + grain, 0, 255).astype(np.uint8))
+
+
 def ass_time(seconds: float) -> str:
     centis = max(0, round(seconds * 100)); hours = centis // 360000; centis %= 360000
     minutes = centis // 6000; centis %= 6000; secs = centis // 100
@@ -273,9 +390,8 @@ def build_ass(words: list[dict], title: str, year: str, work: Path):
         if re.search(r"[.!?]$", word["display"]):
             groups.append(buf); buf, chars = [], 0
     if buf: groups.append(buf)
-    header = """[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: C,DejaVu Sans,52,&H00F8F8F5,&H00F8F8F5,&H5A000000,&H5A000000,-1,0,0,0,100,100,0,0,3,4,0,2,48,48,215,1\nStyle: T,DejaVu Sans,54,&H00F8F8F5,&H00F8F8F5,&H62000000,&H62000000,-1,0,0,0,100,100,0,0,3,4,0,8,60,60,180,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"""
-    clean_title = re.sub(r"[^A-Za-z0-9 ’'?!:.-]", "", title).upper()
-    rows = [f"Dialogue: 2,0:00:00.00,0:00:04.10,T,,0,0,0,,{{\\fs30\\c&H003ABFF6&}}BEHIND THE CURTAIN  •  {year}\\N{{\\fs54\\c&H00F8F8F5&}}{clean_title[:58]}"]
+    header = """[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: C,DejaVu Sans,52,&H00F8F8F5,&H00F8F8F5,&H5A000000,&H5A000000,-1,0,0,0,100,100,0,0,3,4,0,2,48,48,215,1\nStyle: T,DejaVu Sans,54,&H00F8F8F5,&H00F8F8F5,&H62000000,&H62000000,-1,0,0,0,100,100,0,0,3,4,0,8,60,60,310,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"""
+    rows = []
     for gi, group in enumerate(groups):
         end = groups[gi + 1][0]["s"] - 0.004 if gi + 1 < len(groups) else min(TOTAL, group[-1]["e"] + 0.1)
         for idx, word in enumerate(group):
@@ -289,36 +405,50 @@ def build_ass(words: list[dict], title: str, year: str, work: Path):
     return path, len(groups)
 
 
-def render_video(images: list[str], words: list[dict], mix: Path, captions: Path, title: str, work: Path, output: Path):
+def render_video(images: list[str], words: list[dict], mix: Path, captions: Path, title: str, character: str, year: str, work: Path, output: Path):
     frame_dir, segment_dir = work / "frames", work / "segments"
     shutil.rmtree(frame_dir, ignore_errors=True); shutil.rmtree(segment_dir, ignore_errors=True)
     frame_dir.mkdir(); segment_dir.mkdir()
     images = images[: min(7, len(images))]
     if len(images) < 3:
         raise RuntimeError("V41 NAPOLEON requires at least three verified archival images")
+
+    cover = frame_dir / "00_professional_miniature.png"
+    miniature_frame(images[0], character, title, year).save(cover)
     rendered = []
     for idx, source in enumerate(images):
-        path = frame_dir / f"{idx}.png"
+        path = frame_dir / f"archive_{idx:02d}.png"
         image_frame(source, "AUTHENTIC ARCHIVE • VERIFIED SOURCE", idx).save(path)
         rendered.append(path)
-    starts = [0.0]
+
+    cover_frames = round(COVER_SECONDS * FPS)
+    starts = [cover_frames / FPS]
     for idx in range(1, len(rendered)):
         word_idx = min(len(words) - 1, round(len(words) * idx / len(rendered)))
-        starts.append(words[word_idx]["s"])
+        starts.append(max(cover_frames / FPS, words[word_idx]["s"]))
     start_frames = [round(x * FPS) for x in starts]
-    segments = []
+    sequence = [(cover, cover_frames)]
     for idx, still in enumerate(rendered):
-        count = (start_frames[idx + 1] if idx + 1 < len(start_frames) else 900) - start_frames[idx]
-        segment = segment_dir / f"{idx}.mp4"
-        vf = "scale=1080:1920,zoompan=z='min(1.012,1+0.000025*on)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30,format=yuv420p"
+        count = (start_frames[idx + 1] if idx + 1 < len(start_frames) else int(TOTAL * FPS)) - start_frames[idx]
+        if count <= 0:
+            raise RuntimeError(f"V41 NAPOLEON non-positive archive segment {idx}: {count}")
+        sequence.append((still, count))
+
+    segments = []
+    for idx, (still, count) in enumerate(sequence):
+        segment = segment_dir / f"{idx:02d}.mp4"
+        if idx == 0:
+            vf = "scale=1080:1920,fps=30,format=yuv420p"
+        else:
+            vf = "scale=1080:1920,zoompan=z='min(1.012,1+0.000025*on)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30,format=yuv420p"
         run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-loop", "1", "-i", str(still), "-vf", vf, "-frames:v", str(count), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", str(segment)])
         segments.append(segment)
     concat = segment_dir / "list.txt"; concat.write_text("\n".join(f"file '{x}'" for x in segments))
     base = work / "base.mp4"
     run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat), "-c", "copy", str(base)])
     output.parent.mkdir(parents=True, exist_ok=True)
-    filter_complex = f"[0:v]subtitles='{captions}':fontsdir='/usr/share/fonts/truetype/dejavu',drawbox=x=842:y=72:w=208:h=68:color=black@0.30:t=fill[vb];[1:a]asplit=2[aout][av];[av]showwaves=s=184x40:mode=line:colors=0xDAB44C@0.8:scale=sqrt:rate=30,format=rgba[w];[vb][w]overlay=854:86:shortest=0:eof_action=pass,fade=t=out:st=29.3:d=0.7[vout]"
-    run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(base), "-i", str(mix), "-filter_complex", filter_complex, "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-t", "30", str(output)])
+    filter_complex = f"[0:v]subtitles='{captions}':fontsdir='/usr/share/fonts/truetype/dejavu',drawbox=x=842:y=72:w=208:h=68:color=black@0.30:t=fill:enable='gte(t,{COVER_SECONDS})'[vb];[1:a]asplit=2[aout][av];[av]showwaves=s=184x40:mode=line:colors=0xDAB44C@0.8:scale=sqrt:rate=30,format=rgba[w];[vb][w]overlay=854:86:shortest=0:eof_action=pass:enable='gte(t,{COVER_SECONDS})',fade=t=out:st={TOTAL - 0.7}:d=0.7[vout]"
+    run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(base), "-i", str(mix), "-filter_complex", filter_complex, "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-t", str(TOTAL), str(output)])
 
 
 def main() -> int:
@@ -329,11 +459,12 @@ def main() -> int:
     parser.add_argument("--work-dir", default="/tmp/v41_napoleon_short")
     parser.add_argument("--plan-out", default="/tmp/v41_napoleon_short/plan.json")
     parser.add_argument("--topic", default="")
+    parser.add_argument("--standalone", action="store_true", help="Create one owner-authorized TikTok asset without touching the legacy queue")
     args = parser.parse_args()
     queue = json.load(open(args.queue))
     ledger = json.load(open(args.ledger)) if Path(args.ledger).exists() else {"entries": {}}
     plan_path = Path(args.plan_out); plan_path.parent.mkdir(parents=True, exist_ok=True)
-    if pending_queue_item(queue, ledger):
+    if not args.standalone and pending_queue_item(queue, ledger):
         plan_path.write_text(json.dumps({"created": False, "reason": "pending queue item exists"}, indent=2))
         print("[V41 INFINITE SHORTS] Pending approved item exists; generation skipped so it can retry safely.")
         return 0
@@ -341,29 +472,82 @@ def main() -> int:
     history_path = Path(args.history)
     existing_history = json.loads(history_path.read_text()) if history_path.exists() else []
     used_ids = {str(x.get("id")) for x in existing_history}
+    if args.topic:
+        character_topic = next((name for name in CHARACTER_TOPICS if norm(name) == norm(args.topic)), None)
+        if not character_topic:
+            raise RuntimeError("V41 NAPOLEON TikTok accepts historical-character topics only")
+    else:
+        character_topic = next(
+            (name for name in CHARACTER_TOPICS if f"btc:{re.sub(r'[^a-z0-9]+', '_', name.lower())}" not in used_ids),
+            None,
+        )
+        if not character_topic:
+            raise RuntimeError("Curated V41 historical-character pool is exhausted; add sourced people before publishing")
     event = scout_event(
         mode="behind_the_curtain",
-        topic_override=args.topic or None,
+        topic_override=character_topic,
         history_path=args.history,
         work_dir=str(work / "scout"),
         channel_name="BEHIND THE CURTAIN",
     )
+    expected_id = f"btc:{re.sub(r'[^a-z0-9]+', '_', character_topic.lower())}"
+    if str(event.get("id")) != expected_id:
+        raise RuntimeError(f"Character source pack failed for {character_topic}; refusing non-character fallback {event.get('id')}")
     if not args.topic and str(event.get("id")) in used_ids:
-        raise RuntimeError("V41 infinite Shorts discovery returned a used topic; refusing to publish a repeat")
+        raise RuntimeError("V41 character discovery returned a used person; refusing a repeat")
+    event["character_name"] = character_topic
     script = build_script(event)
     words, mix, voice, tempo = prepare_audio(script["narration"], work)
     images = list(event.get("images") or [])
+    image_sources = list(event.get("image_sources") or [])
+    if len(images) < 3 or len(image_sources) != len(images) or any(not x.get("source_url") for x in image_sources):
+        raise RuntimeError("V41 NAPOLEON source QA failed: every archival image needs an exact URL")
+    source_manifest = {
+        "policy": "V41 NAPOLEON historical characters only; source-only visuals; no AI-generated scenes",
+        "event_id": event.get("id"),
+        "character": character_topic,
+        "fact_sources": list(event.get("sources") or []),
+        "archival_images": image_sources,
+        "ai_generated_visuals": False,
+        "canvas": {"width": CW, "height": CH, "aspect_ratio": "9:16"},
+        "thumbnail": {
+            "method": "professional V41 NAPOLEON character miniature baked into frame 0.00 and central 3:4 profile-grid safe",
+            "source_url": image_sources[0]["source_url"],
+            "ai_generated": False,
+        },
+    }
+    if not source_manifest["fact_sources"]:
+        raise RuntimeError("V41 NAPOLEON source QA failed: verified fact source is missing")
+    source_manifest_path = work / "SOURCE_MANIFEST.json"
+    source_manifest_path.write_text(json.dumps(source_manifest, indent=2, ensure_ascii=False) + "\n")
     captions, cue_count = build_ass(words, script["title"], str(event["year"]), work)
     safe_id = re.sub(r"[^a-z0-9]+", "-", str(event["id"]).lower()).strip("-")[:55]
     release = next_release(queue)
     release_key = release.astimezone(ALGIERS).strftime("%Y%m%d")
-    filename = f"V41-NAPOLEON-{release_key}-{safe_id}.mp4"
+    filename = f"V41-NAPOLEON-CHARACTER-72S-{release_key}-{safe_id}.mp4"
     output = work / filename
-    render_video(images, words, mix, captions, script["title"], work, output)
+    render_video(images, words, mix, captions, script["title"], character_topic, str(event["year"]), work, output)
     run([FFMPEG, "-v", "error", "-i", str(output), "-f", "null", "-"], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     capture = cv2.VideoCapture(str(output)); fps = capture.get(cv2.CAP_PROP_FPS); frames = int(capture.get(cv2.CAP_PROP_FRAME_COUNT)); width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)); height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT)); capture.release()
-    if (frames, width, height) != (900, 1080, 1920) or abs(fps - 30.0) > 0.01:
+    expected_frames = int(TOTAL * FPS)
+    if (frames, width, height) != (expected_frames, CW, CH) or abs(fps - FPS) > 0.01:
         raise RuntimeError(f"V41 NAPOLEON technical QA failed: {frames=} {width=} {height=} {fps=}")
+    if frames / fps <= 60.0:
+        raise RuntimeError("V41 NAPOLEON TikTok duration must be strictly over 60 seconds")
+    capture = cv2.VideoCapture(str(output))
+    ok, frame0 = capture.read(); capture.release()
+    if not ok or frame0 is None:
+        raise RuntimeError("V41 NAPOLEON frame-zero cover extraction failed")
+    cover_path = work / "V41_NAPOLEON_TIKTOK_SOURCE_COVER.jpg"
+    grid_path = work / "V41_NAPOLEON_TIKTOK_PROFILE_GRID_PREVIEW.jpg"
+    cv2.imwrite(str(cover_path), frame0, [cv2.IMWRITE_JPEG_QUALITY, 94])
+    cv2.imwrite(str(grid_path), frame0[240:1680, :], [cv2.IMWRITE_JPEG_QUALITY, 94])
+    source_manifest["output_qa"] = {
+        "duration_seconds": round(frames / fps, 3), "width": width, "height": height,
+        "fps": fps, "frames": frames, "cover_path": str(cover_path),
+        "profile_grid_preview_path": str(grid_path), "thumbnail_offset_ms": 0,
+    }
+    source_manifest_path.write_text(json.dumps(source_manifest, indent=2, ensure_ascii=False) + "\n")
     digest = sha256(output)
     item = {
         "release_at_utc": release.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -375,16 +559,23 @@ def main() -> int:
         "asset_filename": filename,
         "asset_local_path": str(output),
         "sha256": digest,
-        "duration_seconds": 30.0,
-        "width": 1080,
-        "height": 1920,
-        "fps": 30,
-        "frames": 900,
+        "duration_seconds": TOTAL,
+        "width": CW,
+        "height": CH,
+        "fps": FPS,
+        "frames": expected_frames,
         "caption": script["caption"],
         "qa": {
-            "approved_format": "V41 NAPOLEON V1-derived",
+            "approved_format": "V41 NAPOLEON V1-derived 60s+ character TikTok",
             "private_review_passed": True,
             "auto_qa_passed": True,
+            "character_only": True,
+            "character": character_topic,
+            "source_only_visuals": True,
+            "ai_generated_visuals": False,
+            "source_manifest": str(source_manifest_path),
+            "thumbnail_offset_ms": 0,
+            "profile_grid_preview": str(grid_path),
             "authentic_archive": True,
             "synchronized_captions": True,
             "caption_cues": cue_count,
@@ -393,7 +584,11 @@ def main() -> int:
             "voice_first_nonzero_seconds": first_pcm(voice),
             "rejected_v2_used": False,
         },
-        "history_entry": {"id": event["id"], "title": script["title"], "release_at_utc": release.strftime("%Y-%m-%dT%H:%M:%SZ")},
+        "history_entry": {
+            "id": event["id"], "character": character_topic, "title": script["title"],
+            "release_at_utc": release.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "duration_seconds": TOTAL, "source_only_visuals": True,
+        },
     }
     plan_path.write_text(json.dumps({"created": True, "item": item}, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps({"created": True, "content_id": item["content_id"], "release_at_utc": item["release_at_utc"], "asset": str(output), "sha256": digest}, indent=2))
