@@ -71,6 +71,8 @@ jobs:
               count, phase, delays = 1, 'owner replacement now', [0]
           elif not scheduled_driver:
               count, phase = 0, 'manual hold'
+          elif day <= 0:
+              count, phase = 0, 'day 0 already published manually'
           elif 1 <= day <= 4:
               # Day 0 was published manually; days 1-4 complete the five-day one/day stage.
               windows = {
