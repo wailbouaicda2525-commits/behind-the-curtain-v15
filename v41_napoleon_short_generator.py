@@ -49,14 +49,12 @@ the unresolved fact or lasting consequence. Return only JSON with: title, narrat
 Narration must contain 165-185 spoken words. Title must be 40-72 characters. Caption must be two short
 sentences plus exactly four relevant hashtags including #BehindTheCurtain."""
 
+# Only people whose current source packs pass the strict >=3 exact-URL archival-image gate.
+# New people are added only after the same provenance preflight succeeds.
 CHARACTER_TOPICS = [
     "D. B. Cooper",
-    "Vasili Arkhipov",
     "Aldrich Ames",
     "Robert Hanssen",
-    "Oleg Penkovsky",
-    "Oleg Gordievsky",
-    "Adolf Tolkachev",
     "Julius and Ethel Rosenberg",
     "Klaus Fuchs",
 ]
