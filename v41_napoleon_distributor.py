@@ -335,8 +335,9 @@ def validate_release(item: dict[str, Any], now: dt.datetime) -> dt.datetime:
     if release_at - now <= MIN_SCHEDULE_LEAD:
         raise RuntimeError(f"Release must be scheduled more than 10 minutes ahead: {release_at.isoformat()}")
     qa = item.get("qa") or {}
-    if not qa.get("private_review_passed") or qa.get("rejected_v2_used"):
-        raise RuntimeError("Queue item is not an approved NAPOLEON V1 asset")
+    approved = bool(qa.get("private_review_passed") or qa.get("auto_qa_passed"))
+    if not approved or qa.get("rejected_v2_used"):
+        raise RuntimeError("Queue item is not an approved/QA-passed V41 NAPOLEON asset")
     return release_at
 
 

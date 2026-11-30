@@ -11,12 +11,13 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: "Distribute an approved item or verify posts already due"
+        description: "Generate the next V41 Short, distribute a pending item, or verify due posts"
         required: true
         default: "distribute"
         type: choice
         options:
           - distribute
+          - generate
           - verify
       release_at_utc:
         description: "Exact approved queue timestamp (blank selects next pending item)"
@@ -45,6 +46,9 @@ env:
   FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
   FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
   FB_GRAPH_VERSION: "v24.0"
+  GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+  PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
 
 concurrency:
   group: v41-napoleon-behind-the-curtain-daily
@@ -55,7 +59,7 @@ jobs:
     name: Schedule one approved NAPOLEON Short
     if: ${{ (github.event_name == 'workflow_dispatch' && inputs.operation != 'verify') || github.event.schedule == '0 7 * * *' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Checkout live repository
         uses: actions/checkout@v4
@@ -69,8 +73,58 @@ jobs:
 
       - name: Install runtime
         run: |
-          python -m pip install --disable-pip-version-check requests opencv-python-headless
+          python -m pip install --disable-pip-version-check -r requirements.txt
           command -v ffprobe >/dev/null && ffprobe -version | head -1 || echo "ffprobe unavailable; OpenCV QA fallback enabled"
+
+      - name: Generate next infinite V41 NAPOLEON Short
+        id: generate
+        if: ${{ github.event.schedule == '0 7 * * *' || (github.event_name == 'workflow_dispatch' && inputs.operation == 'generate') }}
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python v41_napoleon_short_generator.py \
+            --queue napoleon_release_queue.json \
+            --ledger state/napoleon_distribution_ledger.json \
+            --history state/v41_napoleon_short_history.json \
+            --work-dir /tmp/v41_napoleon_short \
+            --plan-out /tmp/v41_napoleon_short/plan.json
+          created=$(python -c "import json; print(str(json.load(open('/tmp/v41_napoleon_short/plan.json')).get('created', False)).lower())")
+          echo "created=$created" >> "$GITHUB_OUTPUT"
+
+      - name: Stage generated MP4 and append approved queue item
+        if: ${{ steps.generate.outputs.created == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset=$(python -c "import json; print(json.load(open('/tmp/v41_napoleon_short/plan.json'))['item']['asset_local_path'])")
+          if ! gh release view napoleon-daily-media --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create napoleon-daily-media --repo "${{ github.repository }}" \
+              --title "V41 NAPOLEON Daily Media" \
+              --notes "Temporary public staging for V41 Behind The Curtain daily Shorts."
+          fi
+          gh release upload napoleon-daily-media "$asset" --repo "${{ github.repository }}" --clobber
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          plan=json.load(open('/tmp/v41_napoleon_short/plan.json'))
+          item=dict(plan['item'])
+          history_entry=item.pop('history_entry')
+          item.pop('asset_local_path',None)
+          qpath=Path('napoleon_release_queue.json')
+          queue=json.loads(qpath.read_text())
+          if not any(x.get('content_id')==item['content_id'] for x in queue.get('items',[])):
+              queue.setdefault('items',[]).append(item)
+              queue['items'].sort(key=lambda x:x['release_at_utc'])
+              qpath.write_text(json.dumps(queue,indent=2,ensure_ascii=False)+'\n')
+          hpath=Path('state/v41_napoleon_short_history.json')
+          history=json.loads(hpath.read_text()) if hpath.exists() else []
+          if not any(x.get('id')==history_entry['id'] for x in history):
+              history.append(history_entry)
+              hpath.write_text(json.dumps(history[-5000:],indent=2,ensure_ascii=False)+'\n')
+          print(f"queued={item['content_id']} release={item['release_at_utc']}")
+          PY
 
       - name: Validate and distribute one queue item
         env:
@@ -95,13 +149,14 @@ jobs:
           fi
           python v41_napoleon_distributor.py "${args[@]}"
 
-      - name: Persist idempotency ledger
+      - name: Persist idempotency ledger and infinite topic history
         if: always()
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/napoleon_distribution_ledger.json
+          git add state/napoleon_distribution_ledger.json napoleon_release_queue.json
+          [[ -f state/v41_napoleon_short_history.json ]] && git add state/v41_napoleon_short_history.json || true
           if git diff --cached --quiet; then
             echo "Ledger unchanged."
             exit 0
