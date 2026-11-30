@@ -13,7 +13,7 @@ on:
         default: ""
         type: string
       chapters:
-        description: "0 = adaptive 12–45 min; otherwise 5–16 chapters"
+        description: "0 = adaptive 12–45 min; otherwise 7–16 chapters"
         required: false
         default: "0"
         type: string

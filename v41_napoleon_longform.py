@@ -197,9 +197,9 @@ def _fetch_linked_titles(wiki_title, limit=10):
 
 
 def compute_adaptive_chapters(sections, forced_chapters=0):
-    """Select 5–16 chapters so real topic depth drives a 12–45 minute runtime."""
+    """Select 7–16 chapters so real topic depth drives a 12–45 minute runtime."""
     if forced_chapters:
-        return max(5, min(16, int(forced_chapters)))
+        return max(7, min(16, int(forced_chapters)))
     total_chars = sum(len(b) for _, b in sections)
     n_sec = len(sections)
     if total_chars >= 34000 and n_sec >= 10:
@@ -212,7 +212,7 @@ def compute_adaptive_chapters(sections, forced_chapters=0):
         return 9   # ~22–26 min
     if total_chars >= 8000:
         return 7   # ~17–20 min
-    return 5       # ~12–15 min focused documentary
+    return 7       # ~12–20 min focused documentary
 
 
 def write_v41_source_ledger(clips, path, dossier):
@@ -715,7 +715,7 @@ def main():
         raise RuntimeError("V41 NAPOLEON 16:9 is locked to Behind The Curtain only")
     ap = argparse.ArgumentParser()
     ap.add_argument("--topic", default="", help="Optional specific topic override")
-    ap.add_argument("--chapters", type=int, default=0, help="0 = V41 auto-adaptive (5-16 chapters -> 12-45 min)")
+    ap.add_argument("--chapters", type=int, default=0, help="0 = V41 auto-adaptive (7-16 chapters -> 12-45 min)")
     ap.add_argument("--workers", type=int, default=0, help="0 = auto parallel workers")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--work-dir", default="/tmp/v41_napoleon_longform_work")
