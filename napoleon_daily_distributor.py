@@ -365,6 +365,78 @@ def save_error(ledger_path: Path, ledger: dict[str, Any], entry: dict[str, Any],
     atomic_json(ledger_path, ledger)
 
 
+def verify_due_entries(ledger_path: Path, ledger: dict[str, Any]) -> int:
+    """Read platform state after a release and persist live URLs/statuses."""
+    now = utc_now()
+    due = [
+        entry for entry in (ledger.get("entries") or {}).values()
+        if parse_utc(str(entry["release_at_utc"])) <= now
+        and (
+            str((entry.get("tiktok") or {}).get("status", "")).lower() not in {"sent"}
+            or str((entry.get("facebook") or {}).get("status", "")).lower() not in {"published"}
+        )
+    ]
+    if not due:
+        print("[NAPOLEON LIVE VERIFY] No released item is awaiting verification.")
+        return 0
+    org_id, channel_id, channel_name = find_btc_tiktok_channel()
+    page_id, token = facebook_credentials()
+    page = check_response(requests.get(
+        f"{GRAPH_URL}/{page_id}",
+        params={"fields": "id,name", "access_token": token},
+        timeout=60,
+    ), "Facebook Page credential check")
+    print(f"[NAPOLEON LIVE VERIFY ROUTE] TikTok={channel_name}; Facebook={page.get('name', 'Page')}")
+    failed = False
+    for entry in due:
+        content_id = str(entry["content_id"])
+        try:
+            post_id = str((entry.get("tiktok") or {}).get("post_id") or "")
+            if post_id:
+                status = query_buffer_post(org_id, channel_id, post_id)
+                if status:
+                    state = str(status.get("status") or "").lower()
+                    entry["tiktok"]["verification"] = status
+                    entry["tiktok"]["status"] = state
+                    entry["tiktok"]["verified_at_utc"] = iso_z(now)
+                    print(f"[NAPOLEON TIKTOK LIVE VERIFY] content={content_id} status={state} link={status.get('externalLink')}")
+                    failed = failed or state == "error"
+                else:
+                    raise RuntimeError(f"Buffer post {post_id} was not returned")
+        except Exception as exc:
+            entry.setdefault("verification_warnings", []).append({"platform": "tiktok", "at_utc": iso_z(now), "message": str(exc)[:500]})
+            print(f"[NAPOLEON TIKTOK LIVE VERIFY WARN] content={content_id} {exc}")
+            failed = True
+        try:
+            video_id = str((entry.get("facebook") or {}).get("video_id") or "")
+            if video_id:
+                status = query_facebook_reel(video_id)
+                publishing = ((status.get("status") or {}).get("publishing_phase") or {})
+                state = str(publishing.get("publish_status") or entry["facebook"].get("status") or "").lower()
+                entry["facebook"]["verification"] = status
+                entry["facebook"]["status"] = state
+                entry["facebook"]["verified_at_utc"] = iso_z(now)
+                permalink = status.get("permalink_url")
+                if permalink:
+                    entry["facebook"]["permalink_url"] = (
+                        str(permalink) if str(permalink).startswith("http")
+                        else f"https://www.facebook.com{permalink}"
+                    )
+                print(f"[NAPOLEON FACEBOOK LIVE VERIFY] content={content_id} status={state} link={entry['facebook'].get('permalink_url')}")
+                failed = failed or state == "error"
+        except Exception as exc:
+            entry.setdefault("verification_warnings", []).append({"platform": "facebook", "at_utc": iso_z(now), "message": str(exc)[:500]})
+            print(f"[NAPOLEON FACEBOOK LIVE VERIFY WARN] content={content_id} {exc}")
+            failed = True
+        entry["last_verified_at_utc"] = iso_z(now)
+    atomic_json(ledger_path, ledger)
+    if failed:
+        print("[NAPOLEON LIVE VERIFY] One or more platform states need attention.", file=sys.stderr)
+        return 1
+    print("[NAPOLEON LIVE VERIFY] Due platform states were reconciled successfully.")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--queue", default="napoleon_release_queue.json")
@@ -373,6 +445,7 @@ def main() -> int:
     parser.add_argument("--work-dir", default="")
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--verify-due", action="store_true", help="Reconcile released posts without creating content")
     args = parser.parse_args()
 
     queue_path = Path(args.queue)
@@ -380,6 +453,8 @@ def main() -> int:
     queue = load_json(queue_path)
     ledger = load_json(ledger_path, {"policy": "NAPOLEON Behind The Curtain daily distribution", "entries": {}})
     ledger.setdefault("entries", {})
+    if args.verify_due:
+        return verify_due_entries(ledger_path, ledger)
     item = select_item(queue, ledger, args.release_at)
     now = utc_now()
     release_at = validate_release(item, now)
