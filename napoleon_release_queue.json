@@ -12,7 +12,10 @@
     "first_release_at_utc": "2026-12-01T01:00:00Z",
     "first_release_at_algiers": "2026-12-01T02:00:00+01:00",
     "format": "V1-derived vertical 30-second historical Short",
-    "rejected_format": "V2"
+    "rejected_format": "V2",
+    "operating_system": "V41",
+    "format_role": "NAPOLEON is a V41 Shorts format, not an operating system",
+    "distribution_role": "Thin scheduling adapter only; V41 remains production authority"
   },
   "items": [
     {

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Unified NAPOLEON distributor for Behind The Curtain Shorts.
+"""V41 distribution adapter for Behind The Curtain NAPOLEON Shorts.
 
 One approved 30-second MP4 is scheduled to the isolated Behind The Curtain
 TikTok channel (through Buffer) and to the configured Facebook Page as a Reel.
 The platform-native schedulers receive the same UTC release instant.
 
-This file intentionally does not render content. Only pre-approved queue items
+V41 remains the operating and production system. NAPOLEON is only the Shorts format.
+This adapter intentionally does not render or replace V41 content. Only pre-approved queue items
 with fixed SHA-256 checksums are eligible for public distribution.
 """
 from __future__ import annotations
@@ -26,7 +27,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from supernova_core import assert_publish_unlocked
+from v41_publication_guard import assert_v41_napoleon_distribution
 
 UTC = dt.timezone.utc
 EASTERN = ZoneInfo("America/New_York")
@@ -143,7 +144,7 @@ def find_btc_tiktok_channel() -> tuple[str, str, str]:
 
 
 def schedule_tiktok(channel_id: str, asset_url: str, caption: str, release_at: dt.datetime) -> dict[str, Any]:
-    assert_publish_unlocked("TikTok NAPOLEON Buffer video schedule")
+    assert_v41_napoleon_distribution("tiktok")
     post_input = {
         "text": caption,
         "channelId": channel_id,
@@ -205,7 +206,7 @@ def facebook_credentials() -> tuple[str, str]:
 
 
 def schedule_facebook_reel(video_path: Path, title: str, description: str, release_at: dt.datetime) -> dict[str, Any]:
-    assert_publish_unlocked("Facebook Reel NAPOLEON schedule")
+    assert_v41_napoleon_distribution("facebook_reel")
     page_id, token = facebook_credentials()
     start = requests.post(
         f"{GRAPH_URL}/{page_id}/video_reels",

@@ -1,4 +1,4 @@
-name: NAPOLEON — Daily TikTok + Facebook
+name: V41 — Behind The Curtain NAPOLEON Daily
 
 on:
   schedule:
@@ -37,9 +37,9 @@ permissions:
   contents: write
 
 env:
-  NAPOLEON_JOB: "1"
-  NAPOLEON_PUBLISH_ENABLED: "1"
-  NAPOLEON_APPROVAL_TOKEN: "OWNER-APPROVED-NAPOLEON-BTC-DAILY-2026-12-01"
+  V41_NAPOLEON_JOB: "1"
+  V41_NAPOLEON_PUBLISH_ENABLED: "1"
+  V41_NAPOLEON_APPROVAL_TOKEN: "OWNER-APPROVED-V41-NAPOLEON-BTC-DAILY-2026-12-01"
   BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
   BUFFER_BTC_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_ID }}
   FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
@@ -47,7 +47,7 @@ env:
   FB_GRAPH_VERSION: "v24.0"
 
 concurrency:
-  group: napoleon-behind-the-curtain-daily
+  group: v41-napoleon-behind-the-curtain-daily
   cancel-in-progress: false
 
 jobs:
@@ -93,7 +93,7 @@ jobs:
           if [[ "${DRY_RUN_REQUESTED:-false}" == "true" ]]; then
             args+=(--dry-run)
           fi
-          python napoleon_daily_distributor.py "${args[@]}"
+          python v41_napoleon_distributor.py "${args[@]}"
 
       - name: Persist idempotency ledger
         if: always()
@@ -140,7 +140,7 @@ jobs:
 
       - name: Reconcile platform status and live links
         run: |
-          python napoleon_daily_distributor.py \
+          python v41_napoleon_distributor.py \
             --queue napoleon_release_queue.json \
             --ledger state/napoleon_distribution_ledger.json \
             --verify-due
