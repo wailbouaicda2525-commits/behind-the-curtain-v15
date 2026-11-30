@@ -57,8 +57,8 @@ jobs:
 
       - name: Install runtime
         run: |
-          python -m pip install --disable-pip-version-check requests
-          ffprobe -version | head -1
+          python -m pip install --disable-pip-version-check requests opencv-python-headless
+          command -v ffprobe >/dev/null && ffprobe -version | head -1 || echo "ffprobe unavailable; OpenCV QA fallback enabled"
 
       - name: Validate and distribute one queue item
         env:
