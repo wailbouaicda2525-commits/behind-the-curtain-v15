@@ -551,10 +551,14 @@ def main() -> int:
     grid_path = work / "V41_NAPOLEON_TIKTOK_PROFILE_GRID_PREVIEW.jpg"
     cv2.imwrite(str(cover_path), frame0, [cv2.IMWRITE_JPEG_QUALITY, 94])
     cv2.imwrite(str(grid_path), frame0[240:1680, :], [cv2.IMWRITE_JPEG_QUALITY, 94])
+    miniature_sha256 = sha256(cover_path)
     source_manifest["output_qa"] = {
         "duration_seconds": round(frames / fps, 3), "width": width, "height": height,
         "fps": fps, "frames": frames, "cover_path": str(cover_path),
         "profile_grid_preview_path": str(grid_path), "thumbnail_offset_ms": 0,
+        "miniature_sha256": miniature_sha256,
+        "miniature_unique_per_episode": True,
+        "visual_identity": "BTC DECLASSIFIED ARCHIVAL DOSSIER",
     }
     source_manifest_path.write_text(json.dumps(source_manifest, indent=2, ensure_ascii=False) + "\n")
     digest = sha256(output)
@@ -584,6 +588,10 @@ def main() -> int:
             "ai_generated_visuals": False,
             "source_manifest": str(source_manifest_path),
             "thumbnail_offset_ms": 0,
+            "cover_path": str(cover_path),
+            "miniature_sha256": miniature_sha256,
+            "miniature_unique_per_episode": True,
+            "visual_identity": "BTC DECLASSIFIED ARCHIVAL DOSSIER",
             "profile_grid_preview": str(grid_path),
             "authentic_archive": True,
             "synchronized_captions": True,
@@ -597,6 +605,9 @@ def main() -> int:
             "id": event["id"], "character": character_topic, "title": script["title"],
             "release_at_utc": release.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "duration_seconds": TOTAL, "source_only_visuals": True,
+            "miniature_sha256": miniature_sha256,
+            "miniature_unique_per_episode": True,
+            "visual_identity": "BTC DECLASSIFIED ARCHIVAL DOSSIER",
         },
     }
     plan_path.write_text(json.dumps({"created": True, "item": item}, indent=2, ensure_ascii=False) + "\n")

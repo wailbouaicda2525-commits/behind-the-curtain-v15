@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,7 @@ from pathlib import Path
 import cv2
 
 from tiktok_buffer_v21 import find_btc_tiktok_channel, publish_to_buffer, _wait_buffer_sent
+from publisher_facebook_v21 import fb_is_configured, upload_fb_reel
 
 UTC = dt.timezone.utc
 CONFIRM = "PUBLISH_V41_NAPOLEON_CHARACTER_60S_NOW"
@@ -19,6 +21,14 @@ APPROVAL = "OWNER-APPROVED-V41-NAPOLEON-CHARACTER-60S-2026-11-30"
 
 def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def assert_authorized(confirm: str) -> None:
@@ -76,6 +86,20 @@ def main() -> int:
 
     assert_authorized(args.confirm)
     item, video, media_qa = validate_plan(load_json(Path(args.plan)))
+    qa = item.get("qa") or {}
+    cover_path = Path(str(qa.get("cover_path") or ""))
+    if not cover_path.exists():
+        raise RuntimeError("V41 episode miniature is missing")
+    miniature_sha256 = sha256_file(cover_path)
+    if miniature_sha256 != str(qa.get("miniature_sha256") or ""):
+        raise RuntimeError("V41 episode miniature digest does not match its render plan")
+    history_path = Path(args.history)
+    history = load_json(history_path) if history_path.exists() else []
+    reused = next((row for row in history if str(row.get("miniature_sha256") or "") == miniature_sha256), None)
+    if reused:
+        raise RuntimeError(
+            f"[MINIATURE UNIQUENESS] Reused BTC cover blocked; already assigned to {reused.get('id')}"
+        )
     channel_id, channel_name = find_btc_tiktok_channel()
     if not args.publish_now and args.delay_minutes < 10:
         raise RuntimeError("Scheduled V41 publication needs at least 10 minutes lead time")
@@ -103,6 +127,10 @@ def main() -> int:
         "external_link": verified.get("externalLink"),
         **media_qa,
         "thumbnail_offset_ms": 0,
+        "miniature_sha256": miniature_sha256,
+        "miniature_unique": True,
+        "visual_identity": "BTC DECLASSIFIED ARCHIVAL DOSSIER",
+        "social_slot": os.environ.get("SOCIAL_SLOT", "").strip(),
         "source_only_visuals": True,
         "ai_generated_visuals": False,
         "verified_at_utc": now.isoformat(),
@@ -111,8 +139,6 @@ def main() -> int:
     receipt_path.parent.mkdir(parents=True, exist_ok=True)
     receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    history_path = Path(args.history)
-    history = load_json(history_path) if history_path.exists() else []
     if any(str(row.get("buffer_post_id")) == accepted["post_id"] for row in history):
         raise RuntimeError("Duplicate Buffer post id detected in V41 character history")
     history.append({
@@ -121,9 +147,32 @@ def main() -> int:
         "status": final_status,
         "due_at": accepted.get("due_at"),
         "external_link": verified.get("externalLink"),
+        "social_slot": os.environ.get("SOCIAL_SLOT", "").strip(),
         "accepted_at_utc": now.isoformat(),
     })
+    # Persist the accepted TikTok write before attempting Facebook so a partial
+    # platform outage can never cause a duplicate TikTok retry.
+    history_path.parent.mkdir(parents=True, exist_ok=True)
     history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    crosspost = os.environ.get("SOCIAL_CROSSPOST_FACEBOOK", "0").strip().lower() in {"1", "true", "yes", "on"}
+    if crosspost:
+        if not args.publish_now:
+            raise RuntimeError("Unified BTC Facebook cross-post requires immediate slot publication")
+        if not fb_is_configured():
+            raise RuntimeError("BTC Facebook credentials are missing")
+        fb_reel_id = upload_fb_reel(video, item["title"], str(item["caption"]), thumb_path=cover_path)
+        if not fb_reel_id:
+            raise RuntimeError("BTC Facebook Reel returned no id")
+        receipt["facebook_reel_id"] = str(fb_reel_id)
+        receipt["crossposted_same_asset"] = True
+        receipt["system"] = "V41 NAPOLEON unified TikTok + Facebook social episode"
+        history[-1]["facebook_reel_id"] = str(fb_reel_id)
+        history[-1]["crossposted_same_asset"] = True
+        history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"[BTC SOCIAL CROSS-POST LIVE] TikTok={accepted['post_id']} Facebook={fb_reel_id}", flush=True)
+
     print(f"[V41 NAPOLEON CHARACTER {final_status.upper()}] {json.dumps(receipt, ensure_ascii=False, sort_keys=True)}", flush=True)
     return 0
 

@@ -69,28 +69,8 @@ jobs:
               if os.environ.get('CONFIRM') != 'PUBLISH_V41_NAPOLEON_CHARACTER_60S_NOW':
                   raise SystemExit('Owner confirmation is missing or invalid')
               count, phase, delays = 1, 'owner replacement now', [0]
-          elif not scheduled_driver:
-              count, phase = 0, 'manual hold'
-          elif day <= 0:
-              count, phase = 0, 'day 0 already published manually'
-          elif 1 <= day <= 4:
-              # Day 0 was published manually; days 1-4 complete the five-day one/day stage.
-              windows = {
-                  1: (543, 573), 2: (753, 783), 3: (633, 663), 4: (843, 873),
-              }
-              lo, hi = windows[day]
-              count, delays = 1, [rng.randint(lo, hi)]
-              phase = f'five-day warm-up: one/day (remaining day {day}/4)'
           else:
-              if 5 <= day <= 8:
-                  count, phase, bases = 2, f'two videos/day stage ({day - 4}/4)', [643, 943]
-              elif 9 <= day <= 13:
-                  count, phase, bases = 3, f'three videos/day stage ({day - 8}/5)', [543, 753, 963]
-              else:
-                  count, phase, bases = 4, 'four videos/day permanent cruise', [528, 688, 848, 1008]
-              # Both channels derive the same day shift; channel-specific base windows stay separated.
-              day_shift = (-30, 0, 30)[today.toordinal() % 3]
-              delays = [base + day_shift + rng.randint(-7, 7) for base in bases]
+              count, phase = 0, 'LEGACY TIKTOK DRIVER DISABLED — unified social ramp owns all automatic slots'
           now = dt.datetime.now(dt.timezone.utc)
           targets = [now + dt.timedelta(minutes=value) for value in delays]
           planned_utc = ' | '.join(x.strftime('%Y-%m-%d %H:%M UTC') for x in targets) if count else 'no post'
