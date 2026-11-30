@@ -1,4 +1,15 @@
 {
   "policy": "NAPOLEON Behind The Curtain daily distribution",
-  "entries": {}
+  "entries": {
+    "napoleon-db-cooper-v1": {
+      "content_id": "napoleon-db-cooper-v1",
+      "title": "D.B. Cooper: The Hijacker Who Vanished",
+      "release_at_utc": "2026-12-01T01:00:00.000Z",
+      "asset_sha256": "a3b8100ca5f891c31582e023ead1d55ad40cf0d530ec8e2e5ac98cecf72216cd",
+      "last_error": {
+        "at_utc": "2026-11-30T09:25:41.000Z",
+        "message": "No module named 'cv2'"
+      }
+    }
+  }
 }
