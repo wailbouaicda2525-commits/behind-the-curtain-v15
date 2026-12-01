@@ -2,6 +2,11 @@ name: NAPOLEON reference-style pilot — preview only
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/reference_style_pilot.yml"
+      - "previews/napoleon_reference_style_pilot/build_pilot.py"
+      - "previews/napoleon_reference_style_pilot/pilot_content.json"
 
 permissions:
   contents: write
