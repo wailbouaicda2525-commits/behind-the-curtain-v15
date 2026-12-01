@@ -9,6 +9,11 @@ the "Sunny Day" clean cover (real image + thin frame + big name only) in exactly
 frame at 0.00 s and is posted with Buffer ``thumbnailOffset = 0`` (ms), so the
 profile grid shows the cover while viewers go straight into the live story and
 sound from second 0.  Facebook Reels keeps receiving the untouched master story.
+
+Second TikTok channel (owner, 2026-12-01): ``--tiktok-channel secondary`` publishes a NEW story
+(never a topic already used by the primary channel) to the second TikTok channel only, every
+4 hours at a random minute (``napoleon_channel2_schedule.py``).  It fails closed unless the owner
+switch + token and the Buffer channel id (``BUFFER_BTC_TIKTOK_CHANNEL_2_ID``) are provided.
 """
 from __future__ import annotations
 
@@ -22,7 +27,7 @@ from pathlib import Path
 import cv2
 
 from publisher_facebook_v21 import fb_is_configured, upload_fb_reel
-from tiktok_buffer_v21 import find_btc_tiktok_channel, publish_to_buffer, _wait_buffer_sent
+from tiktok_buffer_v21 import find_btc_tiktok_channel, publish_to_buffer, _wait_buffer_sent, _buffer_gql
 from tiktok_oneframe_cover import ONEFRAME_THUMBNAIL_OFFSET_MS, prepare_tiktok_oneframe_asset
 
 UTC = dt.timezone.utc
@@ -34,6 +39,12 @@ LEGACY_APPROVAL = "OWNER-APPROVED-V41-NAPOLEON-CHARACTER-60S-2026-11-30"
 ONEFRAME_ENABLED_ENV = "V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_ENABLED"
 ONEFRAME_APPROVAL_TOKEN_ENV = "V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_APPROVAL_TOKEN"
 ONEFRAME_APPROVAL = "OWNER-APPROVED-TIKTOK-ONEFRAME-CLEAN-COVER-2026-12-01"
+# Second TikTok channel (owner, 2026-12-01): a different story every 4 hours at a random minute.
+CHANNEL2_ENABLED_ENV = "V41_NAPOLEON_TIKTOK_CHANNEL2_ENABLED"
+CHANNEL2_APPROVAL_TOKEN_ENV = "V41_NAPOLEON_TIKTOK_CHANNEL2_APPROVAL_TOKEN"
+CHANNEL2_APPROVAL = "OWNER-APPROVED-SECOND-TIKTOK-CHANNEL-2026-12-01"
+CHANNEL2_ID_ENV = "BUFFER_BTC_TIKTOK_CHANNEL_2_ID"
+EXCLUDED_TIKTOK_IDS = {"6b09cf518541f09ecbc5d3b2"}  # never @lastmapstanding
 
 
 def load_json(path: Path):
@@ -150,10 +161,64 @@ def validate_plan(plan: dict) -> tuple[dict, Path, dict]:
     return item, video, media_qa
 
 
-def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path: Path, receipt_path: Path) -> int:
+def channel2_authorized() -> bool:
+    """Owner switch + token for the SECOND TikTok channel (fails closed)."""
+    return (
+        os.environ.get(CHANNEL2_ENABLED_ENV, "").strip() == "1"
+        and os.environ.get(CHANNEL2_APPROVAL_TOKEN_ENV, "").strip() == CHANNEL2_APPROVAL
+    )
+
+
+def _verify_buffer_tiktok_channel(channel_id: str) -> str:
+    """Confirm through Buffer that the id is a connected TikTok channel; return its display name."""
+    org_data = _buffer_gql("query { account { organizations { id name } } }")
+    for org in ((org_data.get("account") or {}).get("organizations")) or []:
+        channels = _buffer_gql(
+            """
+            query ChannelCheck($orgId: OrganizationId!) {
+              channels(input: { organizationId: $orgId }) { id name displayName service isDisconnected }
+            }
+            """,
+            {"orgId": org["id"]},
+        ).get("channels") or []
+        for channel in channels:
+            if str(channel.get("id")) != str(channel_id):
+                continue
+            if str(channel.get("service", "")).lower() != "tiktok" or channel.get("isDisconnected"):
+                raise RuntimeError(f"Configured second TikTok channel {channel_id} is not a connected TikTok channel")
+            return str(channel.get("displayName") or channel.get("name") or "Behind The Curtain 2")
+    raise RuntimeError(f"Configured second TikTok channel {channel_id} was not found in Buffer")
+
+
+def resolve_tiktok_channel(which: str = "primary") -> tuple[str, str]:
+    """Return (channel_id, display_name) for the primary or the second TikTok channel."""
+    which = str(which or "primary").strip().lower()
+    if which == "primary":
+        channel_id, channel_name = find_btc_tiktok_channel()
+        if not channel_id:
+            raise RuntimeError("Behind The Curtain TikTok channel is unavailable")
+        return channel_id, channel_name
+    if which != "secondary":
+        raise RuntimeError(f"Unknown TikTok channel selector: {which}")
+    if not channel2_authorized():
+        raise RuntimeError("Second TikTok channel publication approval is missing or invalid")
+    channel_id = os.environ.get(CHANNEL2_ID_ENV, "").strip()
+    if not channel_id:
+        raise RuntimeError(f"{CHANNEL2_ID_ENV} is not configured; the second TikTok channel stays blocked")
+    if channel_id in EXCLUDED_TIKTOK_IDS:
+        raise RuntimeError("Second TikTok channel id is on the permanent exclusion list")
+    primary_id, _primary_name = find_btc_tiktok_channel()
+    if primary_id and str(primary_id) == str(channel_id):
+        raise RuntimeError("Second TikTok channel must be a different channel than the primary one")
+    return channel_id, _verify_buffer_tiktok_channel(channel_id)
+
+
+def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path: Path, receipt_path: Path,
+                  tiktok_channel: str = "primary") -> int:
     assert_authorized(confirm)
     if not publish_now:
         raise RuntimeError("Unified TikTok/Facebook story publication must use the immediate social slot")
+    secondary = str(tiktok_channel or "primary").strip().lower() == "secondary"
     item, video, media_qa = validate_plan(load_json(plan_path))
     production_local_date = os.environ.get("NAPOLEON_VVS_LOCAL_DATE", "").strip()
     if production_local_date and (item.get("qa") or {}).get("production_system") != PRODUCTION_SYSTEM:
@@ -165,9 +230,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     if any(str(row.get("id") or "") == event_id for row in history):
         raise RuntimeError(f"Repeated BTC story blocked before publication: {event_id}")
 
-    channel_id, channel_name = find_btc_tiktok_channel()
-    if not channel_id:
-        raise RuntimeError("Behind The Curtain TikTok channel is unavailable")
+    channel_id, channel_name = resolve_tiktok_channel("secondary" if secondary else "primary")
+    platforms = ["tiktok"] if secondary else ["tiktok", "facebook_reels"]
 
     # TikTok-only one-frame clean cover (frame 0 at 0.00 s = 1/30 s, thumbnailOffset = 0 ms).
     # The master story itself stays miniature-free; Facebook receives it untouched.
@@ -177,6 +241,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         f"[NAPOLEON TIKTOK COVER] oneframe={oneframe_enabled} asset={tiktok_video.name} "
         f"thumbnail_offset_ms={thumbnail_offset_ms}", flush=True,
     )
+    print(f"[NAPOLEON TIKTOK ROUTE] channel={tiktok_channel} id={channel_id} name={channel_name} platforms={platforms}", flush=True)
     accepted = publish_to_buffer(
         channel_id,
         str(tiktok_video),
@@ -195,6 +260,9 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         **item["history_entry"],
         "production_system": PRODUCTION_SYSTEM,
         "production_local_date": production_local_date or now.astimezone(dt.timezone(dt.timedelta(hours=1))).date().isoformat(),
+        "platforms": platforms,
+        "tiktok_channel": "secondary" if secondary else "primary",
+        "tiktok_channel_id": channel_id,
         "buffer_post_id": accepted["post_id"],
         "tiktok_status": final_status,
         "tiktok_external_link": verified.get("externalLink"),
@@ -215,29 +283,38 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     history_path.parent.mkdir(parents=True, exist_ok=True)
     history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    if not fb_is_configured():
-        raise RuntimeError("BTC Facebook credentials are missing")
-    # No thumb_path: Facebook receives the untouched master Reel and chooses from video frames.
-    facebook_reel_id = upload_fb_reel(video, item["title"], str(item["caption"]), thumb_path=None)
-    if not facebook_reel_id:
-        raise RuntimeError("BTC Facebook Reel returned no id")
-    row["facebook_reel_id"] = str(facebook_reel_id)
-    row["facebook_status"] = "published"
-    # Same story on both platforms; with the one-frame cover the TikTok copy differs on frame 0 only.
-    row["crossposted_same_asset"] = not oneframe_enabled
+    facebook_reel_id = None
+    if secondary:
+        # The second channel is TikTok-only by owner policy: no Facebook surface.
+        row["facebook_status"] = "skipped_second_tiktok_channel"
+        row["crossposted_same_asset"] = False
+    else:
+        if not fb_is_configured():
+            raise RuntimeError("BTC Facebook credentials are missing")
+        # No thumb_path: Facebook receives the untouched master Reel and chooses from video frames.
+        facebook_reel_id = upload_fb_reel(video, item["title"], str(item["caption"]), thumb_path=None)
+        if not facebook_reel_id:
+            raise RuntimeError("BTC Facebook Reel returned no id")
+        row["facebook_reel_id"] = str(facebook_reel_id)
+        row["facebook_status"] = "published"
+        # Same story on both platforms; with the one-frame cover the TikTok copy differs on frame 0 only.
+        row["crossposted_same_asset"] = not oneframe_enabled
     history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     cover_report = (oneframe_report or {}).get("cover") or {}
     verification = (oneframe_report or {}).get("verification") or {}
     receipt = {
-        "system": "NAPOLEON VVS — four daily archive stories on TikTok + Facebook Reels",
+        "system": ("NAPOLEON VVS — second TikTok channel: a different story every 4 hours at a random minute"
+                   if secondary else "NAPOLEON VVS — four daily archive stories on TikTok + Facebook Reels"),
         "production_system": PRODUCTION_SYSTEM,
         "production_local_date": row["production_local_date"],
         "content_id": item["content_id"],
         "event_id": event_id,
         "story_topic": (item.get("qa") or {}).get("story_topic"),
         "title": item["title"],
-        "platforms": ["tiktok", "facebook_reels"],
+        "platforms": platforms,
+        "tiktok_channel": row["tiktok_channel"],
+        "tiktok_channel_id": channel_id,
         "character_profile": False,
         "custom_miniature": False,
         "tiktok_oneframe_cover": oneframe_enabled,
@@ -266,9 +343,9 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         "tiktok_status": final_status,
         "buffer_post_id": accepted["post_id"],
         "tiktok_external_link": verified.get("externalLink"),
-        "facebook_reel_id": str(facebook_reel_id),
-        "facebook_status": "published",
-        "crossposted_same_asset": not oneframe_enabled,
+        "facebook_reel_id": str(facebook_reel_id) if facebook_reel_id else None,
+        "facebook_status": row["facebook_status"],
+        "crossposted_same_asset": row["crossposted_same_asset"],
         "social_slot": os.environ.get("SOCIAL_SLOT", "").strip(),
         **media_qa,
         "verified_at_utc": dt.datetime.now(UTC).isoformat(),
@@ -276,8 +353,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     receipt_path.parent.mkdir(parents=True, exist_ok=True)
     receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(
-        f"[NAPOLEON VVS LIVE] TikTok={accepted['post_id']} "
-        f"Facebook={facebook_reel_id} topic={receipt['story_topic']}",
+        f"[NAPOLEON VVS LIVE] channel={row['tiktok_channel']} TikTok={accepted['post_id']} "
+        f"Facebook={facebook_reel_id or 'skipped'} topic={receipt['story_topic']}",
         flush=True,
     )
     return 0
@@ -290,10 +367,12 @@ def main() -> int:
     parser.add_argument("--publish-now", action="store_true")
     parser.add_argument("--history", default="state/v41_napoleon_story_history.json")
     parser.add_argument("--receipt", default="state/v41_napoleon_story_receipt.json")
+    parser.add_argument("--tiktok-channel", default="primary", choices=["primary", "secondary"],
+                        help="secondary = second TikTok channel only (no Facebook), owner-approved")
     args = parser.parse_args()
     return publish_story(
         Path(args.plan), args.confirm, args.publish_now,
-        Path(args.history), Path(args.receipt),
+        Path(args.history), Path(args.receipt), tiktok_channel=args.tiktok_channel,
     )
 
 

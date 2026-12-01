@@ -17,6 +17,10 @@ Autonomous **Tier-1 US / Anglosphere** Cold War, CIA/KGB, Nuclear Close Calls & 
   - QA fails closed unless the baked copy has the same frame count/duration, a byte-identical audio stream, frame 0 ≈ cover and the first live frame ≈ master. Evidence (`tiktok_oneframe_cover.png`, `tiktok_oneframe_proof.jpg`, `tiktok_oneframe_report.json`) is attached to the workflow run.
   - Owner switch: `V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_ENABLED=1` + `V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_APPROVAL_TOKEN=OWNER-APPROVED-TIKTOK-ONEFRAME-CLEAN-COVER-2026-12-01` (set in the workflow). Without them the legacy no-thumbnail request is kept.
   - Standalone: `python3 tiktok_oneframe_cover.py --plan /tmp/napoleon_vvs_eu-2030/plan.json` or `--video story.mp4 --name "EAST BERLIN" --photo archive.jpg`.
+- **Second TikTok channel — a NEW story every 4 hours at a random minute (`napoleon_vvs_channel2.yml`):**
+  Build anchors `0 3,7,11,15,19,23 * * *` UTC; each run builds a story that **neither channel has used** (`--exclude-history`), waits until `anchor + random(70..135 min)` (`napoleon_channel2_schedule.py`, `SystemRandom`, never the same clock minute as the last 12 posts, every window ≥ 30 min away from channel 1's fixed slots) and publishes to the **second TikTok channel only** (`--tiktok-channel secondary`, no Facebook). Publish windows (UTC → US Eastern): 04:10–05:15 → 23:10–00:15 · 08:10–09:15 → 03:10–04:15 (EU morning) · 12:10–13:15 → 07:10–08:15 · 16:10–16:50 → 11:10–11:50 · 20:10–21:15 → 15:10–16:15 (4 PM peak) · 00:10–00:55 → 19:10–19:55 (evening prime). The same one-frame clean cover is applied.
+  - Fails closed without `V41_NAPOLEON_TIKTOK_CHANNEL2_ENABLED=1` + `V41_NAPOLEON_TIKTOK_CHANNEL2_APPROVAL_TOKEN=OWNER-APPROVED-SECOND-TIKTOK-CHANNEL-2026-12-01` **and** the Buffer channel id secret `BUFFER_BTC_TIKTOK_CHANNEL_2_ID` (must differ from channel 1, must be a connected TikTok channel in Buffer, never `@lastmapstanding`). Find the id with `python3 buffer_list_tiktok_channels.py`.
+  - State: `state/napoleon_vvs_history_ch2.json`, `state/napoleon_vvs_ch2_receipt.json`, `state/napoleon_vvs_ch2_source_manifest_last.json`.
 
 ## Required GitHub Secrets (`Settings → Secrets and variables → Actions`)
 | Secret | Required | Description |
@@ -28,6 +32,10 @@ Autonomous **Tier-1 US / Anglosphere** Cold War, CIA/KGB, Nuclear Close Calls & 
 | `GROQ_API_KEY` | Optional | Free backup key from `console.groq.com` (`llama-3.3-70b-versatile`) |
 | `TELEGRAM_BOT_TOKEN` | Optional | Telegram bot alerts when each Short / Documentary goes live |
 | `TELEGRAM_CHAT_ID` | Optional | Your Telegram chat ID |
+| `BUFFER_API_KEY` | TikTok / Reels | Buffer API key (GraphQL) used by the NAPOLEON VVS TikTok publishers |
+| `BUFFER_BTC_TIKTOK_CHANNEL_ID` | TikTok | Buffer id of the **first** Behind The Curtain TikTok channel (channel 1) |
+| `BUFFER_BTC_TIKTOK_CHANNEL_2_ID` | TikTok channel 2 | Buffer id of the **second** TikTok channel — `napoleon_vvs_channel2.yml` fails closed without it (`python3 buffer_list_tiktok_channels.py` lists the ids) |
+| `FB_PAGE_ID` / `FB_PAGE_ACCESS_TOKEN` | Facebook Reels | Page credentials for the Reels cross-post (channel 1 only) |
 
 ## Important Quota & Free Minutes Setup
 1. **Separate Free Google Cloud Project ($0):** Peak day uses `4 × 1,600 + 1,650 = 8,050 / 10,000` free YouTube Data API v3 units. Always keep **Behind The Curtain** and **The Daily Archive** on **2 separate FREE Google Cloud Projects** so each channel gets its own full `10,000 units/day`!

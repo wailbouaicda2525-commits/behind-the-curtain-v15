@@ -533,6 +533,8 @@ def main() -> int:
     parser.add_argument("--queue", default="napoleon_release_queue.json")
     parser.add_argument("--ledger", default="state/napoleon_distribution_ledger.json")
     parser.add_argument("--history", default="state/v41_napoleon_short_history.json")
+    parser.add_argument("--exclude-history", default="",
+                        help="Other channels' history files (comma-separated): their story ids are never reused here")
     parser.add_argument("--work-dir", default="/tmp/v41_napoleon_short")
     parser.add_argument("--plan-out", default="/tmp/v41_napoleon_short/plan.json")
     parser.add_argument("--topic", default="")
@@ -558,6 +560,15 @@ def main() -> int:
     history_path = Path(args.history)
     existing_history = json.loads(history_path.read_text()) if history_path.exists() else []
     used_ids = {str(x.get("id")) for x in existing_history}
+    # Duplicate-content guard between the two TikTok channels: a story already
+    # published on another channel is never produced again here.
+    other_channel_ids: set[str] = set()
+    for raw_path in str(args.exclude_history or "").split(","):
+        other_path = Path(raw_path.strip())
+        if raw_path.strip() and other_path.exists():
+            other_channel_ids |= {str(x.get("id")) for x in json.loads(other_path.read_text(encoding="utf-8"))}
+    if other_channel_ids:
+        print(f"[V41 CROSS-CHANNEL GUARD] {len(other_channel_ids)} story ids from other channels will never be reused.", flush=True)
 
     archival_videos: list[dict] = []
     if story_mode:
@@ -570,7 +581,7 @@ def main() -> int:
                 work_dir=str(work / "scout"),
                 channel_name="BEHIND THE CURTAIN",
                 topic_override=(args.topic or None),
-                excluded_ids=rejected_no_video,
+                excluded_ids=rejected_no_video | other_channel_ids,
             )
             subject_candidate = str(candidate.get("story_topic") or candidate.get("topic") or "").strip()
             if not subject_candidate or candidate.get("person_led") is not False:
@@ -616,8 +627,8 @@ def main() -> int:
             history_path.write_text(json.dumps(existing_history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         if event is None:
             raise RuntimeError("No unused non-person story had verified moving archival footage; refusing a photo-only Short")
-        if str(event.get("id")) in used_ids:
-            raise RuntimeError("V41 NAPOLEON story discovery returned a used story; refusing a repeat")
+        if str(event.get("id")) in used_ids or str(event.get("id")) in other_channel_ids:
+            raise RuntimeError("V41 NAPOLEON story discovery returned a story already used by this or another channel; refusing a repeat")
     else:
         if args.topic:
             character_topic = next((name for name in CHARACTER_TOPICS if norm(name) == norm(args.topic)), None)
