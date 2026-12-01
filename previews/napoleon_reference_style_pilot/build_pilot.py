@@ -123,13 +123,13 @@ SOURCES = {
         "context_class": "Dormitory — not a kommunalka",
     },
     "shared_kitchen": {
-        "path": str(ASSETS / "dzhalil_communal_kitchen.jpg"),
-        "label": "SHARED KITCHEN / MUSEUM RECONSTRUCTION / NOT A PERIOD PHOTOGRAPH",
+        "path": str(ASSETS / "dzhalil_apartment_corridor.jpg"),
+        "label": "KOMMUNAL FLAT / MUSEUM RECONSTRUCTION / NOT A PERIOD PHOTOGRAPH",
         "credit": "Engelberthumperdink / Wikimedia Commons",
         "license": "CC BY-SA 4.0",
-        "url": "https://commons.wikimedia.org/wiki/File:%D0%A1ommunal_kitchen,_Dzhalil_museum_apartment_(2021-05-18)_07.jpg",
-        "original_url": COMMONS_FILE + "%D0%A1ommunal_kitchen%2C_Dzhalil_museum_apartment_%282021-05-18%29_07.jpg",
-        "period_status": "Communal kitchen with stove in the Musa Dzhalil museum apartment, Kazan; furnished from family memories and photographed in 2021 — a reconstruction, not a period photograph",
+        "url": "https://commons.wikimedia.org/wiki/File:Museum_apartment_of_Musa_Dzhalil_(2021-05-18)_16.jpg",
+        "original_url": COMMONS_FILE + "Museum_apartment_of_Musa_Dzhalil_%282021-05-18%29_16.jpg",
+        "period_status": "Corridor of the Musa Dzhalil museum apartment, Kazan, furnished from family memories and photographed in 2021 — a reconstruction, not a period photograph",
         "context_class": "Kommunalka — museum reconstruction",
     },
     "dorogomilovo": {
