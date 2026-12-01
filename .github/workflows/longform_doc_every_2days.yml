@@ -14,7 +14,12 @@ on:
         default: ""
         type: string
       chapters:
-        description: "0 = adaptive 12–60 min; otherwise 7–21 chapters"
+        description: "0 = automatic; forced count must fit 60–105 second chapters"
+        required: false
+        default: "0"
+        type: string
+      target_minutes:
+        description: "Exact target runtime from 10 to 60 minutes; 0 = adaptive"
         required: false
         default: "0"
         type: string
@@ -49,7 +54,7 @@ concurrency:
 
 jobs:
   build-and-schedule:
-    name: Build 12–60 min documentary and schedule YouTube at 20:00 US Eastern
+    name: Build 10–60 min documentary and schedule YouTube at 20:00 US Eastern
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -80,11 +85,13 @@ jobs:
         env:
           DRY_RUN: ${{ inputs.dry_run || false }}
           TARGET_CHAPTERS: ${{ inputs.chapters || '0' }}
+          TARGET_MINUTES: ${{ inputs.target_minutes || '0' }}
         run: |
           set -euo pipefail
           args=(
             --topic "${{ inputs.topic || '' }}"
             --chapters "${{ inputs.chapters || '0' }}"
+            --target-minutes "${{ inputs.target_minutes || '0' }}"
             --work-dir /tmp/v41_napoleon_longform
           )
           if [[ "${DRY_RUN}" == "true" ]]; then

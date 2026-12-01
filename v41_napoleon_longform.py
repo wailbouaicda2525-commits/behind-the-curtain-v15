@@ -1,7 +1,7 @@
 """V41 NAPOLEON 16:9 adaptive documentary engine for Behind The Curtain.
 
 Produces one English, archive-first, caption-synchronized historical documentary
-from 12 to 60 minutes. NAPOLEON PREMIUM builds sentence-aware 10–15 second visual
+from 10 to 60 minutes. NAPOLEON PREMIUM builds sentence-aware 10–15 second visual
 beats from the narration, retrieves sourced contextual stills when needed, and
 renders them with a contemporary editorial design system. YouTube is the only
 publication surface for this long-form profile.
@@ -37,11 +37,15 @@ from voice_engine_v15 import synthesize_voice_v15, mix_cinema_audio_v15
 from video_scout_v20 import scout_real_videos_v20
 from v41_youtube_longform_uploader import upload_documentary, next_20_eastern
 from v41_napoleon_ai_thumbnail import generate_napoleon_ai_thumbnail
-from v41_napoleon_longform_renderer import (
-    render_v41_napoleon_book_interstitial,
-    render_v41_napoleon_longform_chapter,
-)
+from v41_napoleon_longform_renderer import render_v41_napoleon_longform_chapter
 from v41_napoleon_visual_director import prepare_visual_beats
+from v41_napoleon_runtime import (
+    RuntimeBudgetError,
+    build_runtime_budget,
+    conform_audio_to_wav,
+    require_safe_tempo,
+    validate_script_word_budget,
+)
 
 SSL_CTX = ssl.create_default_context()
 UA = "UnsealedArchivesV41/NAPOLEON-16X9 (https://youtube.com/@behindthecurtainworld)"
@@ -119,7 +123,7 @@ Return ONLY valid JSON:
 CHAPTER_SYSTEM_PROMPT_V20 = """You are writing ONE deep narrative chapter of a premium editorial history documentary with sourced, narration-led visuals.
 RULES:
 1. STRICTLY factual and grounded in the provided verified historical dossier. Plain spoken English ONLY inside narration (NO brackets, NO stage directions, NO markdown, NO hashtags). NEVER invent quotations, dialogue, thoughts, weather, sensory details or documents absent from the dossier.
-2. Write 345 to 405 spoken words (~2.3 to 2.6 minutes spoken!) with vivid but restrained investigative storytelling, exact dates, real names, real numbers, human tension, and a smooth transition into the next chapter.
+2. Obey the exact SPOKEN WORD BUDGET supplied with this chapter. The runtime is planned before narration: normally 60–105 seconds per chapter. Use vivid but restrained investigative storytelling, exact dates, real names, real numbers, human tension, and a smooth transition into the next chapter. Never pad merely to hit a word count.
 3. IF THIS IS CHAPTER 1 (OPENING CHAPTER): NEVER start with "Welcome", "In history", "On this day", or dry background! Open on a specific documented moment, place or human detail, establish a genuine historical question, then widen naturally into context. Avoid melodramatic doom and generic open-loop clichés.
 4. Give the picture editor natural visual anchors throughout the prose: named people, specific places, physical objects, vehicles, letters, reports, maps and verified figures. Every few sentences should contain a concrete anchor supported by the dossier, but NEVER mention camera directions or what image to display.
 5. Return ONLY valid JSON matching this EXACT schema:
@@ -129,7 +133,7 @@ RULES:
   "hook_sub": "SHORT CONTEXT LINE <= 32 chars (ALL CAPS)",
   "hook_teaser": "CURIOSITY OPEN-LOOP STRIP <= 40 chars (ALL CAPS)",
   "newspaper_headline": "DRAMATIC 4-6 WORD ARCHIVE HEADLINE (ALL CAPS)",
-  "narration": "345-405 word deeply engaging, richly detailed factual chapter narration in plain spoken English (vivid storytelling, zero filler).",
+  "narration": "Deeply engaging factual chapter narration inside the exact spoken-word budget supplied in the user prompt; plain spoken English, vivid storytelling, zero filler.",
   "polaroid_caption": "ARCHIVAL EVIDENCE CAPTION <= 42 chars (ALL CAPS)",
   "stamp_line1": "1-2 WORD RED STAMP (ALL CAPS)",
   "stamp_line2": "SHORT SUB-STAMP <= 22 chars (ALL CAPS)",
@@ -201,31 +205,11 @@ def _fetch_linked_titles(wiki_title, limit=10):
         return []
 
 
-def compute_adaptive_chapters(sections, forced_chapters=0):
-    """Select 7–21 chapters from verified topic depth for a 12–60 minute film.
-
-    Twenty-one is the hard ceiling: slower 405-word chapters still leave room for
-    the midroll and final outro without crossing the one-hour publication limit.
-    """
-    if forced_chapters:
-        return max(7, min(21, int(forced_chapters)))
-    total_chars = sum(len(b) for _, b in sections)
-    n_sec = len(sections)
-    if total_chars >= 60000 and n_sec >= 16:
-        return 21  # ~50–57 min flagship investigation
-    if total_chars >= 48000 and n_sec >= 14:
-        return 19  # ~45–52 min deep dossier
-    if total_chars >= 34000 and n_sec >= 10:
-        return 16  # ~38–45 min
-    if total_chars >= 27000 and n_sec >= 9:
-        return 14  # ~33–39 min
-    if total_chars >= 20000 and n_sec >= 7:
-        return 11  # ~26–31 min
-    if total_chars >= 14000 and n_sec >= 6:
-        return 9   # ~22–26 min
-    if total_chars >= 8000:
-        return 7   # ~17–20 min
-    return 7       # ~12–20 min focused documentary
+def compute_adaptive_chapters(sections, forced_chapters=0, target_seconds=None):
+    """Derive chapter count from a 10–60 minute runtime and 60–105 s chapters."""
+    return build_runtime_budget(
+        sections, forced_chapters=forced_chapters, target_seconds=target_seconds,
+    )["chapter_count"]
 
 
 def write_v41_source_ledger(clips, path, dossier):
@@ -251,7 +235,7 @@ def write_v41_source_ledger(clips, path, dossier):
     json.dump(payload, open(path, "w"), indent=2)
 
 
-def scout_deep_documentary_v20(cfg, topic_override=None, forced_chapters=0, history_path="state/longform_log.json", work_dir="/tmp/v41_napoleon_longform"):
+def scout_deep_documentary_v20(cfg, topic_override=None, forced_chapters=0, history_path="state/longform_log.json", work_dir="/tmp/v41_napoleon_longform", target_seconds=None):
     os.makedirs(work_dir, exist_ok=True)
     used_ids = set()
     if os.path.exists(history_path):
@@ -302,7 +286,10 @@ def scout_deep_documentary_v20(cfg, topic_override=None, forced_chapters=0, hist
     if "lat" in coords and "lon" in coords:
         lat, lon = float(coords["lat"]), float(coords["lon"])
     sections = _fetch_full_wiki_sections(wiki_title)
-    target_chapters = compute_adaptive_chapters(sections, forced_chapters=forced_chapters)
+    runtime_budget = build_runtime_budget(
+        sections, forced_chapters=forced_chapters, target_seconds=target_seconds,
+    )
+    target_chapters = runtime_budget["chapter_count"]
 
     img_urls = []
     seen_keys = set()
@@ -317,24 +304,28 @@ def scout_deep_documentary_v20(cfg, topic_override=None, forced_chapters=0, hist
 
     src0 = (p_sum.get("originalimage") or {}).get("source") or (p_sum.get("thumbnail") or {}).get("source")
     _add_u(src0)
-    search_titles = [wiki_title] + _fetch_linked_titles(wiki_title, limit=8)
-    for u in fetch_extra_page_images(search_titles[:3], max_imgs=18):
-        _add_u(u)
-    if len(img_urls) < 28 and len(search_titles) > 3:
-        for u in fetch_extra_page_images(search_titles[3:7], max_imgs=18):
+    target_imgs = min(140, max(30, target_chapters * 3))
+    search_titles = [wiki_title] + _fetch_linked_titles(wiki_title, limit=16)
+    for start in range(0, len(search_titles), 4):
+        for u in fetch_extra_page_images(search_titles[start:start + 4], max_imgs=18):
             _add_u(u)
+        if len(img_urls) >= target_imgs * 2 or start >= 12:
+            break
 
     imgs_dir = os.path.join(work_dir, "images")
     if os.path.exists(imgs_dir):
         for fn in os.listdir(imgs_dir):
             os.remove(os.path.join(imgs_dir, fn))
-    target_imgs = min(44, max(26, target_chapters * 2 + 6))
     saved_image_records = download_clean_images(
         img_urls, imgs_dir, target_count=target_imgs, return_records=True,
     )
     saved_imgs = [row["path"] for row in saved_image_records]
-    if len(saved_imgs) < 4:
-        raise RuntimeError(f"Insufficient archival photos for deep documentary '{wiki_title}'")
+    minimum_images = min(target_imgs, max(16, target_chapters * 2))
+    if len(saved_imgs) < minimum_images:
+        raise RuntimeError(
+            f"Insufficient sourced images for {target_chapters} chapters: {len(saved_imgs)} found, "
+            f"{minimum_images} required. Refusing to stretch a tiny image pool across a long runtime."
+        )
 
     olat, olon, oname = _pick_origin_vector(lat, lon)
     dist_km = _haversine_km(olat, olon, lat, lon)
@@ -361,6 +352,7 @@ def scout_deep_documentary_v20(cfg, topic_override=None, forced_chapters=0, hist
         "summary": summary_text,
         "sections": sections,
         "target_chapters": target_chapters,
+        "runtime_budget": runtime_budget,
         "total_dossier_chars": total_chars,
         "location": loc_label.upper()[:30],
         "lat": round(lat, 4),
@@ -525,7 +517,8 @@ def _dedupe_chapter_titles_v20(chapters):
 
 
 def _fallback_adaptive_script_v20(dossier):
-    n_ch = dossier["target_chapters"]
+    budget = dossier.get("runtime_budget") or build_runtime_budget(dossier.get("sections") or [])
+    n_ch = budget["chapter_count"]
     buckets = _slice_dossier_into_buckets(dossier, n_ch)
     arc_names = [
         "The Opening Mystery", "Hidden Origins", "The Secret Blueprint", "Escalation",
@@ -535,18 +528,22 @@ def _fallback_adaptive_script_v20(dossier):
     ]
     chapters = []
     for i, slice_i in enumerate(buckets):
+        allocation = budget["chapters"][i]
         ch_head = slice_i[0][0] if slice_i[0][0] != "Introduction" else arc_names[i % len(arc_names)]
         ch_title = _trim_words(ch_head, 36)
         raw_txt = " ".join(s for _, s in slice_i)
         words = raw_txt.split()
-        if len(words) > 285:
-            raw_txt = " ".join(words[:280]).rsplit(".", 1)[0] + "."
+        if len(words) > allocation["word_maximum"]:
+            raw_txt = " ".join(words[:allocation["word_maximum"]]).rsplit(".", 1)[0] + "."
         if i == 0:
             narr = f"{dossier['hook_hint']}. {raw_txt}"
         elif i == n_ch - 1:
-            narr = f"{raw_txt} Subscribe to {dossier['channel_name'].title()} and unlock the full illustrated collector's edition using the link below."
+            narr = raw_txt
         else:
             narr = f"{raw_txt}"
+        narr_words = narr.split()
+        if len(narr_words) > allocation["word_maximum"]:
+            narr = " ".join(narr_words[:allocation["word_maximum"]]).rsplit(".", 1)[0] + "."
 
         num_m = re.search(r"(\$[\d,]+(?:\s*(?:million|billion))?|\b\d{1,3}(?:,\d{3})+\b|\b\d+\s*(?:miles|feet|hours|days|years|men|bombs|minutes)\b)", raw_txt, re.I)
         stat_b = num_m.group(1).upper()[:18] if num_m else str(dossier["year"])
@@ -591,10 +588,12 @@ def _fallback_adaptive_script_v20(dossier):
 
 
 def build_longform_script_v20(dossier):
-    n_ch = dossier["target_chapters"]
+    budget = dossier.get("runtime_budget") or build_runtime_budget(dossier.get("sections") or [])
+    n_ch = budget["chapter_count"]
     fb = _fallback_adaptive_script_v20(dossier)
     if not (os.environ.get("GROQ_API_KEY", "").strip() or os.environ.get("GEMINI_API_KEY", "").strip()):
         fb["provider"] = "v41-deterministic-fallback"
+        validate_script_word_budget(fb, budget)
         return fb
 
     sec_index = "\n".join(f"- {h}: {b[:220]}" for h, b in dossier["sections"][:18])
@@ -611,6 +610,7 @@ def build_longform_script_v20(dossier):
     bp, prov = _call_llm_json_v20(OUTLINE_SYSTEM_PROMPT_V20, outline_prompt, timeout=50)
     if not bp or not isinstance(bp.get("outline"), list) or len(bp["outline"]) < max(3, n_ch - 2):
         fb["provider"] = "v41-deterministic-fallback"
+        validate_script_word_budget(fb, budget)
         return fb
 
     outline = bp["outline"][:n_ch]
@@ -623,20 +623,40 @@ def build_longform_script_v20(dossier):
     for i in range(n_ch):
         slice_txt = " ".join(f"[{h}] {s}" for h, s in buckets[i])[:4200]
         ch_plan = outline[i]
+        allocation = budget["chapters"][i]
         ch_prompt = (
             f"{_v41_dir}\n"
             f"DOCUMENTARY TITLE: {bp.get('video_title', fb['video_title'])}\n"
             f"CHANNEL: {dossier['channel_name']} | SUBJECT: {dossier['wiki_title']} ({dossier['year']})\n"
             f"CHAPTER {i+1} OF {n_ch}: {ch_plan.get('chapter_title', fb['chapters'][i]['chapter_title'])}\n"
+            f"TARGET CHAPTER RUNTIME: {allocation['target_seconds']:.3f} seconds\n"
+            f"SPOKEN WORD BUDGET: {allocation['word_minimum']}–{allocation['word_maximum']} words; target {allocation['word_target']}\n"
             f"ANGLE: {ch_plan.get('focus', '')}\n"
             f"{'OPENING CHAPTER: Start immediately with an unforgettable cold-open hook!' if i == 0 else ''}"
-            f"{'FINAL CHAPTER: Deliver an unforgettable conclusion & mention our official illustrated book in the description.' if i == n_ch - 1 else 'End with a smooth investigative hook into the next chapter.'}\n"
+            f"{'FINAL CHAPTER: Deliver an unforgettable, self-contained conclusion.' if i == n_ch - 1 else 'End with a smooth investigative hook into the next chapter.'}\n"
             f"{('PREVIOUS CHAPTER ENDED WITH: ' + prev_closing) if prev_closing else ''}\n\n"
             f"VERIFIED ARCHIVAL FACTS FOR THIS CHAPTER:\n{slice_txt}"
         )
         ch_res, ch_prov = _call_llm_json_v20(CHAPTER_SYSTEM_PROMPT_V20, ch_prompt, timeout=50)
         fb_ch = fb["chapters"][i]
-        if ch_res and isinstance(ch_res, dict) and len(str(ch_res.get("narration", "")).split()) >= 110:
+
+        def _inside_word_budget(candidate):
+            if not isinstance(candidate, dict):
+                return False
+            count = len(str(candidate.get("narration") or "").split())
+            return allocation["word_minimum"] <= count <= allocation["word_maximum"]
+
+        if not _inside_word_budget(ch_res):
+            previous_count = len(str((ch_res or {}).get("narration") or "").split())
+            retry_prompt = ch_prompt + (
+                f"\nCRITICAL RUNTIME REVISION: the previous draft had {previous_count} words. "
+                f"Return a complete replacement with {allocation['word_minimum']}–{allocation['word_maximum']} words. "
+                "Do not acknowledge the instruction and do not return commentary."
+            )
+            retry_res, retry_prov = _call_llm_json_v20(CHAPTER_SYSTEM_PROMPT_V20, retry_prompt, timeout=50)
+            if _inside_word_budget(retry_res):
+                ch_res, ch_prov = retry_res, retry_prov or ch_prov
+        if _inside_word_budget(ch_res):
             for ck, cv in fb_ch.items():
                 if not ch_res.get(ck):
                     ch_res[ck] = cv
@@ -650,13 +670,6 @@ def build_longform_script_v20(dossier):
         time.sleep(0.9)
 
     final_chapters = _dedupe_chapter_titles_v20(final_chapters)
-    if final_chapters:
-        last_narr = str(final_chapters[-1].get("narration", "")).strip()
-        if "amazon" not in last_narr[-240:].lower():
-            closing_book = (
-                " If you want to continue through the archive, our illustrated collector's editions are linked in the description."
-            )
-            final_chapters[-1]["narration"] = (last_narr.rstrip() + closing_book).strip()
     res = {
         "video_title": _clean_doc_title_v20(bp.get("video_title") or fb["video_title"], year=dossier["year"], max_c=92),
         "thumb_white": _trim_words(bp.get("thumb_white") or fb["thumb_white"], 18).upper(),
@@ -676,7 +689,8 @@ def build_longform_script_v20(dossier):
         res["chapters"][0]["thumb_pill"] = res["thumb_pill"]
         res["chapters"][0]["hook_teaser"] = res["chapters"][0].get("hook_teaser") or res["thumb_teaser"]
     tot_w = sum(len(c["narration"].split()) for c in res["chapters"])
-    print(f"[V41 NAPOLEON 16:9 LONGFORM SCRIPT OK via {res['provider']}] '{res['video_title']}' | {n_ch} chapters | {tot_w} words (~{tot_w/150:.1f} min)")
+    validate_script_word_budget(res, budget)
+    print(f"[V41 NAPOLEON 16:9 LONGFORM SCRIPT OK via {res['provider']}] '{res['video_title']}' | {n_ch} chapters | {tot_w} words | target {budget['target_seconds'] / 60:.2f} min")
     return res
 
 
@@ -689,8 +703,8 @@ def _render_chapter_v20_job(job):
     idx, total_ch, ch, ch_ev, ch_videos, cfg, cdir = job
     os.makedirs(cdir, exist_ok=True)
     is_final = (idx == total_ch - 1)
-    # Show sleek non-intrusive floating mid-chapter Book Banner on Chapter 2 & Penultimate Chapter!
-    show_banner = (idx == 1) or (idx == max(2, total_ch - 2) and not is_final)
+    # Reference-matching long-form has no promotional banner or midroll.
+    show_banner = False
 
     voice_mp3 = os.path.join(cdir, "voice.mp3")
     audio_m4a = os.path.join(cdir, "audio.m4a")
@@ -700,12 +714,46 @@ def _render_chapter_v20_job(job):
         ch["narration"], voice_mp3,
         voice=cfg["voice"], rate=cfg.get("voice_rate", "+2%"), pitch=cfg.get("voice_pitch", "-2Hz"),
     )
-    # V41 gives the archive/title a two-second breath before narration begins.
+    # Conform measured narration to this chapter's exact frame allocation.
+    # Only ±6% pitch-preserving adjustment is safe; larger mismatches require a
+    # script rewrite instead of silently producing an over-length episode.
     speech_off = 2.0
     outro_len = 4.2 if is_final else 0.0
+    nonvoice_seconds = speech_off + (outro_len + 0.35 if is_final else 1.2)
+    target_chapter_seconds = float(ch.get("target_seconds") or 0.0)
+    target_voice_seconds = target_chapter_seconds - nonvoice_seconds
+    if target_voice_seconds < 30.0:
+        raise RuntimeBudgetError(f"Chapter {idx + 1} is missing a valid runtime allocation")
+    original_voice_mp3 = voice_mp3
+    tempo = v_dur / target_voice_seconds
+    require_safe_tempo(tempo, f"chapter {idx + 1} narration")
+    conformed_voice_wav = os.path.join(cdir, "voice_conformed.wav")
+    conformed_v_dur = conform_audio_to_wav(FFMPEG, voice_mp3, conformed_voice_wav, tempo)
+    time_scale = conformed_v_dur / v_dur
+    scaled_words = []
+    for word in words:
+        scaled = dict(word)
+        for key in ("s", "e", "t0", "t1", "start", "end"):
+            if key in scaled and scaled[key] is not None:
+                scaled[key] = float(scaled[key]) * time_scale
+        scaled_words.append(scaled)
+    words = scaled_words
+    voice_mp3 = conformed_voice_wav
+    v_dur = conformed_v_dur
     raw_d = speech_off + v_dur + (outro_len + 0.35 if is_final else 1.2)
-    # Snap strictly to exact 24fps frame boundary so audio & video match to 0.000ms across all chapters!
     tot_d = round(round(raw_d * 24) / 24.0, 4)
+    if abs(tot_d - target_chapter_seconds) > (1 / 24 + 0.02):
+        raise RuntimeBudgetError(
+            f"Chapter {idx + 1} measured {tot_d:.4f}s; allocated {target_chapter_seconds:.4f}s"
+        )
+    conformance = {
+        "chapter": idx + 1,
+        "target_seconds": target_chapter_seconds,
+        "raw_voice_seconds": round(v_dur / time_scale, 6),
+        "conformed_voice_seconds": round(v_dur, 6),
+        "tempo_ratio": round(tempo, 6),
+        "chapter_seconds": tot_d,
+    }
     # Build the picture edit from actual word timestamps before rendering. Each
     # beat carries its own query, sourced media and editorial layout.
     scene_plan = prepare_visual_beats(
@@ -728,14 +776,16 @@ def _render_chapter_v20_job(job):
         qa_out=os.path.join(cdir, "v41_napoleon_16x9_qa.jpg"), speech_off=speech_off,
         scene_plan=scene_plan,
     )
-    for tmpf in (voice_mp3, audio_m4a):
+    if abs(actual_d - target_chapter_seconds) > (1 / 24 + 0.02):
+        raise RuntimeBudgetError(f"Rendered chapter {idx + 1} drifted from its allocated runtime")
+    for tmpf in (original_voice_mp3, voice_mp3, audio_m4a):
         try:
             if os.path.exists(tmpf):
                 os.remove(tmpf)
         except Exception:
             pass
     gc.collect()
-    return idx, ch_mp4, actual_d, ch["chapter_title"], scene_plan
+    return idx, ch_mp4, actual_d, ch["chapter_title"], scene_plan, conformance
 
 
 def main():
@@ -744,7 +794,8 @@ def main():
         raise RuntimeError("V41 NAPOLEON 16:9 is locked to Behind The Curtain only")
     ap = argparse.ArgumentParser()
     ap.add_argument("--topic", default="", help="Optional specific topic override")
-    ap.add_argument("--chapters", type=int, default=0, help="0 = V41 auto-adaptive (7-21 chapters -> 12-60 min)")
+    ap.add_argument("--chapters", type=int, default=0, help="0 = automatic; forced count must fit the 60–105 s chapter policy")
+    ap.add_argument("--target-minutes", type=float, default=0, help="Exact target runtime, 10–60; 0 = derive from dossier depth")
     ap.add_argument("--workers", type=int, default=0, help="0 = auto parallel workers")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--work-dir", default="/tmp/v41_napoleon_longform_work")
@@ -752,9 +803,11 @@ def main():
 
     dry = args.dry_run or (os.environ.get("DRY_RUN", "false").lower() == "true")
     forced_ch = args.chapters or int(os.environ.get("TARGET_CHAPTERS", "0") or "0")
+    requested_minutes = args.target_minutes or float(os.environ.get("TARGET_MINUTES", "0") or "0")
+    target_seconds = requested_minutes * 60 if requested_minutes else None
     workers = args.workers if args.workers > 0 else min(3, max(1, (os.cpu_count() or 2) - 1))
     os.makedirs(args.work_dir, exist_ok=True)
-    print(f"=== {cfg['channel_name']} [V41 NAPOLEON PREMIUM 16:9 • 12-60 MIN] (workers={workers}, dry_run={dry}) ===")
+    print(f"=== {cfg['channel_name']} [V41 NAPOLEON PREMIUM 16:9 • 10-60 MIN] (workers={workers}, dry_run={dry}) ===")
     os.makedirs("state", exist_ok=True)
     json.dump({
         "system": "V41", "format": "NAPOLEON PREMIUM 16:9", "channel": cfg["channel_name"],
@@ -766,7 +819,8 @@ def main():
         "quality_priority": True,
         "video_encoding": {"preset": "fast", "crf": 17},
         "visual_timing": "sentence-aware 10–15 second narration beats",
-        "duration_policy_minutes": [12, 60], "chapter_policy": [7, 21], "publication": "YouTube only",
+        "duration_policy_minutes": [10, 60], "chapter_policy_seconds": [60, 105], "publication": "YouTube only",
+        "requested_target_minutes": requested_minutes or "adaptive",
         "target_time": "20:00 America/New_York", "dry_run": dry,
         "built_at_utc": datetime.now(timezone.utc).isoformat(),
     }, open("state/v41_longform_build_manifest.json", "w"), indent=2)
@@ -781,7 +835,11 @@ def main():
         except Exception:
             pass
     topic_override_eff = args.topic or None
-    dossier = scout_deep_documentary_v20(cfg, topic_override=topic_override_eff, forced_chapters=forced_ch, work_dir=args.work_dir)
+    dossier = scout_deep_documentary_v20(
+        cfg, topic_override=topic_override_eff, forced_chapters=forced_ch,
+        work_dir=args.work_dir, target_seconds=target_seconds,
+    )
+    runtime_budget = dossier["runtime_budget"]
     dossier["v41_directive"] = (
         "V41 NAPOLEON PREMIUM 16:9 — narration-led sourced visuals; factual, restrained English "
         "storytelling; contemporary editorial typography; quiet captions; exact media provenance; "
@@ -818,7 +876,12 @@ def main():
     jobs = []
     for idx, ch in enumerate(doc_script["chapters"]):
         cdir = os.path.join(args.work_dir, f"ch_{idx+1:02d}")
-        ch_imgs = [all_imgs[(idx * 2 + k) % n_imgs] for k in range(4)]
+        start_image = idx * 2
+        ch_imgs = all_imgs[start_image:start_image + 4]
+        if len(ch_imgs) < 4:
+            ch_imgs = all_imgs[-4:]
+        if len(ch_imgs) < 4:
+            raise RuntimeError(f"Chapter {idx + 1} does not have four sourced image candidates")
         ch_ev = dict(dossier)
         if _v41_ch_pool:
             _n_p = len(_v41_ch_pool)
@@ -841,19 +904,19 @@ def main():
         with ProcessPoolExecutor(max_workers=workers) as ex:
             futs = [ex.submit(_render_chapter_v20_job, j) for j in jobs]
             for fut in as_completed(futs):
-                idx, ch_mp4, actual_d, ch_title, scene_plan = fut.result()
-                results[idx] = (ch_mp4, actual_d, ch_title, scene_plan)
+                idx, ch_mp4, actual_d, ch_title, scene_plan, conformance = fut.result()
+                results[idx] = (ch_mp4, actual_d, ch_title, scene_plan, conformance)
                 print(f"  [CHAPTER DONE] {idx+1:02d}/{total_ch:02d} '{ch_title}' -> {actual_d:.1f}s")
     else:
         for j in jobs:
-            idx, ch_mp4, actual_d, ch_title, scene_plan = _render_chapter_v20_job(j)
-            results[idx] = (ch_mp4, actual_d, ch_title, scene_plan)
+            idx, ch_mp4, actual_d, ch_title, scene_plan, conformance = _render_chapter_v20_job(j)
+            results[idx] = (ch_mp4, actual_d, ch_title, scene_plan, conformance)
             print(f"  [CHAPTER DONE] {idx+1:02d}/{total_ch:02d} '{ch_title}' -> {actual_d:.1f}s")
 
     all_visual_assets = list(real_videos)
     visual_beat_count = 0
     source_film_beat_count = 0
-    for _chapter_path, _chapter_dur, _chapter_title, plan in results.values():
+    for _chapter_path, _chapter_dur, _chapter_title, plan, _conformance in results.values():
         visual_beat_count += len(plan)
         source_film_beat_count += sum(1 for beat in plan if (beat.get("primary") or {}).get("media_type") == "video")
         for beat in plan:
@@ -871,48 +934,33 @@ def main():
                 all_visual_assets.append(asset)
     write_v41_source_ledger(all_visual_assets, "state/v41_longform_source_ledger_last.json", dossier)
 
-    # 🔥 BUILD FULL-SCREEN NARRATED MID-ROLL 2-BOOK COMMERCIAL BREAK (inserted right at halfway mark!)
-    mid_idx = max(1, total_ch // 2)
-    ad_dir = os.path.join(args.work_dir, "midroll_book_ad")
-    os.makedirs(ad_dir, exist_ok=True)
-    ad_voice_txt = (
-        "Before we continue, our illustrated collector's editions, The Declassified Vault and History Unsealed, "
-        "bring together fifty hidden operations in one hundred seventy-two full-color pages. "
-        "Both are available through the Amazon links in the description. Now, back to the record."
-    )
-    ad_mp3 = os.path.join(ad_dir, "ad_voice.mp3")
-    ad_mp4 = os.path.join(ad_dir, "midroll_2book_commercial.mp4")
-    ad_vdur, _ = synthesize_voice_v15(ad_voice_txt, ad_mp3, voice=cfg["voice"], rate="+2%", pitch="-1Hz")
-    ad_actual_d = render_v41_napoleon_book_interstitial(
-        os.path.join("assets", "book1_cover.png"), os.path.join("assets", "book2_cover.png"),
-        ad_mp3, ad_vdur, ad_mp4,
-    )
-
     # V41 NAPOLEON 16:9 opens directly on authentic archive at frame zero.
     chapter_mp4s, chapter_lines, srt_segments = [], [], []
     cursor_t = 0.0
 
     # 🔥 ASSEMBLE MASTER MP4 + EXACT CLICKABLE YOUTUBE TIMELINE CHAPTERS (00:00 FORMAT!)
     for idx in range(total_ch):
-        if idx == mid_idx:
-            chapter_mp4s.append(ad_mp4)
-            chapter_lines.append(f"{fmt_ts(cursor_t)} Official Illustrated Collector's Books (Available Now on Amazon)")
-            cursor_t += ad_actual_d
-        ch_mp4, actual_d, ch_title, _scene_plan = results[idx]
+        ch_mp4, actual_d, ch_title, _scene_plan, _conformance = results[idx]
         chapter_mp4s.append(ch_mp4)
         chapter_lines.append(f"{fmt_ts(cursor_t)} {ch_title}")
         srt_segments.append((cursor_t, cursor_t + actual_d, doc_script["chapters"][idx].get("narration", ch_title)))
         cursor_t += actual_d
 
-    if not (12 * 60 <= cursor_t <= 60 * 60):
-        raise RuntimeError(f"[V41 LONGFORM QA] Runtime {cursor_t:.1f}s is outside the approved 12–60 minute range")
+    target_master_seconds = float(runtime_budget["target_seconds"])
+    if abs(cursor_t - target_master_seconds) > 0.15:
+        raise RuntimeBudgetError(
+            f"Planned master runtime {cursor_t:.3f}s differs from target {target_master_seconds:.3f}s"
+        )
     json.dump({
         "system": "V41",
         "format": "NAPOLEON 16:9",
         "channel": "Behind The Curtain",
         "subject": dossier.get("wiki_title"),
         "duration_seconds": round(cursor_t, 3),
-        "duration_policy_minutes": [12, 60],
+        "target_duration_seconds": target_master_seconds,
+        "duration_policy_minutes": [10, 60],
+        "runtime_budget": runtime_budget,
+        "chapter_runtime_conformance": [results[index][4] for index in sorted(results)],
         "chapters": total_ch,
         "resolution": "1920x1080",
         "fps": 24,
@@ -930,7 +978,8 @@ def main():
         "ai_thumbnail_required": True,
         "inside_video_ai_reconstruction": False,
         "v2_treatment_used": False,
-        "qa": "pass",
+        "book_midroll": False,
+        "qa": "pending_master_probe",
     }, open("state/v41_longform_qa_last.json", "w"), indent=2)
 
     concat_txt = os.path.join(args.work_dir, "concat.txt")
@@ -943,9 +992,31 @@ def main():
         FFMPEG, "-y", "-f", "concat", "-safe", "0", "-i", concat_txt,
         "-c:v", "copy",
         "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
-        "-af", "aresample=async=1:first_pts=0,loudnorm=I=-14:TP=-1.5:LRA=11",
+        "-af", "aresample=async=1:first_pts=0,loudnorm=I=-15.7:TP=-2.3:LRA=5",
         "-movflags", "+faststart", master_mp4,
     ], check=True)
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        raise RuntimeError("FFprobe is required to verify the actual master runtime before publication")
+    master_duration = float(subprocess.check_output([
+        ffprobe, "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", master_mp4,
+    ], text=True).strip())
+    if abs(master_duration - target_master_seconds) > 0.25:
+        raise RuntimeBudgetError(
+            f"Muxed master is {master_duration:.3f}s; target is {target_master_seconds:.3f}s. Publication blocked."
+        )
+    qa_path = "state/v41_longform_qa_last.json"
+    qa_report = json.load(open(qa_path))
+    qa_report.update({
+        "qa": "pass",
+        "duration_seconds": round(master_duration, 3),
+        "planned_duration_seconds": round(cursor_t, 3),
+        "master_runtime_error_seconds": round(master_duration - target_master_seconds, 6),
+        "master_probe_verified": True,
+    })
+    json.dump(qa_report, open(qa_path, "w"), indent=2)
+    cursor_t = master_duration
 
     # UNIQUE AI CINEMATIC KEY ART is required for every NAPOLEON episode.
     # AI belongs to YouTube packaging only: the documentary picture edit remains

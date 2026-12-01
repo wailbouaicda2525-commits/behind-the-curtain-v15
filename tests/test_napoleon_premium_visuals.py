@@ -137,16 +137,21 @@ class NarrationVisualDirectorTests(unittest.TestCase):
 
 
 class RuntimePolicyTests(unittest.TestCase):
-    def test_adaptive_chapters_are_capped_for_twelve_to_sixty_minutes(self):
+    def test_adaptive_chapters_fit_ten_to_sixty_minute_runtime_budgets(self):
         from v41_napoleon_longform import compute_adaptive_chapters
+        from v41_napoleon_runtime import RuntimeBudgetError
 
         deep_sections = [(f"Section {i}", "x" * 4000) for i in range(18)]
-        self.assertEqual(compute_adaptive_chapters(deep_sections), 21)
-        self.assertEqual(compute_adaptive_chapters(deep_sections, forced_chapters=28), 21)
-        self.assertEqual(compute_adaptive_chapters(deep_sections, forced_chapters=3), 7)
+        self.assertEqual(compute_adaptive_chapters(deep_sections), 44)
+        self.assertEqual(compute_adaptive_chapters(deep_sections, forced_chapters=44), 44)
+        with self.assertRaises(RuntimeBudgetError):
+            compute_adaptive_chapters(deep_sections, forced_chapters=28)
+        with self.assertRaises(RuntimeBudgetError):
+            compute_adaptive_chapters(deep_sections, forced_chapters=3)
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/longform_doc_every_2days.yml").read_text()
-        self.assertIn("12–60 min", workflow)
-        self.assertIn("7–21 chapters", workflow)
+        self.assertIn("10–60 min", workflow)
+        self.assertIn("target_minutes", workflow)
+        self.assertNotIn("7–21 chapters", workflow)
         self.assertIn('- cron: "0 8 * * *"', workflow)
         self.assertNotIn("1-31/2", workflow)
 
