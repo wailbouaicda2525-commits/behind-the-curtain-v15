@@ -19,6 +19,10 @@ on:
         description: "Owner-authorized immediate publish (ignores the 4–5 h target and the interval guard for this run only)"
         type: boolean
         default: false
+      facebook_youtube_only:
+        description: "For this manual run only, publish on Facebook and YouTube without posting to TikTok"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -145,15 +149,18 @@ jobs:
           NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '3.9' }}
           SOCIAL_SLOT: ${{ steps.pulse.outputs.slot }}
           NAPOLEON_VVS_LOCAL_DATE: ${{ steps.pulse.outputs.local_date }}
+          FACEBOOK_YOUTUBE_ONLY: ${{ inputs.facebook_youtube_only }}
         run: |
           set -euo pipefail
           work="/tmp/napoleon_vvs_${SOCIAL_SLOT}"
+          extra_args=()
+          if [[ "$FACEBOOK_YOUTUBE_ONLY" == 'true' ]]; then extra_args+=(--facebook-youtube-only); fi
           python3 v41_napoleon_story_publish.py \
             --plan "$work/plan.json" \
             --confirm PUBLISH_V41_NAPOLEON_STORY_60S_NOW \
             --publish-now \
             --history state/napoleon_vvs_history.json \
-            --receipt state/napoleon_vvs_receipt.json
+            --receipt state/napoleon_vvs_receipt.json "${extra_args[@]}"
           cp "$work/SOURCE_MANIFEST.json" state/napoleon_vvs_source_manifest_last.json
 
       - name: Persist history and evidence
@@ -167,7 +174,9 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore(napoleon-vvs): persist pulse story [skip ci]'
           git pull --rebase origin main
-          git push origin HEAD:main
+          # Manual runs persist on their dispatch branch; scheduled runs persist on main.
+          # The manual run's history must be merged before the next scheduled pulse.
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Upload production evidence
         if: always() && steps.pulse.outputs.due == 'true'
