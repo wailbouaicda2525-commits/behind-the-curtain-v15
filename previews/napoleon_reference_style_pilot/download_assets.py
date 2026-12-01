@@ -38,24 +38,27 @@ def commons_file_title(url: str) -> str:
     return name if name.startswith("File:") else "File:" + name
 
 
-def fetch(session: requests.Session, params: dict) -> requests.Response:
+def get_with_backoff(session: requests.Session, url: str, *, params: dict | None = None,
+                     timeout: tuple[int, int] = (20, 120), label: str = "") -> requests.Response:
+    """Fetch with retries; Wikimedia throttles thumbnails as well as originals."""
     last = None
-    for attempt, pause in enumerate((0, *BACKOFF_SECONDS), start=1):
+    for attempt, pause in enumerate((0, *BACKOFF_SECONDS, *BACKOFF_SECONDS), start=1):
         if pause:
             time.sleep(pause)
         try:
-            response = session.get(API, params=params, timeout=(20, 120))
+            response = session.get(url, params=params, timeout=timeout)
             if response.status_code == 429:
                 retry_after = int(response.headers.get("Retry-After") or 0)
-                print(f"  throttled (429, attempt {attempt}); waiting {max(retry_after, pause or 10)}s", flush=True)
-                time.sleep(max(retry_after, pause or 10))
+                wait = max(retry_after, pause or 10)
+                print(f"  throttled {label} (429, attempt {attempt}); waiting {wait}s", flush=True)
+                time.sleep(wait)
                 continue
             response.raise_for_status()
             return response
         except Exception as exc:  # retried; recorded if every attempt fails
             last = exc
-            print(f"  request failed (attempt {attempt}): {exc}", flush=True)
-    raise RuntimeError(f"Wikimedia API rejected every attempt: {params.get('titles')}") from last
+            print(f"  request failed {label} (attempt {attempt}): {exc}", flush=True)
+    raise RuntimeError(f"Wikimedia rejected every attempt for {label or url}") from last
 
 
 def main() -> None:
@@ -65,9 +68,11 @@ def main() -> None:
         title = commons_file_title(source["url"])
         destination = Path(source["path"])
         destination.parent.mkdir(parents=True, exist_ok=True)
-        response = fetch(
+        response = get_with_backoff(
             session,
-            {
+            API,
+            label=title,
+            params={
                 "action": "query",
                 "format": "json",
                 "formatversion": "2",
@@ -89,8 +94,9 @@ def main() -> None:
         if not thumb_url:
             raise RuntimeError(f"Commons returned no {THUMB_WIDTH}px thumbnail for {title}")
 
-        image_response = session.get(thumb_url, timeout=(20, 180))
-        image_response.raise_for_status()
+        image_response = get_with_backoff(
+            session, thumb_url, timeout=(20, 180), label=f"{anchor} thumbnail"
+        )
         content = image_response.content
         with Image.open(BytesIO(content)) as image:
             image.verify()
