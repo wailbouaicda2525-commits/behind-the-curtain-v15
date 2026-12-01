@@ -5,10 +5,12 @@ Autonomous **Tier-1 US / Anglosphere** Cold War, CIA/KGB, Nuclear Close Calls & 
 ## Publishing Cadence (Fully Automatic)
 - **4× Daily V15 BEAST Shorts (`9:16`, 1080×1920 @ 30fps):**
   `daily_shorts_4x.yml` → `0 12,16,20,0 * * *` (07:00, 11:00, 15:00, 19:00 US EST) — powered by a 110+ unique declassified dossier catalog.
-- **1× Massive Adaptive Deep Single-Topic Documentary EVERY 2 DAYS (`16:9`, 1920×1080 @ 24fps + Auto High-CTR Thumbnail):**
-  `longform_doc_every_2days.yml` → `0 18 1-31/2 * *` (Odd calendar days at 18:00 UTC / 1:00 PM US EST).
-  - **Natural Adaptive Runtime (12 to 30 minutes!):** Automatically scales from **7 chapters (~12–15 min)** for focused dossiers up to **15 chapters (~25–30 min)** for epic subjects — zero artificial 15-min ceiling and zero fluff padding!
-  - **Parallel Multi-Core Rendering:** Renders chapters concurrently across GitHub Actions' 4-vCPU runner (~18–24 min even for a 28–30 min 1080p film!).
+- **1× V41 NAPOLEON PREMIUM Documentary EVERY DAY (`16:9`, 1920×1080 @ 24fps + Unique AI Cinematic Thumbnail):**
+  `longform_doc_every_2days.yml` (legacy filename) → production starts daily at `08:00 UTC`; YouTube publishes natively at **20:00 America/New_York** after route, duplicate-slot and QA checks.
+  - **Adaptive Runtime (12 to 60 minutes, including midroll/outro):** **7–21 chapters** driven by verified topic depth, with a hard 60-minute pre-upload guard.
+  - **Narration-Led Premium Edit:** Sentence-aware **10–15 second visual beats**, with sourced archival/source-film clips, Commons photos, maps, documents, comparisons and data cards selected for what the narrator is actually saying.
+  - **Quality-First Production:** Parallel chapter rendering, `x264 fast / CRF17`, restrained premium audio and per-beat source/license ledgers. The production budget is approximately **60 minutes per daily episode**, with quality taking priority over speed.
+  - **Fresh AI Cover Every Episode:** Subject-matched cinematic AI key art with a white + crimson headline. AI is limited to the thumbnail, never substituted for the archival edit. Publication fails closed if fresh AI art is unavailable; stock and reused covers are forbidden.
 
 ## Required GitHub Secrets (`Settings → Secrets and variables → Actions`)
 | Secret | Required | Description |

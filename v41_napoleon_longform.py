@@ -1,8 +1,10 @@
 """V41 NAPOLEON 16:9 adaptive documentary engine for Behind The Curtain.
 
 Produces one English, archive-first, caption-synchronized historical documentary
-from 12 to 45 minutes. V41 is the operating system; NAPOLEON is the visual/story
-format. YouTube is the only publication surface for this long-form profile.
+from 12 to 60 minutes. NAPOLEON PREMIUM builds sentence-aware 10–15 second visual
+beats from the narration, retrieves sourced contextual stills when needed, and
+renders them with a contemporary editorial design system. YouTube is the only
+publication surface for this long-form profile.
 """
 import os
 import re
@@ -33,13 +35,13 @@ from scout_v15 import (
 from scriptwriter_v20 import _extract_json, _trim_words
 from voice_engine_v15 import synthesize_voice_v15, mix_cinema_audio_v15
 from video_scout_v20 import scout_real_videos_v20
-from renderer_v20_cinema import (
-    render_midroll_book_commercial_16x9,
-    pick_best_thumb_photos,
-    generate_v20_thumbnail,
-)
 from v41_youtube_longform_uploader import upload_documentary, next_20_eastern
-from v41_napoleon_longform_renderer import render_v41_napoleon_longform_chapter
+from v41_napoleon_ai_thumbnail import generate_napoleon_ai_thumbnail
+from v41_napoleon_longform_renderer import (
+    render_v41_napoleon_book_interstitial,
+    render_v41_napoleon_longform_chapter,
+)
+from v41_napoleon_visual_director import prepare_visual_beats
 
 SSL_CTX = ssl.create_default_context()
 UA = "UnsealedArchivesV41/NAPOLEON-16X9 (https://youtube.com/@behindthecurtainworld)"
@@ -84,9 +86,10 @@ DAILY_ARCHIVE_LONGFORM_CATALOG = [
     ("ARPANET", "1969", "LOS ANGELES, CALIFORNIA", 34.069, -118.443, "LO: Inside the Cold War Computer Network That Invented the Internet"),
 ]
 
-OUTLINE_SYSTEM_PROMPT_V20 = """You are the executive showrunner for a flagship cinematic archive-first investigative style long-form YouTube history documentary channel targeting Tier-1 US audiences.
+OUTLINE_SYSTEM_PROMPT_V20 = """You are the executive showrunner for a premium editorial, archive-led YouTube history documentary targeting Tier-1 US audiences.
 Given a verified historical topic and its real Wikipedia section map, design a gripping multi-chapter documentary blueprint with the EXACT target chapter count requested.
-Each chapter title MUST read like a compelling clickable YouTube chapter on the timeline (e.g. 'The buses on the hill', 'Six seconds in Dallas', 'The secret cable snaps', 'Adenauer in Moscow' — vivid, concrete, chronological!).
+Favor the human perspective, precise chronology and meaningful primary-source evidence over sensationalism.
+Each chapter title MUST be vivid, concrete and chronological (e.g. 'The buses on the hill', 'Six seconds in Dallas', 'The secret cable', 'Adenauer in Moscow'), never generic filler.
 
 VIRAL CTR THUMBNAIL + TITLE SYNERGY RULES:
 - `thumb_white` + `thumb_red` MUST total ONLY 3 to 4 GIANT PUNCHY WORDS (never a full sentence, never repeating the YouTube title!).
@@ -113,12 +116,13 @@ Return ONLY valid JSON:
   ]
 }"""
 
-CHAPTER_SYSTEM_PROMPT_V20 = """You are writing ONE deep narrative chapter of a flagship Netflix / LEMMiNO / Johnny Harris style YouTube documentary targeting Tier-1 US audiences.
+CHAPTER_SYSTEM_PROMPT_V20 = """You are writing ONE deep narrative chapter of a premium editorial history documentary with sourced, narration-led visuals.
 RULES:
-1. STRICTLY factual and grounded in the provided verified historical dossier. Plain spoken English ONLY inside narration (NO brackets, NO stage directions, NO markdown, NO hashtags).
-2. Write 345 to 405 spoken words (~2.3 to 2.6 minutes spoken!) with vivid investigative storytelling, exact dates, real names, real numbers, human tension, and a smooth hook into the next chapter.
-3. IF THIS IS CHAPTER 1 (OPENING CHAPTER): NEVER start with "Welcome", "In history", "On this day", or dry background! Start IMMEDIATELY with a 10-15 second Netflix In-Media-Res Cold Open — drop the viewer straight into the exact clock time, terrified room, or impossible turning point, create a massive open loop, and then pivot smoothly ("To understand how the world reached that terrifying second, we have to rewind...")!
-4. Return ONLY valid JSON matching this EXACT schema:
+1. STRICTLY factual and grounded in the provided verified historical dossier. Plain spoken English ONLY inside narration (NO brackets, NO stage directions, NO markdown, NO hashtags). NEVER invent quotations, dialogue, thoughts, weather, sensory details or documents absent from the dossier.
+2. Write 345 to 405 spoken words (~2.3 to 2.6 minutes spoken!) with vivid but restrained investigative storytelling, exact dates, real names, real numbers, human tension, and a smooth transition into the next chapter.
+3. IF THIS IS CHAPTER 1 (OPENING CHAPTER): NEVER start with "Welcome", "In history", "On this day", or dry background! Open on a specific documented moment, place or human detail, establish a genuine historical question, then widen naturally into context. Avoid melodramatic doom and generic open-loop clichés.
+4. Give the picture editor natural visual anchors throughout the prose: named people, specific places, physical objects, vehicles, letters, reports, maps and verified figures. Every few sentences should contain a concrete anchor supported by the dossier, but NEVER mention camera directions or what image to display.
+5. Return ONLY valid JSON matching this EXACT schema:
 {
   "chapter_title": "Vivid Clickable YouTube Chapter Title <= 40 chars",
   "hook_top": "2-3 WORD DRAMATIC CHAPTER SLAM (ALL CAPS)",
@@ -198,17 +202,25 @@ def _fetch_linked_titles(wiki_title, limit=10):
 
 
 def compute_adaptive_chapters(sections, forced_chapters=0):
-    """Select 7–16 chapters so real topic depth drives a 12–45 minute runtime."""
+    """Select 7–21 chapters from verified topic depth for a 12–60 minute film.
+
+    Twenty-one is the hard ceiling: slower 405-word chapters still leave room for
+    the midroll and final outro without crossing the one-hour publication limit.
+    """
     if forced_chapters:
-        return max(7, min(16, int(forced_chapters)))
+        return max(7, min(21, int(forced_chapters)))
     total_chars = sum(len(b) for _, b in sections)
     n_sec = len(sections)
+    if total_chars >= 60000 and n_sec >= 16:
+        return 21  # ~50–57 min flagship investigation
+    if total_chars >= 48000 and n_sec >= 14:
+        return 19  # ~45–52 min deep dossier
     if total_chars >= 34000 and n_sec >= 10:
-        return 16  # ~39–44 min flagship dossier
+        return 16  # ~38–45 min
     if total_chars >= 27000 and n_sec >= 9:
-        return 14  # ~34–39 min
+        return 14  # ~33–39 min
     if total_chars >= 20000 and n_sec >= 7:
-        return 12  # ~29–34 min
+        return 11  # ~26–31 min
     if total_chars >= 14000 and n_sec >= 6:
         return 9   # ~22–26 min
     if total_chars >= 8000:
@@ -220,7 +232,11 @@ def write_v41_source_ledger(clips, path, dossier):
     rows = []
     for item in clips or []:
         if isinstance(item, dict):
-            rows.append({k: item.get(k) for k in ("path", "source", "url", "is_archival", "exact_story", "reconstruction") if k in item})
+            rows.append({k: item.get(k) for k in (
+                "path", "source", "url", "source_url", "description_url", "license",
+                "license_url", "credit", "tag", "query", "layout", "beat_start",
+                "beat_end", "is_archival", "exact_story", "contextual", "reconstruction",
+            ) if k in item})
         else:
             rows.append({"path": str(item), "source": "archive"})
     payload = {
@@ -313,7 +329,10 @@ def scout_deep_documentary_v20(cfg, topic_override=None, forced_chapters=0, hist
         for fn in os.listdir(imgs_dir):
             os.remove(os.path.join(imgs_dir, fn))
     target_imgs = min(44, max(26, target_chapters * 2 + 6))
-    saved_imgs = download_clean_images(img_urls, imgs_dir, target_count=target_imgs)
+    saved_image_records = download_clean_images(
+        img_urls, imgs_dir, target_count=target_imgs, return_records=True,
+    )
+    saved_imgs = [row["path"] for row in saved_image_records]
     if len(saved_imgs) < 4:
         raise RuntimeError(f"Insufficient archival photos for deep documentary '{wiki_title}'")
 
@@ -349,6 +368,7 @@ def scout_deep_documentary_v20(cfg, topic_override=None, forced_chapters=0, hist
         "origin_name": oname,
         "dist_km": dist_km,
         "images": saved_imgs,
+        "image_records": saved_image_records,
         "map_macro": {"path": macro_png, "px": mpx, "py": mpy, "w": mmw, "h": mmh},
         "map_local": {"path": local_png, "px": lpx, "py": lpy, "w": lmw, "h": lmh},
         "sources": [wiki_page_url],
@@ -634,9 +654,7 @@ def build_longform_script_v20(dossier):
         last_narr = str(final_chapters[-1].get("narration", "")).strip()
         if "amazon" not in last_narr[-240:].lower():
             closing_book = (
-                " Both of our official full-color illustrated collector's books — The Declassified Vault, available now in Paperback and Kindle, and History Unsealed — are waiting for you on Amazon. Tap both links in the description below to own the complete 172-page archive."
-                if dossier.get("mode") == "behind_the_curtain"
-                else " Both of our official full-color illustrated collector's books — History Unsealed, and our Cold War companion The Declassified Vault in Paperback and Kindle — are available now on Amazon. Tap both links in the description below to own the complete 172-page archive."
+                " If you want to continue through the archive, our illustrated collector's editions are linked in the description."
             )
             final_chapters[-1]["narration"] = (last_narr.rstrip() + closing_book).strip()
     res = {
@@ -688,26 +706,27 @@ def _render_chapter_v20_job(job):
     raw_d = speech_off + v_dur + (outro_len + 0.35 if is_final else 1.2)
     # Snap strictly to exact 24fps frame boundary so audio & video match to 0.000ms across all chapters!
     tot_d = round(round(raw_d * 24) / 24.0, 4)
-    b = [0.0, 0.22, 0.44, 0.64, 0.82, 1.0]
-    sfx_plan = [
-        (0.28, "braaam", 0.38, 0.50),
-        (tot_d * 0.09, "dive", 0.28, 0.50),
-        (tot_d * 0.14, "radar", 0.18, 0.45),
-        (tot_d * b[1] - 0.14, "whip", 0.22, 0.62),
-        (tot_d * (b[1] + 0.09), "shutter", 0.34, 0.50),
-        (tot_d * (b[1] + 0.14), "stamp", 0.38, 0.58),
-        (tot_d * b[2] - 0.14, "whip", 0.22, 0.38),
-        (tot_d * b[3] - 0.12, "laser", 0.30, 0.50),
-    ]
+    # Build the picture edit from actual word timestamps before rendering. Each
+    # beat carries its own query, sourced media and editorial layout.
+    scene_plan = prepare_visual_beats(
+        ch_ev, ch, words, v_dur, tot_d, speech_off, ch_videos,
+        work_dir=os.path.join(cdir, "visual_beats"),
+    )
+    # Premium long-form sound is restrained: no radar/laser/whip/ticking template.
+    sfx_plan = [(0.24, "braaam", 0.105, 0.50)]
     if is_final:
-        sfx_plan.append((tot_d - outro_len - 0.2, "drop", 0.44, 0.50))
+        sfx_plan.append((tot_d - outro_len - 0.2, "drop", 0.10, 0.50))
 
-    env30, spec30 = mix_cinema_audio_v15(voice_mp3, tot_d, speech_off, audio_m4a, seed=ch_ev["year"] + idx * 19, sfx_plan=sfx_plan)
-    # V41 NAPOLEON 16:9: full-screen archive, English captions, tiny voice mark, no expert/PIP.
+    env30, spec30 = mix_cinema_audio_v15(
+        voice_mp3, tot_d, speech_off, audio_m4a,
+        seed=ch_ev["year"] + idx * 19, sfx_plan=sfx_plan,
+        sound_profile="napoleon_premium",
+    )
     actual_d = render_v41_napoleon_longform_chapter(
         ch_ev, ch, v_dur, words, audio_m4a, ch_mp4,
         video_clips=ch_videos, show_outro=is_final, show_midroll_ad=show_banner,
         qa_out=os.path.join(cdir, "v41_napoleon_16x9_qa.jpg"), speech_off=speech_off,
+        scene_plan=scene_plan,
     )
     for tmpf in (voice_mp3, audio_m4a):
         try:
@@ -716,7 +735,7 @@ def _render_chapter_v20_job(job):
         except Exception:
             pass
     gc.collect()
-    return idx, ch_mp4, actual_d, ch["chapter_title"]
+    return idx, ch_mp4, actual_d, ch["chapter_title"], scene_plan
 
 
 def main():
@@ -725,7 +744,7 @@ def main():
         raise RuntimeError("V41 NAPOLEON 16:9 is locked to Behind The Curtain only")
     ap = argparse.ArgumentParser()
     ap.add_argument("--topic", default="", help="Optional specific topic override")
-    ap.add_argument("--chapters", type=int, default=0, help="0 = V41 auto-adaptive (7-16 chapters -> 12-45 min)")
+    ap.add_argument("--chapters", type=int, default=0, help="0 = V41 auto-adaptive (7-21 chapters -> 12-60 min)")
     ap.add_argument("--workers", type=int, default=0, help="0 = auto parallel workers")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--work-dir", default="/tmp/v41_napoleon_longform_work")
@@ -735,11 +754,19 @@ def main():
     forced_ch = args.chapters or int(os.environ.get("TARGET_CHAPTERS", "0") or "0")
     workers = args.workers if args.workers > 0 else min(3, max(1, (os.cpu_count() or 2) - 1))
     os.makedirs(args.work_dir, exist_ok=True)
-    print(f"=== {cfg['channel_name']} [V41 NAPOLEON 16:9 • 12-45 MIN] (workers={workers}, dry_run={dry}) ===")
+    print(f"=== {cfg['channel_name']} [V41 NAPOLEON PREMIUM 16:9 • 12-60 MIN] (workers={workers}, dry_run={dry}) ===")
     os.makedirs("state", exist_ok=True)
     json.dump({
-        "system": "V41", "format": "NAPOLEON 16:9", "channel": cfg["channel_name"],
-        "duration_policy_minutes": [12, 45], "publication": "YouTube only",
+        "system": "V41", "format": "NAPOLEON PREMIUM 16:9", "channel": cfg["channel_name"],
+        "art_direction": "contemporary_editorial_archive",
+        "thumbnail_style": "unique_ai_cinematic_key_art",
+        "ai_thumbnail_required": True,
+        "inside_video_ai_reconstruction": False,
+        "production_budget_minutes": 60,
+        "quality_priority": True,
+        "video_encoding": {"preset": "fast", "crf": 17},
+        "visual_timing": "sentence-aware 10–15 second narration beats",
+        "duration_policy_minutes": [12, 60], "chapter_policy": [7, 21], "publication": "YouTube only",
         "target_time": "20:00 America/New_York", "dry_run": dry,
         "built_at_utc": datetime.now(timezone.utc).isoformat(),
     }, open("state/v41_longform_build_manifest.json", "w"), indent=2)
@@ -756,8 +783,9 @@ def main():
     topic_override_eff = args.topic or None
     dossier = scout_deep_documentary_v20(cfg, topic_override=topic_override_eff, forced_chapters=forced_ch, work_dir=args.work_dir)
     dossier["v41_directive"] = (
-        "V41 NAPOLEON 16:9 — authentic archive first; factual English cinematic narration; "
-        "synchronized captions; restrained amber emphasis; no V2 intro/presentation/conclusion treatment."
+        "V41 NAPOLEON PREMIUM 16:9 — narration-led sourced visuals; factual, restrained English "
+        "storytelling; contemporary editorial typography; quiet captions; exact media provenance; "
+        "no generic stock slideshow and no V2 template treatment."
     )
     dossier["v41_archive_first"] = True
     doc_script = build_longform_script_v20(dossier)
@@ -796,6 +824,8 @@ def main():
             _n_p = len(_v41_ch_pool)
             ch_ev["v41_ai_scenes"] = [_v41_ch_pool[(idx + k) % _n_p] for k in range(min(3, _n_p))]
         ch_ev["images"] = ch_imgs
+        ch_ev["chapter_index"] = idx
+        ch_ev["chapter_count"] = total_ch
         ch_ev["display_date"] = f"CH {idx+1:02d} • {ch['chapter_title'][:22].upper()}"
         # Rotate real verified videos across chapters so every chapter stays fresh!
         if real_videos:
@@ -811,37 +841,52 @@ def main():
         with ProcessPoolExecutor(max_workers=workers) as ex:
             futs = [ex.submit(_render_chapter_v20_job, j) for j in jobs]
             for fut in as_completed(futs):
-                idx, ch_mp4, actual_d, ch_title = fut.result()
-                results[idx] = (ch_mp4, actual_d, ch_title)
+                idx, ch_mp4, actual_d, ch_title, scene_plan = fut.result()
+                results[idx] = (ch_mp4, actual_d, ch_title, scene_plan)
                 print(f"  [CHAPTER DONE] {idx+1:02d}/{total_ch:02d} '{ch_title}' -> {actual_d:.1f}s")
     else:
         for j in jobs:
-            idx, ch_mp4, actual_d, ch_title = _render_chapter_v20_job(j)
-            results[idx] = (ch_mp4, actual_d, ch_title)
+            idx, ch_mp4, actual_d, ch_title, scene_plan = _render_chapter_v20_job(j)
+            results[idx] = (ch_mp4, actual_d, ch_title, scene_plan)
             print(f"  [CHAPTER DONE] {idx+1:02d}/{total_ch:02d} '{ch_title}' -> {actual_d:.1f}s")
+
+    all_visual_assets = list(real_videos)
+    visual_beat_count = 0
+    source_film_beat_count = 0
+    for _chapter_path, _chapter_dur, _chapter_title, plan in results.values():
+        visual_beat_count += len(plan)
+        source_film_beat_count += sum(1 for beat in plan if (beat.get("primary") or {}).get("media_type") == "video")
+        for beat in plan:
+            for media_key in ("primary", "secondary"):
+                media = beat.get(media_key)
+                if not isinstance(media, dict) or not media.get("path"):
+                    continue
+                asset = dict(media)
+                asset.update({
+                    "layout": beat.get("layout"),
+                    "query": beat.get("queries", [""])[0],
+                    "beat_start": round(float(beat.get("start", 0.0)), 3),
+                    "beat_end": round(float(beat.get("end", 0.0)), 3),
+                })
+                all_visual_assets.append(asset)
+    write_v41_source_ledger(all_visual_assets, "state/v41_longform_source_ledger_last.json", dossier)
 
     # 🔥 BUILD FULL-SCREEN NARRATED MID-ROLL 2-BOOK COMMERCIAL BREAK (inserted right at halfway mark!)
     mid_idx = max(1, total_ch // 2)
     ad_dir = os.path.join(args.work_dir, "midroll_book_ad")
     os.makedirs(ad_dir, exist_ok=True)
-    is_btc = (cfg["mode"] == "behind_the_curtain")
     ad_voice_txt = (
-        "Enjoying this declassified investigation? Go deeper with our official collector's books, "
-        "The Declassified Vault and History Unsealed. One hundred seventy-two full-color illustrated pages "
-        "covering fifty hidden operations and historical turning points. "
-        "The Declassified Vault is available right now on Amazon in Full-Color Paperback and Kindle, or read free with Kindle Unlimited. Grab both books using the Amazon links in the description below. "
-        "Now, back to the investigation."
-    ) if is_btc else (
-        "Enjoying this deep historical investigation? Own the full collector's archive with our two official illustrated books, "
-        "History Unsealed and The Declassified Vault. One hundred seventy-two full-color pages packed with fifty archival stories. "
-        "Available right now on Amazon in Full-Color Paperback and Kindle, or read free with Kindle Unlimited. Grab both books using the Amazon links in the description below. "
-        "Now, let's return to the story."
+        "Before we continue, our illustrated collector's editions, The Declassified Vault and History Unsealed, "
+        "bring together fifty hidden operations in one hundred seventy-two full-color pages. "
+        "Both are available through the Amazon links in the description. Now, back to the record."
     )
     ad_mp3 = os.path.join(ad_dir, "ad_voice.mp3")
     ad_mp4 = os.path.join(ad_dir, "midroll_2book_commercial.mp4")
-    ad_vdur, _ = synthesize_voice_v15(ad_voice_txt, ad_mp3, voice=cfg["voice"], rate="+4%", pitch="-1Hz")
-    render_midroll_book_commercial_16x9(cfg["mode"], cfg["channel_name"].upper(), ad_mp3, ad_vdur, ad_mp4, ad_dir)
-    ad_actual_d = int(round(max(8.5, ad_vdur + 1.2) * 24)) / 24.0
+    ad_vdur, _ = synthesize_voice_v15(ad_voice_txt, ad_mp3, voice=cfg["voice"], rate="+2%", pitch="-1Hz")
+    ad_actual_d = render_v41_napoleon_book_interstitial(
+        os.path.join("assets", "book1_cover.png"), os.path.join("assets", "book2_cover.png"),
+        ad_mp3, ad_vdur, ad_mp4,
+    )
 
     # V41 NAPOLEON 16:9 opens directly on authentic archive at frame zero.
     chapter_mp4s, chapter_lines, srt_segments = [], [], []
@@ -853,25 +898,37 @@ def main():
             chapter_mp4s.append(ad_mp4)
             chapter_lines.append(f"{fmt_ts(cursor_t)} Official Illustrated Collector's Books (Available Now on Amazon)")
             cursor_t += ad_actual_d
-        ch_mp4, actual_d, ch_title = results[idx]
+        ch_mp4, actual_d, ch_title, _scene_plan = results[idx]
         chapter_mp4s.append(ch_mp4)
         chapter_lines.append(f"{fmt_ts(cursor_t)} {ch_title}")
         srt_segments.append((cursor_t, cursor_t + actual_d, doc_script["chapters"][idx].get("narration", ch_title)))
         cursor_t += actual_d
 
-    if not (12 * 60 <= cursor_t <= 45 * 60):
-        raise RuntimeError(f"[V41 LONGFORM QA] Runtime {cursor_t:.1f}s is outside the approved 12–45 minute range")
+    if not (12 * 60 <= cursor_t <= 60 * 60):
+        raise RuntimeError(f"[V41 LONGFORM QA] Runtime {cursor_t:.1f}s is outside the approved 12–60 minute range")
     json.dump({
         "system": "V41",
         "format": "NAPOLEON 16:9",
         "channel": "Behind The Curtain",
         "subject": dossier.get("wiki_title"),
         "duration_seconds": round(cursor_t, 3),
+        "duration_policy_minutes": [12, 60],
         "chapters": total_ch,
         "resolution": "1920x1080",
         "fps": 24,
         "archive_first": True,
+        "art_direction": "NAPOLEON_PREMIUM_EDITORIAL",
+        "narration_driven_visuals": True,
+        "visual_beats": visual_beat_count,
+        "source_film_beats": source_film_beat_count,
+        "source_film_target_ratio": 0.30,
+        "visual_beat_policy_seconds": [10, 15],
+        "dynamic_commons_visuals_enabled": os.environ.get("V41_NAPOLEON_DYNAMIC_MEDIA", "1").lower() not in {"0", "false", "off"},
         "synchronized_english_captions": True,
+        "sound_profile": "napoleon_premium",
+        "thumbnail_style": "unique_ai_cinematic_key_art",
+        "ai_thumbnail_required": True,
+        "inside_video_ai_reconstruction": False,
         "v2_treatment_used": False,
         "qa": "pass",
     }, open("state/v41_longform_qa_last.json", "w"), indent=2)
@@ -890,24 +947,17 @@ def main():
         "-movflags", "+faststart", master_mp4,
     ], check=True)
 
-    # 🔥 GENERATE V21 VIRAL HIGH-CTR REAL-ARCHIVAL MINIATURE (auto-selects real archival people/photos!)
-    t_left, t_right = pick_best_thumb_photos(all_imgs)
+    # UNIQUE AI CINEMATIC KEY ART is required for every NAPOLEON episode.
+    # AI belongs to YouTube packaging only: the documentary picture edit remains
+    # archive-led. No stock/photo fallback and no previous-episode cover is allowed.
     thumb_jpg = os.path.join(args.work_dir, "v41_napoleon_16x9_thumb_1280x720.jpg")
-    generate_v20_thumbnail(
-        t_left, t_right, cfg["channel_name"],
-        doc_script["thumb_white"], doc_script["thumb_red"],
-        doc_script["thumb_stamp"], thumb_jpg,
-        center_pill=doc_script.get("thumb_pill"),
-        teaser=doc_script.get("thumb_teaser"),
+    thumbnail_receipt = generate_napoleon_ai_thumbnail(
+        dossier["id"], doc_script["video_title"], cfg["channel_name"],
+        doc_script["thumb_white"], doc_script["thumb_red"], thumb_jpg,
+        location=dossier.get("location", ""), year=dossier.get("year", ""),
     )
+    print(f"[NAPOLEON AI THUMBNAIL READY] {thumbnail_receipt['thumbnail_path']}", flush=True)
 
-    try:
-        from PIL import Image as _PILImg
-        if os.path.exists(thumb_jpg):
-            _im500 = _PILImg.open(thumb_jpg).convert("RGB")
-            _im500.save(thumb_jpg, "JPEG", quality=93, optimize=True, progressive=True, dpi=(500, 500))
-    except Exception:
-        pass
     miniature_hasher = hashlib.sha256()
     with open(thumb_jpg, "rb") as miniature_file:
         for miniature_chunk in iter(lambda: miniature_file.read(1024 * 1024), b""):
@@ -927,7 +977,13 @@ def main():
     _raw_yt_t = doc_script["video_title"].strip()
     yt_title = (_raw_yt_t[:76].rsplit(" ", 1)[0].rstrip(":,-— ") if len(_raw_yt_t) > 76 else _raw_yt_t)
     yt_title = re.sub(r"\s+(?:that|the|a|an|of|in|to|for|with|and|or|on|at|by|from|into)$", "", yt_title, flags=re.I).rstrip(":,-— ")
-    sources_txt = "\n".join(s for s in dossier.get("sources", []) if s)
+    source_urls = list(dossier.get("sources") or [])
+    for asset in all_visual_assets:
+        source_urls.append(asset.get("description_url") or asset.get("source_url") or asset.get("url") or "")
+    source_urls = list(dict.fromkeys(str(url).strip() for url in source_urls if str(url).strip()))
+    sources_txt = "\n".join(source_urls[:18])
+    if len(source_urls) > 18:
+        sources_txt += f"\n… and {len(source_urls) - 18} additional timestamped visual sources in the production ledger."
     yt_desc = (
         f"{cfg['description_footer']}\n\n"
         f"---\n"
@@ -959,6 +1015,8 @@ def main():
             "video_id": vid_id, "publish_at_utc": pub_at_iso,
             "target_time": "20:00 America/New_York",
             "miniature_sha256": longform_miniature_sha256,
+            "miniature_keyart_sha256": thumbnail_receipt["keyart_sha256"],
+            "miniature_ai_generated": True,
             "miniature_unique": True,
         })
         json.dump(hist[-3000:], open(lf_p, "w"), indent=2)

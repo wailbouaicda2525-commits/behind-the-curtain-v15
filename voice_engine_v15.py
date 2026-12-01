@@ -185,10 +185,13 @@ def _gen_sfx(kind, rng):
     return (np.sin(ph) * 0.85 + 0.35 * np.tanh(2.0 * np.sin(ph * 2.0)) * np.exp(-t / 0.45)) * np.exp(-t / 0.82)
 
 
-def mix_cinema_audio_v15(voice_mp3, total_dur, speech_off, out_m4a, seed=42, sfx_plan=None):
+def mix_cinema_audio_v15(voice_mp3, total_dur, speech_off, out_m4a, seed=42, sfx_plan=None, sound_profile="legacy"):
+    """Mix broadcast stereo AAC plus the 30 Hz visual analysis arrays.
+
+    ``legacy`` preserves the original Shorts sound. ``napoleon_premium`` removes
+    the stopwatch bed, lowers the score and leaves more space around narration.
     """
-    12-track Hollywood V15 Cinema Mixer -> -14 LUFS Stereo AAC + 30Hz Oscilloscope & 16-Band Spectrum!
-    """
+    premium = sound_profile == "napoleon_premium"
     rng = np.random.default_rng(seed)
     N = int(round(total_dur * SR))
     t = np.linspace(0, total_dur, N, endpoint=False)
@@ -210,9 +213,10 @@ def mix_cinema_audio_v15(voice_mp3, total_dur, speech_off, out_m4a, seed=42, sfx
 
     # Smooth sidechain ducking envelope (score dips gracefully while narrator speaks!)
     duck_env = np.minimum(1.0, _lp(np.abs(voice_track) * 4.5, 5.5))
-    score_gain = 1.0 - 0.56 * np.clip(duck_env, 0.0, 1.0)
+    score_gain = 1.0 - (0.64 if premium else 0.56) * np.clip(duck_env, 0.0, 1.0)
+    pad_gain = 0.044 if premium else 0.078
 
-    # 2) Dark Hans Zimmer / LEMMiNO Cello & Sub-Drone Score (D minor cinematic progression!)
+    # 2) Dark cello & sub-drone score; quieter and less insistent for NAPOLEON Premium.
     f_root = 73.42  # D2
     f_fifth = 110.00  # A2
     f_min3 = 87.31  # F2
@@ -223,18 +227,18 @@ def mix_cinema_audio_v15(voice_mp3, total_dur, speech_off, out_m4a, seed=42, sfx
         0.52 * np.sin(2 * np.pi * f_root * harm_shift * t)
         + 0.28 * np.sin(2 * np.pi * (f_fifth * harm_shift + 0.35) * t)
         + 0.18 * np.sin(2 * np.pi * (f_min3 * 2.0) * t)
-    ) * lfo * 0.078
+    ) * lfo * pad_gain
     pad_R = (
         0.52 * np.sin(2 * np.pi * (f_root * harm_shift + 0.28) * t)
         + 0.28 * np.sin(2 * np.pi * (f_fifth * harm_shift - 0.30) * t)
         + 0.18 * np.sin(2 * np.pi * (f_min3 * 2.0 + 0.4) * t)
-    ) * lfo * 0.078
+    ) * lfo * pad_gain
 
-    # 3) Subtle analog tape warmth + heartbeat/ticking clock documentary urgency!
-    tape = _bp(rng.normal(0, 1, N), 240, 2600) * 0.0065
+    # 3) Restrained analog warmth; the legacy ticking bed is disabled for Premium.
+    tape = _bp(rng.normal(0, 1, N), 240, 2600) * (0.0028 if premium else 0.0065)
     tick_track = np.zeros(N, dtype=np.float32)
-    # Ticking stopwatch every 0.5s from 4.0s until 3.2s before outro (accelerates subtly in climax!)
-    cur_t = 4.0
+    # Legacy only: ticking stopwatch every 0.5s until 3.2s before outro.
+    cur_t = total_dur if premium else 4.0
     while cur_t < total_dur - 3.3:
         idx_t = int(cur_t * SR)
         tk_len = min(int(SR * 0.032), N - idx_t)
