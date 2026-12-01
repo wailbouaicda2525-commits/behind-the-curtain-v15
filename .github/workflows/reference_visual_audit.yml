@@ -1,0 +1,94 @@
+name: Reference visual audit — exact five-second captures
+
+on:
+  push:
+    branches:
+      - arena/75afd4e3-behind-the-curtain-v15
+    paths:
+      - docs/reference-visual-audit/request.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reference-visual-audit-3LcZVcXQDxk
+  cancel-in-progress: false
+
+jobs:
+  capture-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install capture tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          python -m pip install yt-dlp pillow numpy
+
+      - name: Download the user-supplied reference and capture every five seconds
+        run: |
+          set -euo pipefail
+          VIDEO_URL="$(python -c 'import json; print(json.load(open("docs/reference-visual-audit/request.json"))["video_url"])')"
+          VIDEO_ID="$(python -c 'import json; print(json.load(open("docs/reference-visual-audit/request.json"))["video_id"])')"
+          INTERVAL="$(python -c 'import json; print(json.load(open("docs/reference-visual-audit/request.json"))["interval_seconds"])')"
+          export VIDEO_ID
+          OUT="docs/reference-visual-audit/${VIDEO_ID}"
+          mkdir -p /tmp/reference_visual_audit "$OUT"
+          yt-dlp \
+            --no-playlist \
+            --no-progress \
+            --retries 5 \
+            --fragment-retries 5 \
+            --concurrent-fragments 4 \
+            --write-info-json \
+            --format 'bv*[height<=720][fps<=30]+ba[abr<=128]/b[height<=720]/best' \
+            --merge-output-format mp4 \
+            --output '/tmp/reference_visual_audit/source.%(ext)s' \
+            "$VIDEO_URL"
+          test -s /tmp/reference_visual_audit/source.mp4
+          python docs/reference-visual-audit/capture_reference.py \
+            --source /tmp/reference_visual_audit/source.mp4 \
+            --output "$OUT" \
+            --video-id "$VIDEO_ID" \
+            --interval "$INTERVAL"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          info_path = Path('/tmp/reference_visual_audit/source.info.json')
+          info = json.loads(info_path.read_text())
+          keys = (
+              'id', 'title', 'uploader', 'uploader_id', 'upload_date', 'duration',
+              'width', 'height', 'fps', 'view_count', 'like_count', 'description',
+              'chapters', 'webpage_url',
+          )
+          output = Path('docs/reference-visual-audit') / os.environ['VIDEO_ID'] / 'source_metadata.json'
+          output.write_text(json.dumps({key: info.get(key) for key in keys}, indent=2, ensure_ascii=False))
+          PY
+
+      - name: Return timestamped captures and review sheets to this audit branch
+        run: |
+          set -euo pipefail
+          VIDEO_ID="$(python -c 'import json; print(json.load(open("docs/reference-visual-audit/request.json"))["video_id"])')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "docs/reference-visual-audit/${VIDEO_ID}"
+          if git diff --cached --quiet; then
+            echo "Audit outputs already exist."
+            exit 0
+          fi
+          git commit -m "docs: capture Warnoctis reference every five seconds [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
