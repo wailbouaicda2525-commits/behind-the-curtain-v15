@@ -48,23 +48,65 @@ jobs:
           export VIDEO_ID
           OUT="docs/reference-visual-audit/${VIDEO_ID}"
           mkdir -p /tmp/reference_visual_audit "$OUT"
-          yt-dlp --version
-          node --version
-          yt-dlp \
-            --js-runtimes node \
-            --remote-components ejs:github \
-            --extractor-args 'youtube:player_client=tv,web_safari' \
-            --no-playlist \
-            --no-progress \
-            --retries 5 \
-            --fragment-retries 5 \
-            --concurrent-fragments 4 \
-            --write-info-json \
-            --format 'bv*[height<=720][fps<=30]+ba[abr<=128]/b[height<=720]/best' \
-            --merge-output-format mp4 \
-            --output '/tmp/reference_visual_audit/source.%(ext)s' \
-            "$VIDEO_URL"
+          INVIDIOUS_BASE="https://yt.chocolatemoo53.com"
+          export INVIDIOUS_BASE
+          python - <<'PY'
+          import datetime as dt
+          import json
+          import os
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          video_id = os.environ['VIDEO_ID']
+          base = os.environ['INVIDIOUS_BASE']
+          url = f'{base}/api/v1/videos/{video_id}'
+          request = Request(url, headers={'User-Agent': 'NAPOLEON-Reference-Visual-Audit/1.0'})
+          with urlopen(request, timeout=90) as response:
+              info = json.load(response)
+          if info.get('videoId') != video_id:
+              raise RuntimeError('Invidious returned the wrong reference video')
+          formats = info.get('adaptiveFormats') or []
+          if not any(str(row.get('itag')) == '136' for row in formats):
+              raise RuntimeError('The original 720p AVC reference stream is unavailable')
+          Path('/tmp/reference_visual_audit/invidious.info.json').write_text(json.dumps(info))
+          published = info.get('published')
+          mapped = {
+              'id': video_id,
+              'title': info.get('title'),
+              'uploader': info.get('author'),
+              'uploader_id': info.get('authorId'),
+              'upload_date': dt.datetime.fromtimestamp(published, dt.timezone.utc).strftime('%Y%m%d') if published else None,
+              'duration': info.get('lengthSeconds'),
+              'width': 1280,
+              'height': 720,
+              'fps': 30,
+              'view_count': info.get('viewCount'),
+              'like_count': info.get('likeCount'),
+              'description': info.get('descriptionHtml'),
+              'chapters': info.get('chapters'),
+              'webpage_url': f'https://www.youtube.com/watch?v={video_id}',
+          }
+          Path('/tmp/reference_visual_audit/source.info.json').write_text(json.dumps(mapped))
+          print(json.dumps({'reference': mapped['title'], 'duration': mapped['duration'], 'source': 'Invidious 720p proxy'}))
+          PY
+          if ! (
+            curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 900 \
+              --output /tmp/reference_visual_audit/reference_video.mp4 \
+              "${INVIDIOUS_BASE}/latest_version?id=${VIDEO_ID}&itag=136&local=true" &&
+            curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 900 \
+              --output /tmp/reference_visual_audit/reference_audio.m4a \
+              "${INVIDIOUS_BASE}/latest_version?id=${VIDEO_ID}&itag=140&local=true" &&
+            ffmpeg -hide_banner -loglevel error \
+              -i /tmp/reference_visual_audit/reference_video.mp4 \
+              -i /tmp/reference_visual_audit/reference_audio.m4a \
+              -c copy -y /tmp/reference_visual_audit/source.mp4
+          ); then
+            echo "720p proxy failed; using the original progressive 360p reference stream"
+            curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 900 \
+              --output /tmp/reference_visual_audit/source.mp4 \
+              "${INVIDIOUS_BASE}/latest_version?id=${VIDEO_ID}&itag=18&local=true"
+          fi
           test -s /tmp/reference_visual_audit/source.mp4
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -show_entries format=duration /tmp/reference_visual_audit/source.mp4
           python docs/reference-visual-audit/capture_reference.py \
             --source /tmp/reference_visual_audit/source.mp4 \
             --output "$OUT" \
@@ -74,8 +116,19 @@ jobs:
           import json
           import os
           from pathlib import Path
+          import subprocess
           info_path = Path('/tmp/reference_visual_audit/source.info.json')
           info = json.loads(info_path.read_text())
+          probe = json.loads(subprocess.check_output([
+              'ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json',
+              '/tmp/reference_visual_audit/source.mp4',
+          ]))
+          video_stream = next(row for row in probe['streams'] if row['codec_type'] == 'video')
+          info['duration'] = float(probe['format']['duration'])
+          info['width'] = int(video_stream['width'])
+          info['height'] = int(video_stream['height'])
+          numerator, denominator = video_stream['r_frame_rate'].split('/')
+          info['fps'] = round(int(numerator) / int(denominator), 3)
           keys = (
               'id', 'title', 'uploader', 'uploader_id', 'upload_date', 'duration',
               'width', 'height', 'fps', 'view_count', 'like_count', 'description',
