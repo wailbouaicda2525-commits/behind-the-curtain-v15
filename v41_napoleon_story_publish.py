@@ -1,8 +1,20 @@
 #!/usr/bin/env python3
 """Publish one V41 NAPOLEON sourced story to BTC TikTok and Facebook Reels.
 
-The story stream is deliberately event-first, uses no person profiles, renders no
-visible cover card into the story, and has no YouTube publication path.
+The story stream is deliberately event-first, uses no person profiles and renders no
+visible cover card into the story.
+
+Shorts on THREE platforms with their official specs (owner, 2026-12-01: "Facebook, TikTok,
+YouTube — give each one its official specs; disable the long-form"): ``platform_specs.py``
+holds the official numbers, the master is checked against every surface before anything goes
+out, and each platform receives its own packaging (TikTok: cover in frame 0 + thumbnailOffset 0;
+Facebook Reels: untouched master; YouTube Shorts: untouched master + the official 1280x720
+custom thumbnail rendered from the SAME cover idea).  YouTube is a scoped owner switch with a
+daily cap sized for the API quota; a YouTube failure never touches the live TikTok/Facebook story.
+
+Cover images (owner, 2026-12-01: "add AI, but keep the method"): the generated idea may use an
+AI-generated period photograph instead of the sourced archival photo; it goes through the identical
+red treatment, paper, frame and big name, so the miniature keeps its identity.
 
 TikTok ONE-FRAME clean cover (owner-approved 2026-12-01): the TikTok copy may carry
 the "Sunny Day" clean cover (real image + thin frame + big name only) in exactly ONE
@@ -23,15 +35,18 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import cv2
 
 from publisher_facebook_v21 import fb_is_configured, upload_fb_reel
 from tiktok_buffer_v21 import find_btc_tiktok_channel, publish_to_buffer, _wait_buffer_sent, _buffer_gql
 from tiktok_oneframe_cover import ONEFRAME_THUMBNAIL_OFFSET_MS, prepare_tiktok_oneframe_asset
-from napoleon_pulse_schedule import too_soon as pulse_too_soon
+from napoleon_pulse_schedule import too_soon as pulse_too_soon, parse_utc as pulse_parse_utc
+from platform_specs import check_all as check_platform_specs, check_youtube_thumbnail, youtube_description, youtube_tags, youtube_title
 
 UTC = dt.timezone.utc
+PACIFIC = ZoneInfo("America/Los_Angeles")      # YouTube Data API quota resets at midnight Pacific
 PRODUCTION_SYSTEM = "NAPOLEON VVS"
 CONFIRM = "PUBLISH_V41_NAPOLEON_STORY_60S_NOW"
 APPROVAL = "OWNER-APPROVED-V41-NAPOLEON-STORIES-TIKTOK-FACEBOOK-NO-MINIATURE-2026-11-24"
@@ -47,6 +62,17 @@ CHANNEL2_APPROVAL = "OWNER-APPROVED-SECOND-TIKTOK-CHANNEL-2026-12-01"
 CHANNEL2_ID_ENV = "BUFFER_BTC_TIKTOK_CHANNEL_2_ID"
 CHANNEL2_NAME_ENV = "BUFFER_BTC_TIKTOK_CHANNEL_2_NAME"   # alternative: the @handle / display name
 EXCLUDED_TIKTOK_IDS = {"6b09cf518541f09ecbc5d3b2"}  # never @lastmapstanding
+# YouTube Shorts on the endless pulse (owner, 2026-12-01: "shorts on Facebook, TikTok, YouTube; official specs; long-form off").
+YOUTUBE_ENABLED_ENV = "V41_NAPOLEON_YOUTUBE_SHORTS_ENABLED"
+YOUTUBE_TOKEN_ENV = "V41_NAPOLEON_YOUTUBE_SHORTS_APPROVAL_TOKEN"
+YOUTUBE_APPROVAL = "OWNER-APPROVED-V41-NAPOLEON-YOUTUBE-SHORTS-OFFICIAL-SPECS-2026-12-01"
+YOUTUBE_DAILY_CAP_ENV = "V41_NAPOLEON_YOUTUBE_SHORTS_DAILY_CAP"
+YOUTUBE_DAILY_CAP_DEFAULT = 5          # 5 × ~1,700 units (insert 1,600 + thumbnail + polls) < 10,000/day; the long-form is disabled
+YOUTUBE_THUMBNAIL_NAME = "youtube_short_thumbnail_1280x720.jpg"
+# AI images for the generated covers (owner, 2026-12-01: "add AI, but keep the method").
+COVER_AI_ENABLED_ENV = "V41_NAPOLEON_COVER_AI_IMAGES_ENABLED"
+COVER_AI_TOKEN_ENV = "V41_NAPOLEON_COVER_AI_IMAGES_APPROVAL_TOKEN"
+COVER_AI_APPROVAL = "OWNER-APPROVED-COVER-AI-IMAGES-KEEP-STYLE-2026-12-01"
 # Endless pulse (owner, 2026-12-01): never two stories closer than this, whatever the workflow.
 MIN_INTERVAL_ENV = "NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS"
 MIN_INTERVAL_DEFAULT_HOURS = 4.0
@@ -90,6 +116,101 @@ def used_cover_hashes(history: list[dict]) -> tuple[set[str], set[str]]:
     return photos, covers
 
 
+def cover_ai_authorized() -> bool:
+    """Scoped owner switch + token allowing AI-generated period photos as cover images."""
+    return (
+        os.environ.get(COVER_AI_ENABLED_ENV, "").strip() == "1"
+        and os.environ.get(COVER_AI_TOKEN_ENV, "").strip() == COVER_AI_APPROVAL
+    )
+
+
+def youtube_shorts_authorized() -> bool:
+    """Scoped owner switch + token for YouTube Shorts on the endless pulse."""
+    return (
+        os.environ.get(YOUTUBE_ENABLED_ENV, "").strip() == "1"
+        and os.environ.get(YOUTUBE_TOKEN_ENV, "").strip() == YOUTUBE_APPROVAL
+    )
+
+
+def youtube_daily_cap() -> int:
+    raw = os.environ.get(YOUTUBE_DAILY_CAP_ENV, "").strip()
+    if not raw:
+        return YOUTUBE_DAILY_CAP_DEFAULT
+    try:
+        return max(0, int(raw))
+    except ValueError:
+        return YOUTUBE_DAILY_CAP_DEFAULT
+
+
+def youtube_shorts_published_today(history: list[dict], now_utc: dt.datetime | None = None) -> int:
+    """Shorts already uploaded in the current YouTube quota day (midnight Pacific)."""
+    now = now_utc or dt.datetime.now(UTC)
+    now = now if now.tzinfo else now.replace(tzinfo=UTC)
+    today = now.astimezone(PACIFIC).date()
+    count = 0
+    for row in history or []:
+        if not row.get("youtube_video_id"):
+            continue
+        stamp = pulse_parse_utc(str(row.get("accepted_at_utc") or ""))
+        if stamp and stamp.astimezone(PACIFIC).date() == today:
+            count += 1
+    return count
+
+
+def render_youtube_thumbnail(oneframe_report: dict, name: str, out_path: Path) -> Path:
+    """The official 1280x720 custom thumbnail, rendered from the SAME cover idea and the SAME image."""
+    from cover_ideas import CoverIdea, render_landscape_cover
+
+    cover = oneframe_report.get("cover") or {}
+    idea = CoverIdea(**cover["idea"]) if cover.get("idea") else None
+    if idea is None:
+        raise RuntimeError("the cover was not generated from an idea; no official YouTube thumbnail can be derived")
+    photo = Path(str(oneframe_report.get("photo_path") or ""))
+    if not photo.exists():
+        raise RuntimeError(f"cover image missing: {photo}")
+    report = render_landscape_cover(photo, name or str(cover.get("name") or ""), out_path, idea)
+    check_youtube_thumbnail(out_path)
+    return Path(report["cover_path"])
+
+
+def publish_youtube_short(item: dict, video: Path, thumbnail: Path) -> dict:
+    """Upload the master story as a public YouTube Short with the official packaging and its own thumbnail."""
+    from googleapiclient.http import MediaFileUpload
+    from uploader_v15 import _set_thumbnail_with_shorts_guarantee
+    from v41_youtube_longform_uploader import verify_btc_channel, youtube_service
+
+    yt = youtube_service()
+    channel = verify_btc_channel(yt)                       # Behind The Curtain only, verified before any write
+    topic = str((item.get("qa") or {}).get("story_topic") or "").strip()
+    title = youtube_title(str(item.get("title") or topic or "Behind The Curtain"))
+    description = youtube_description(str(item.get("caption") or ""), topic)
+    tags = youtube_tags(topic)
+    body = {
+        "snippet": {"title": title, "description": description, "tags": tags, "categoryId": "27",
+                    "defaultLanguage": "en", "defaultAudioLanguage": "en"},
+        "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
+    }
+    media = MediaFileUpload(str(video), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
+    request = yt.videos().insert(part="snippet,status", body=body, media_body=media)
+    response = None
+    while response is None:
+        status, response = request.next_chunk()
+        if status:
+            print(f"[YOUTUBE SHORT UPLOAD] {int(status.progress() * 100)}%", flush=True)
+    video_id = str(response["id"])
+    thumbnail_set = _set_thumbnail_with_shorts_guarantee(yt, video_id, str(thumbnail), is_short=True)
+    print(f"[YOUTUBE SHORT LIVE] https://www.youtube.com/shorts/{video_id} thumbnail_set={thumbnail_set}", flush=True)
+    return {
+        "youtube_video_id": video_id,
+        "youtube_url": f"https://www.youtube.com/shorts/{video_id}",
+        "youtube_channel_id": channel.get("id"),
+        "youtube_channel_title": channel.get("title"),
+        "youtube_title": title,
+        "youtube_thumbnail": str(thumbnail),
+        "youtube_thumbnail_set": bool(thumbnail_set),
+    }
+
+
 def recent_cover_ideas(history: list[dict], count: int = 3) -> list[dict]:
     """The generated ideas of the last ``count`` covers: a new idea must never be close to them."""
     ideas = [row.get("tiktok_cover_idea") for row in history or [] if isinstance(row.get("tiktok_cover_idea"), dict)]
@@ -99,7 +220,8 @@ def recent_cover_ideas(history: list[dict], count: int = 3) -> list[dict]:
 def build_tiktok_asset(item: dict, video: Path, enabled: bool,
                        exclude_photo_sha256: set[str] | None = None,
                        exclude_cover_sha256: set[str] | None = None,
-                       cover_seed: str = "", avoid_ideas: list[dict] | None = None) -> tuple[Path, int | None, dict | None]:
+                       cover_seed: str = "", avoid_ideas: list[dict] | None = None,
+                       ai_images: bool = False) -> tuple[Path, int | None, dict | None]:
     """Return the TikTok upload path, its Buffer thumbnailOffset (ms) and the one-frame report.
 
     enabled=False keeps the legacy no-miniature behaviour: the master story with no
@@ -112,7 +234,7 @@ def build_tiktok_asset(item: dict, video: Path, enabled: bool,
     tiktok_video, report = prepare_tiktok_oneframe_asset(
         item, video, work_dir=video.parent / "tiktok_oneframe",
         exclude_photo_sha256=exclude_photo_sha256, exclude_cover_sha256=exclude_cover_sha256,
-        cover_seed=cover_seed, avoid_ideas=avoid_ideas,
+        cover_seed=cover_seed, avoid_ideas=avoid_ideas, ai_images=ai_images,
     )
     return tiktok_video, ONEFRAME_THUMBNAIL_OFFSET_MS, report
 
@@ -311,6 +433,12 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
 
     channel_id, channel_name = resolve_tiktok_channel("secondary" if secondary else "primary")
     platforms = ["tiktok"] if secondary else ["tiktok", "facebook_reels"]
+    # Official specs of every surface this story will go to — checked on the master BEFORE anything is sent.
+    spec_platforms = list(platforms) + (["youtube_shorts"] if (youtube_shorts_authorized() and not secondary) else [])
+    measured = ({"width": media_qa.get("width"), "height": media_qa.get("height"), "duration": media_qa.get("duration_seconds"),
+                 "fps": media_qa.get("fps"), "frames": media_qa.get("frames"), "audio": True}
+                if media_qa.get("width") and media_qa.get("height") and media_qa.get("duration_seconds") else None)
+    platform_specs = check_platform_specs(video, spec_platforms, probe=measured)   # validate_plan already probed the master
 
     # TikTok-only one-frame clean cover (frame 0 at 0.00 s = 1/30 s, thumbnailOffset = 0 ms).
     # The master story itself stays miniature-free; Facebook receives it untouched.
@@ -320,7 +448,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     try:
         tiktok_video, thumbnail_offset_ms, oneframe_report = build_tiktok_asset(
             item, video, oneframe_enabled, used_photos, used_covers,
-            cover_seed=event_id, avoid_ideas=recent_cover_ideas(history))
+            cover_seed=event_id, avoid_ideas=recent_cover_ideas(history), ai_images=cover_ai_authorized())
     except Exception as exc:
         # Never lose the story slot over the cover: fall back to the master story without
         # thumbnail metadata, say it loudly, and keep the trace in history + receipt.
@@ -371,6 +499,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         row["tiktok_cover_name"] = cover_report.get("name")
         row["tiktok_cover_sha256"] = cover_report.get("cover_sha256")
         row["tiktok_cover_photo_sha256"] = oneframe_report.get("photo_sha256")
+        row["tiktok_cover_image_source"] = "ai" if oneframe_report.get("photo_mode") == "ai" else "archival"
+        row["tiktok_cover_ai_engine"] = oneframe_report.get("ai_engine")
         row["tiktok_cover_idea"] = cover_report.get("idea")          # the generated composition (continuous values)
         row["tiktok_cover_unique"] = bool(cover_report.get("cover_sha256")) and cover_report.get("cover_sha256") not in used_covers
         row["tiktok_asset_sha256"] = verification.get("tiktok_asset_sha256")
@@ -398,11 +528,41 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         row["crossposted_same_asset"] = not oneframe_enabled
     history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
+    # YouTube Shorts: same master, official packaging, its own official 1280x720 miniature — never at the
+    # expense of the already-live TikTok/Facebook story.
+    youtube: dict | None = None
+    youtube_cover = (oneframe_report or {}).get("cover") or {}
+    if secondary or not youtube_shorts_authorized():
+        row["youtube_status"] = "disabled"
+    elif youtube_shorts_published_today(history, now) >= youtube_daily_cap():
+        row["youtube_status"] = "skipped_daily_quota_cap"
+        row["youtube_skip_reason"] = (f"{youtube_daily_cap()} YouTube Shorts already published in this quota day "
+                                      "(midnight Pacific)")
+    elif not oneframe_enabled or not youtube_cover.get("idea") or not oneframe_report.get("photo_path"):
+        row["youtube_status"] = "skipped_no_generated_cover"
+        row["youtube_skip_reason"] = "the official 1280x720 thumbnail is derived from the generated cover idea; none was rendered"
+    else:
+        try:
+            thumbnail = render_youtube_thumbnail(oneframe_report, str(youtube_cover.get("name") or ""),
+                                                 video.parent / "tiktok_oneframe" / YOUTUBE_THUMBNAIL_NAME)
+            youtube = publish_youtube_short(item, video, thumbnail)
+            row.update(youtube)
+            row["youtube_status"] = "published"
+            platforms.append("youtube_shorts")
+            row["platforms"] = list(platforms)
+        except Exception as exc:  # YouTube never jeopardises the already-live TikTok/Facebook story
+            text = str(exc)
+            quota = "quotaExceeded" in text or ("quota" in text.lower() and "exceed" in text.lower())
+            row["youtube_status"] = "skipped_quota_exceeded" if quota else "failed"
+            row["youtube_error"] = text[:500]
+            print(f"::error title=YOUTUBE SHORT NOT PUBLISHED::{text[:300]}", flush=True)
+    history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
     cover_report = (oneframe_report or {}).get("cover") or {}
     verification = (oneframe_report or {}).get("verification") or {}
     receipt = {
         "system": ("NAPOLEON VVS — second TikTok channel: a different story every 4 hours at a random minute"
-                   if secondary else "NAPOLEON VVS — four daily archive stories on TikTok + Facebook Reels"),
+                   if secondary else "NAPOLEON VVS — endless pulse: one story every 4–5 h as Shorts on TikTok + Facebook Reels + YouTube"),
         "production_system": PRODUCTION_SYSTEM,
         "production_local_date": row["production_local_date"],
         "content_id": item["content_id"],
@@ -446,6 +606,13 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         "tiktok_external_link": verified.get("externalLink"),
         "facebook_reel_id": str(facebook_reel_id) if facebook_reel_id else None,
         "facebook_status": row["facebook_status"],
+        "youtube_status": row["youtube_status"],
+        "youtube_short": ({**youtube, "miniature": "official 1280x720 JPEG rendered from the same cover idea"} if youtube else None),
+        "youtube_error": row.get("youtube_error"),
+        "youtube_skip_reason": row.get("youtube_skip_reason"),
+        "platform_specs": platform_specs,
+        "cover_image_source": row.get("tiktok_cover_image_source"),
+        "cover_ai_engine": row.get("tiktok_cover_ai_engine"),
         "crossposted_same_asset": row["crossposted_same_asset"],
         "social_slot": os.environ.get("SOCIAL_SLOT", "").strip(),
         **media_qa,
@@ -455,7 +622,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(
         f"[NAPOLEON VVS LIVE] channel={row['tiktok_channel']} TikTok={accepted['post_id']} "
-        f"Facebook={facebook_reel_id or 'skipped'} topic={receipt['story_topic']}",
+        f"Facebook={facebook_reel_id or 'skipped'} YouTube={(youtube or {}).get('youtube_video_id') or row['youtube_status']} "
+        f"topic={receipt['story_topic']}",
         flush=True,
     )
     return 0

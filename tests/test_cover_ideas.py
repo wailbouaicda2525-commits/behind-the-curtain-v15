@@ -14,9 +14,10 @@ import tiktok_oneframe_cover as oneframe
 import v41_napoleon_story_publish as story_publisher
 
 ROOT = Path(__file__).resolve().parents[1]
+MEDIA_QA = {"duration_seconds": 58.0, "width": 1080, "height": 1920, "fps": 30.0, "frames": 1740}
 NAMES = ("BERLIN BLOCKADE", "OPERATION GOLD", "CLOSED CITY", "PROJECT AZORIAN", "EAST BERLIN",
          "THE HOLLOW DOKEN", "S VALINDA", "STASI ARCHIVE")
-CONTINUOUS_01 = ("family", "order", "anchor", "photo_share", "split", "gap", "shape", "band", "align", "name_scale",
+CONTINUOUS_01 = ("image_source", "family", "order", "anchor", "photo_share", "split", "gap", "shape", "band", "align", "name_scale",
                  "rule", "rule_len", "rule_thick", "rule_color", "bar", "red", "tone_kind", "tone_strength", "name_color",
                  "zoom", "focus_x", "focus_y", "zoom2", "focus2_x", "focus2_y", "frame_inset", "frame_thick", "frame_color",
                  "plate", "margin_x", "ornament", "ornament_size")
@@ -290,7 +291,7 @@ class PublisherWiringTests(unittest.TestCase):
             with (
                 mock.patch.dict(os.environ, env, clear=False),
                 mock.patch.object(story_publisher, "assert_authorized"),
-                mock.patch.object(story_publisher, "validate_plan", return_value=(plan["item"], video, {"frames": 2160})),
+                mock.patch.object(story_publisher, "validate_plan", return_value=(plan["item"], video, MEDIA_QA)),
                 mock.patch.object(story_publisher, "find_btc_tiktok_channel", return_value=("channel-1", "@behindthecurtain")),
                 mock.patch.object(story_publisher, "prepare_tiktok_oneframe_asset", return_value=(baked, report)) as prepare,
                 mock.patch.object(story_publisher, "publish_to_buffer", return_value={"post_id": "post-1", "status": "sending", "due_at": "x", "public_asset_url": "u"}),
@@ -304,10 +305,97 @@ class PublisherWiringTests(unittest.TestCase):
                                                                history_path, receipt_path), 0)
             self.assertEqual(prepare.call_args.kwargs["cover_seed"], "btc:berlin_blockade")
             self.assertEqual(prepare.call_args.kwargs["avoid_ideas"], [previous["tiktok_cover_idea"]])
+            self.assertFalse(prepare.call_args.kwargs["ai_images"])                 # the AI switch is off by default
             row = json.loads(history_path.read_text(encoding="utf-8"))[-1]
             self.assertEqual(row["tiktok_cover_idea"], idea)
+            self.assertEqual(row["tiktok_cover_image_source"], "archival")
+            self.assertEqual(row["youtube_status"], "disabled")
             receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
             self.assertEqual(receipt["tiktok_cover"]["idea"], idea)
+            self.assertEqual(set(receipt["platform_specs"]), {"tiktok", "facebook_reels"})
+            self.assertEqual(receipt["platform_specs"]["tiktok"]["width"], 1080)
+
+    def test_publish_story_sends_the_same_master_to_youtube_shorts_with_its_official_thumbnail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "story.mp4"
+            video.write_bytes(b"0" * 64)
+            plan = {"created": True, "item": {
+                "asset_local_path": str(video), "title": "Behind the Berlin Blockade?", "caption": "caption",
+                "content_id": "napoleon-vvs-story-btc-berlin_blockade-yt",
+                "history_entry": {"id": "btc:berlin_blockade", "title": "Behind the Berlin Blockade?"},
+                "qa": {"story_topic": "Berlin Blockade", "production_system": "NAPOLEON VVS",
+                       "source_manifest": str(root / "SOURCE_MANIFEST.json")},
+            }}
+            (root / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+            baked = root / "tiktok_oneframe" / "story-tiktok-oneframe.mp4"
+            baked.parent.mkdir(parents=True, exist_ok=True)
+            baked.write_bytes(b"1" * 64)
+            ai_photo = root / "ai" / "cover_ai.jpg"
+            ai_photo.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("L", (768, 1280), 70).save(ai_photo, "JPEG")
+            idea = {"align": 0.42, "red": 0.7, "order": 0.1, "image_source": 0.9}
+            report = {"cover_frames": 1, "photo_mode": "ai", "photo_path": str(ai_photo), "ai_engine": "gemini",
+                      "photo_sha256": "ph-ai",
+                      "cover": {"name": "BERLIN BLOCKADE", "cover_sha256": "abc", "idea": idea, "ornament": "diamond"},
+                      "verification": {"verified": True, "tiktok_asset_sha256": "def", "audio_identical": True}}
+            env = {story_publisher.ONEFRAME_ENABLED_ENV: "1", story_publisher.ONEFRAME_APPROVAL_TOKEN_ENV: story_publisher.ONEFRAME_APPROVAL,
+                   story_publisher.YOUTUBE_ENABLED_ENV: "1", story_publisher.YOUTUBE_TOKEN_ENV: story_publisher.YOUTUBE_APPROVAL,
+                   story_publisher.COVER_AI_ENABLED_ENV: "1", story_publisher.COVER_AI_TOKEN_ENV: story_publisher.COVER_AI_APPROVAL,
+                   "SOCIAL_SLOT": "pulse-x", "NAPOLEON_VVS_LOCAL_DATE": "2026-12-01", "NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS": "0"}
+            thumbnail = root / "tiktok_oneframe" / story_publisher.YOUTUBE_THUMBNAIL_NAME
+            thumbnail.write_bytes(b"2" * 64)
+
+            def run(upload):
+                with (
+                    mock.patch.dict(os.environ, env, clear=False),
+                    mock.patch.object(story_publisher, "assert_authorized"),
+                    mock.patch.object(story_publisher, "validate_plan", return_value=(plan["item"], video, MEDIA_QA)),
+                    mock.patch.object(story_publisher, "find_btc_tiktok_channel", return_value=("channel-1", "@behindthecurtain")),
+                    mock.patch.object(story_publisher, "prepare_tiktok_oneframe_asset", return_value=(baked, report)) as prepare,
+                    mock.patch.object(story_publisher, "publish_to_buffer", return_value={"post_id": "post-1", "status": "sending", "due_at": "x", "public_asset_url": "u"}),
+                    mock.patch.object(story_publisher, "_wait_buffer_sent", return_value={"status": "sent", "externalLink": "https://tiktok.com/v/1"}),
+                    mock.patch.object(story_publisher, "fb_is_configured", return_value=True),
+                    mock.patch.object(story_publisher, "upload_fb_reel", return_value="fb-1"),
+                    mock.patch.object(story_publisher, "render_youtube_thumbnail", return_value=thumbnail) as render_thumb,
+                    mock.patch.object(story_publisher, "publish_youtube_short", side_effect=upload) as publish_yt,
+                ):
+                    history_path, receipt_path = root / "history.json", root / "receipt.json"
+                    history_path.write_text("[]", encoding="utf-8")
+                    code = story_publisher.publish_story(root / "plan.json", story_publisher.CONFIRM, True, history_path, receipt_path)
+                row = json.loads(history_path.read_text(encoding="utf-8"))[-1]
+                receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+                return code, prepare, render_thumb, publish_yt, row, receipt
+
+            # published: same master, official thumbnail rendered from the SAME idea and image
+            code, prepare, render_thumb, publish_yt, row, receipt = run(
+                lambda item, video, thumb: {"youtube_video_id": "yt1", "youtube_url": "https://www.youtube.com/shorts/yt1",
+                                            "youtube_thumbnail": str(thumb), "youtube_thumbnail_set": True})
+            self.assertEqual(code, 0)
+            self.assertTrue(prepare.call_args.kwargs["ai_images"])                 # "add AI, keep the method" is armed
+            render_thumb.assert_called_once()
+            self.assertEqual(render_thumb.call_args.args[0], report)
+            self.assertEqual(publish_yt.call_args.args[1], video)                   # the untouched master
+            self.assertEqual(publish_yt.call_args.args[2], thumbnail)
+            self.assertEqual(row["youtube_status"], "published")
+            self.assertEqual(row["youtube_video_id"], "yt1")
+            self.assertIn("youtube_shorts", row["platforms"])
+            self.assertEqual(row["tiktok_cover_image_source"], "ai")
+            self.assertEqual(receipt["youtube_short"]["youtube_video_id"], "yt1")
+            self.assertEqual(set(receipt["platform_specs"]), {"tiktok", "facebook_reels", "youtube_shorts"})
+            self.assertEqual(receipt["platform_specs"]["youtube_shorts"]["width"], 1080)
+            self.assertEqual(receipt["cover_image_source"], "ai")
+            self.assertEqual(receipt["cover_ai_engine"], "gemini")
+
+            # a YouTube failure never touches the live TikTok/Facebook story
+            code, prepare, render_thumb, publish_yt, row, receipt = run(RuntimeError("quotaExceeded"))
+            self.assertEqual(code, 0)
+            self.assertEqual(row["buffer_post_id"], "post-1")
+            self.assertEqual(row["facebook_status"], "published")
+            self.assertEqual(row["youtube_status"], "skipped_quota_exceeded")
+            self.assertIn("quotaExceeded", row["youtube_error"])
+            self.assertEqual(receipt["youtube_short"], None)
+            self.assertNotIn("youtube_shorts", row["platforms"])
 
 
 if __name__ == "__main__":

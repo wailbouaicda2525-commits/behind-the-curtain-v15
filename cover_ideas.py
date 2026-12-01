@@ -84,6 +84,7 @@ class CoverIdea:
     """Every value is continuous (0..1 or -1..1); the renderer maps them to pixels."""
 
     seed: str
+    image_source: float   # < 0.55 sourced archival photo · >= 0.55 AI-generated period photo (owner: "add AI, keep the method")
     family: float         # position on the structure-family axis (see FAMILIES)
     # structure
     order: float          # < 0.5: name above the photo · >= 0.5: photo above the name (or column left/right)
@@ -148,6 +149,9 @@ class CoverIdea:
     def second_tone(self) -> str:
         """Diptych: the other band gets a different treatment of the same red."""
         return {"duotone": "red-wash", "red-wash": "halftone", "halftone": "duotone"}[self.tone()]
+
+    def image_source_name(self) -> str:
+        return "ai" if self.image_source >= 0.55 else "archival"
 
     def family_name(self) -> str:
         index = min(int(self.family * len(FAMILIES)), len(FAMILIES) - 1)
@@ -935,6 +939,68 @@ def render_idea_cover(photo: Image.Image | Path | str | None, name: str, out_pat
         "layout": {"name_box": list(layout.name.box), "photo": list(layout.pieces[0].box),
                    "rules": [list(r[0]) for r in layout.rules], "frame": list(layout.frame)},
         "cover_sha256": _sha256(out_path),
+    }
+
+
+# --- Official YouTube thumbnail: the SAME idea rendered on the 1280x720 spec -----------------
+YT_W, YT_H = 1280, 720
+
+
+def render_landscape_cover(photo: Image.Image | Path | str | None, name: str, out_path: Path | str,
+                          idea: CoverIdea) -> dict[str, Any]:
+    """1280x720 (YouTube's official custom-thumbnail spec) from the same continuous idea: paper, the RED
+    treated image on the right with its offset plate, the big name on the left, one hairline frame."""
+    name = re.sub(r"\s+", " ", str(name or "")).strip().upper()
+    margin = int(round(_lerp(40, 72, idea.margin_x)))
+    name_w = int(round(YT_W * 0.50))
+    lines, size, font = fit_name(name, idea, name_w - margin, max_lines=3, scale_floor=0.80)
+    name_h, step, cap_h = _name_block_height(lines, font)
+    if name_h > YT_H - 2 * margin - 80:
+        raise ValueError("the name does not fit the 16:9 thumbnail")
+
+    canvas = _paper(YT_W, YT_H, seed=abs(hash(idea.seed)) % 9973 + 7)
+    draw = ImageDraw.Draw(canvas)
+    photo_box = (YT_W - margin - 560, margin, YT_W - margin, YT_H - margin)          # 560 x (720 - 2*margin)
+    if photo is not None:
+        with (Image.open(photo) if not isinstance(photo, Image.Image) else photo) as src:
+            treated = treat(zoom_focus_crop(src, 1.0 + 0.6 * idea.zoom, idea.focus_x, idea.focus_y), idea.tone(), idea.red, idea.tone_strength)
+        canvas.paste(cover_crop_into(treated, photo_box), (photo_box[0], photo_box[1]))
+    draw = ImageDraw.Draw(canvas)
+    dx, dy = int(round(idea.plate_dx * 22)), int(round(idea.plate_dy * 22))
+    if idea.plate > 0.35:
+        draw.rectangle((photo_box[0] + dx, photo_box[1] + dy, photo_box[2] + dx, photo_box[3] + dy), outline=idea.red_rgb(), width=2)
+    inset = int(round(_lerp(24, 48, idea.frame_inset)))
+    draw.rectangle((inset, inset, YT_W - inset, YT_H - inset), outline=idea.frame_rgb(), width=int(round(_lerp(1, 3, idea.frame_thick))))
+
+    left = margin + 24
+    name_top = (YT_H - name_h) // 2 - (20 if idea.rule > 0.45 else 0)
+    for index, line in enumerate(lines):
+        baseline = name_top + cap_h + index * step
+        if idea.align >= 0.999:
+            draw.text((left + (name_w - margin) / 2.0, baseline), line, font=font, fill=idea.name_rgb(), anchor="ms")
+        else:
+            width = float(font.getlength(line))
+            x = _lerp(float(left), left + (name_w - margin) - width, idea.align)
+            draw.text((x, baseline), line, font=font, fill=idea.name_rgb(), anchor="ls")
+    if idea.rule > 0.45:
+        length = int(round(_lerp(120, 340, idea.rule_len)))
+        thick = max(1, int(round(_lerp(1, 6, idea.rule_thick))))
+        cx = left + (name_w - margin) // 2
+        y = name_top + name_h + 24
+        draw.rectangle((cx - length // 2, y, cx + length // 2, y + thick), fill=idea.rule_rgb())
+    if idea.ornament_kind() == "diamond":
+        cx = left + (name_w - margin) // 2
+        cy = name_top + name_h + 24 + (thick if idea.rule > 0.45 else 0) + 26
+        d = max(5, int(round(_lerp(5, 11, idea.ornament_size))))
+        draw.polygon([(cx, cy - d), (cx + d, cy), (cx, cy + d), (cx - d, cy)], fill=idea.rule_rgb())
+
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path, "JPEG", quality=92)
+    return {
+        "cover_path": str(out_path), "name": name, "name_lines": list(lines), "name_size": size,
+        "tone": idea.tone(), "canvas": [YT_W, YT_H], "family": "landscape-16x9", "idea": idea.as_dict(),
+        "spec": "YouTube custom thumbnail 1280x720 JPEG < 2 MB", "cover_sha256": _sha256(out_path),
     }
 
 

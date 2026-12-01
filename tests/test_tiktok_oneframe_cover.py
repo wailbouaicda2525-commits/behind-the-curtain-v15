@@ -182,7 +182,7 @@ class PublisherWiringTests(unittest.TestCase):
             with (
                 mock.patch.dict(os.environ, env, clear=False),
                 mock.patch.object(story_publisher, "assert_authorized"),
-                mock.patch.object(story_publisher, "validate_plan", return_value=(plan["item"], root / "story.mp4", {"frames": 2160})),
+                mock.patch.object(story_publisher, "validate_plan", return_value=(plan["item"], root / "story.mp4", {"duration_seconds": 58.0, "width": 1080, "height": 1920, "fps": 30.0, "frames": 1740})),
                 mock.patch.object(story_publisher, "find_btc_tiktok_channel", return_value=("channel-1", "@behindthecurtain")),
                 mock.patch.object(story_publisher, "prepare_tiktok_oneframe_asset", return_value=(baked, report)) as prepare,
                 mock.patch.object(story_publisher, "publish_to_buffer", return_value={"post_id": "post-1", "status": "sending", "due_at": "x", "public_asset_url": "u"}) as publish,
@@ -220,7 +220,7 @@ class PublisherWiringTests(unittest.TestCase):
             with (
                 mock.patch.dict(os.environ, {"SOCIAL_SLOT": "us-0030"}, clear=False),
                 mock.patch.object(story_publisher, "assert_authorized"),
-                mock.patch.object(story_publisher, "validate_plan", return_value=(plan["item"], root / "story.mp4", {"frames": 2160})),
+                mock.patch.object(story_publisher, "validate_plan", return_value=(plan["item"], root / "story.mp4", {"duration_seconds": 58.0, "width": 1080, "height": 1920, "fps": 30.0, "frames": 1740})),
                 mock.patch.object(story_publisher, "find_btc_tiktok_channel", return_value=("channel-1", "@behindthecurtain")),
                 mock.patch.object(story_publisher, "prepare_tiktok_oneframe_asset") as prepare,
                 mock.patch.object(story_publisher, "publish_to_buffer", return_value={"post_id": "post-1", "status": "sending", "due_at": "x", "public_asset_url": "u"}) as publish,

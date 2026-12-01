@@ -147,7 +147,9 @@ class RuntimePolicyTests(unittest.TestCase):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/longform_doc_every_2days.yml").read_text()
         self.assertIn("12–60 min", workflow)
         self.assertIn("7–21 chapters", workflow)
-        self.assertIn('- cron: "0 8 * * *"', workflow)
+        # Owner, 2026-12-01: the 16:9 long-form is DISABLED — no schedule left, manual dispatch only.
+        self.assertNotIn("- cron:", workflow)
+        self.assertIn("DISABLED by the owner on 2026-12-01", workflow)
         self.assertNotIn("1-31/2", workflow)
 
     def test_native_daily_slot_is_twenty_hundred_us_eastern(self):
