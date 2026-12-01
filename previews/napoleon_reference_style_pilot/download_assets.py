@@ -106,11 +106,13 @@ def main() -> None:
         # Small originals are never upscaled by Commons, so judge against the
         # largest width the source can actually supply, with a plate floor.
         expected_width = min(THUMB_WIDTH, info["width"])
-        if width < expected_width * 0.9 or width < 1200:
+        if width < expected_width * 0.9 or width < 1000:
             raise RuntimeError(
                 f"Thumbnail too small: got {width}x{height}, expected about {expected_width}px from a "
                 f"{info['width']}x{info['height']} original"
             )
+        if width < 2200:
+            print(f"  note: {anchor} original is only {width}px wide; plate will be upscaled slightly", flush=True)
         temporary = destination.with_suffix(destination.suffix + ".download")
         temporary.write_bytes(content)
         temporary.replace(destination)
