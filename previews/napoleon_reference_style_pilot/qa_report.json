@@ -34,17 +34,17 @@
   "frame_statistics": [
     {
       "time": 0.0,
-      "mean_luma": 37.82,
+      "mean_luma": 37.83,
       "std_luma": 31.96
     },
     {
       "time": 5.0,
       "mean_luma": 41.52,
-      "std_luma": 40.69
+      "std_luma": 40.68
     },
     {
       "time": 10.0,
-      "mean_luma": 38.9,
+      "mean_luma": 38.91,
       "std_luma": 54.7
     },
     {
@@ -59,8 +59,8 @@
     },
     {
       "time": 25.0,
-      "mean_luma": 67.15,
-      "std_luma": 58.13
+      "mean_luma": 67.16,
+      "std_luma": 58.12
     },
     {
       "time": 30.0,
@@ -79,13 +79,13 @@
     },
     {
       "time": 45.0,
-      "mean_luma": 91.59,
+      "mean_luma": 91.58,
       "std_luma": 71.05
     },
     {
       "time": 50.0,
-      "mean_luma": 101.1,
-      "std_luma": 73.54
+      "mean_luma": 101.09,
+      "std_luma": 73.55
     },
     {
       "time": 55.0,
@@ -99,33 +99,33 @@
     },
     {
       "time": 65.0,
-      "mean_luma": 52.14,
-      "std_luma": 59.29
+      "mean_luma": 49.93,
+      "std_luma": 55.31
     },
     {
       "time": 70.0,
-      "mean_luma": 51.14,
+      "mean_luma": 51.13,
       "std_luma": 45.41
     },
     {
       "time": 75.0,
-      "mean_luma": 100.64,
-      "std_luma": 66.23
+      "mean_luma": 100.62,
+      "std_luma": 66.22
     },
     {
       "time": 80.0,
-      "mean_luma": 104.95,
-      "std_luma": 64.84
+      "mean_luma": 104.94,
+      "std_luma": 64.83
     },
     {
       "time": 85.0,
-      "mean_luma": 69.73,
-      "std_luma": 54.58
+      "mean_luma": 69.72,
+      "std_luma": 54.57
     },
     {
       "time": 90.0,
       "mean_luma": 80.97,
-      "std_luma": 62.12
+      "std_luma": 62.11
     },
     {
       "time": 95.0,
@@ -144,13 +144,13 @@
     },
     {
       "time": 110.0,
-      "mean_luma": 101.57,
-      "std_luma": 80.25
+      "mean_luma": 101.56,
+      "std_luma": 80.26
     },
     {
       "time": 115.0,
-      "mean_luma": 65.74,
-      "std_luma": 60.6
+      "mean_luma": 65.73,
+      "std_luma": 60.59
     }
   ],
   "checks": {
@@ -233,8 +233,8 @@
       },
       {
         "anchor": "shared_kitchen",
-        "file": "dzhalil_communal_kitchen.jpg",
-        "sha256": "69eee09c9bfdf5570934ad59d65e92f097b93ad6f106d93b8c694417e578b8d9"
+        "file": "dzhalil_apartment_corridor.jpg",
+        "sha256": "cbfa4dada960ac0dd01fc0fecae81e064450736411eb048e4004e12c30923db6"
       },
       {
         "anchor": "dorogomilovo",
@@ -283,5 +283,5 @@
   },
   "source_film_ratio": 0.0,
   "book_midroll": false,
-  "file_sha256": "049128da13d4fdd8ab64e72b586b092de61e075270076f92ab63c580d246fae6"
+  "file_sha256": "f2e9fa6f63c9b8eb58aa5e2789f3646e6e0c5308d39702bb6387293725021f6e"
 }
