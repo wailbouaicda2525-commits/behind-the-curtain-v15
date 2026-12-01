@@ -157,10 +157,10 @@ jobs:
             --output "$OUT/reference_en.vtt" \
             "${INVIDIOUS_BASE}/api/v1/captions/${VIDEO_ID}?label=English+%28auto-generated%29"
           ffmpeg -hide_banner -nostats -i /tmp/reference_visual_audit/source.mp4 \
-            -map 0:a:0 -af ebur128=peak=true -f null - 2> "$OUT/audio_ebur128.log"
+            -map 0:a:0 -af ebur128=peak=true -f null - 2> /tmp/reference_visual_audit/audio_ebur128.log
           python docs/reference-visual-audit/analyze_reference.py \
             --vtt "$OUT/reference_en.vtt" \
-            --audio-log "$OUT/audio_ebur128.log" \
+            --audio-log /tmp/reference_visual_audit/audio_ebur128.log \
             --visual-metrics "$OUT/audit_metrics.json" \
             --output "$OUT"
           python - <<'PY'

@@ -1,17 +1,17 @@
 {
-  "ebur128_summary": "Integrated loudness:\n    I:         -15.7 LUFS\n    Threshold: -26.2 LUFS\n\n  Loudness range:\n    LRA:         3.1 LU\n    Threshold: -36.2 LUFS\n    LRA low:   -17.8 LUFS\n    LRA high:  -14.7 LUFS\n\n  True peak:\n    Peak:       -2.3 dBFS\n[out#0/null @ 0x5c7c66be8180] video:0KiB audio:224520KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown\nsize=N/A time=00:21:43.33 bitrate=N/A speed= 276x elapsed=0:00:04.71",
+  "ebur128_summary": "Integrated loudness:\n    I:         -15.7 LUFS\n    Threshold: -26.2 LUFS\n\n  Loudness range:\n    LRA:         3.1 LU\n    Threshold: -36.2 LUFS\n    LRA low:   -17.8 LUFS\n    LRA high:  -14.7 LUFS\n\n  True peak:\n    Peak:       -2.3 dBFS",
   "integrated_lufs": -15.7,
   "loudness_range_lu": 3.1,
   "true_peak_dbfs": -2.3,
-  "timed_word_count": 3191,
-  "first_word_seconds": 0.9,
+  "timed_word_count": 3701,
+  "first_word_seconds": 0.8,
   "last_word_seconds": 1299.705,
-  "average_words_per_minute_over_caption_span": 147.41,
+  "average_words_per_minute_over_caption_span": 170.96,
   "five_second_window_word_count": {
     "minimum": 0,
-    "median": 12,
-    "mean": 12.23,
-    "maximum": 19,
+    "median": 14,
+    "mean": 14.18,
+    "maximum": 21,
     "silent_caption_windows": 1
   },
   "measurement_note": "Audio measurements describe the published narration-plus-music mix, not isolated stems."

@@ -8,11 +8,49 @@ from pathlib import Path
 import re
 import statistics
 
-WORD_PATTERN = re.compile(r"([^<\n]+)<(\d{2}):(\d{2}):(\d{2}\.\d{3})>")
+INLINE_TIME_PATTERN = re.compile(r"<\d{2}:\d{2}:\d{2}\.\d{3}>")
+TOKEN_PATTERN = re.compile(r"<(?P<time>\d{2}:\d{2}:\d{2}\.\d{3})>|</?c>|(?P<text>[^<]+)")
 
 
-def clean_word(value: str) -> str:
-    return re.sub(r"\s+", " ", value).strip()
+def parse_timestamp(value: str) -> float:
+    hours, minutes, seconds = value.split(":")
+    return round(int(hours) * 3600 + int(minutes) * 60 + float(seconds), 3)
+
+
+def parse_timed_words(vtt: str) -> list[dict]:
+    """Read only the newly advanced caption line from each rolling VTT cue.
+
+    YouTube repeats the previous completed line in a second cue. Counting every
+    cue duplicates narration; reading only tagged text loses each line's first
+    and last words. The last non-empty line plus its inline tags preserves both.
+    """
+    words = []
+    lines = vtt.splitlines()
+    index = 0
+    while index < len(lines):
+        if "-->" not in lines[index]:
+            index += 1
+            continue
+        cue_start = parse_timestamp(lines[index].split("-->", 1)[0].strip())
+        index += 1
+        caption_lines = []
+        while index < len(lines) and "-->" not in lines[index]:
+            if lines[index].strip():
+                caption_lines.append(lines[index].strip())
+            index += 1
+        if not caption_lines or not INLINE_TIME_PATTERN.search("\n".join(caption_lines)):
+            continue
+        current_line = caption_lines[-1]
+        pending_time = cue_start
+        for token in TOKEN_PATTERN.finditer(current_line):
+            if token.group("time"):
+                pending_time = parse_timestamp(token.group("time"))
+                continue
+            for word in (token.group("text") or "").split():
+                if re.fullmatch(r"\[[^\]]+\]", word):
+                    continue  # [music] is a caption event, not spoken narration.
+                words.append({"text": word, "start_seconds": pending_time})
+    return words
 
 
 def parse_ebur128(text: str) -> dict:
@@ -23,11 +61,13 @@ def parse_ebur128(text: str) -> dict:
         "loudness_range_lu": r"\bLRA:\s*(-?\d+(?:\.\d+)?)\s+LU",
         "true_peak_dbfs": r"\bPeak:\s*(-?\d+(?:\.\d+)?)\s+dBFS",
     }
-    result = {"ebur128_summary": summary}
+    result = {}
     for key, pattern in patterns.items():
         match = re.search(pattern, summary)
         result[key] = float(match.group(1)) if match else None
-    return result
+        if key == "true_peak_dbfs" and match:
+            summary = summary[:match.end()]
+    return {"ebur128_summary": summary.strip(), **result}
 
 
 def main() -> int:
@@ -39,16 +79,7 @@ def main() -> int:
     args = parser.parse_args()
 
     vtt = args.vtt.read_text(encoding="utf-8-sig")
-    words = []
-    for match in WORD_PATTERN.finditer(vtt):
-        word = clean_word(match.group(1))
-        if not word:
-            continue
-        hours, minutes, seconds = int(match.group(2)), int(match.group(3)), float(match.group(4))
-        words.append({
-            "text": word,
-            "start_seconds": round(hours * 3600 + minutes * 60 + seconds, 3),
-        })
+    words = parse_timed_words(vtt)
     if len(words) < 1000:
         raise RuntimeError(f"Caption parse yielded only {len(words)} timed words; refusing a partial transcript")
 
