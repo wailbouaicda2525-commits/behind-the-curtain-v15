@@ -7,7 +7,10 @@ import re
 import subprocess
 import tempfile
 from pathlib import Path
+import sys
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 import seo_dubbing_v26 as sd
 
 
