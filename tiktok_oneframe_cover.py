@@ -510,8 +510,16 @@ def _sharpness(path: Path | str) -> float:
 
 
 def choose_photo(item: dict[str, Any], video: Path | str | None, work_dir: Path | str, mode: str = "auto",
-                 frame_at: float = 1.0, photo_override: Path | str = "") -> tuple[Path, dict[str, Any]]:
-    """Pick the REAL image: the sharpest sourced archival photo of the story, else a real story frame."""
+                 frame_at: float = 1.0, photo_override: Path | str = "",
+                 exclude_photo_sha256: set[str] | None = None) -> tuple[Path, dict[str, Any]]:
+    """Pick the REAL image: the sharpest sourced archival photo of the story, else a real story frame.
+
+    ``exclude_photo_sha256`` holds the real images already used as covers of previous
+    stories: owner policy (2026-12-01) is one NEW miniature per NEW video, so a photo
+    that already illustrated an older cover is never reused while another one exists.
+    A real frame of the new story is a new image by construction.
+    """
+    excluded = {str(x) for x in (exclude_photo_sha256 or ()) if x}
     work_dir = Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
     if photo_override:
@@ -538,11 +546,14 @@ def choose_photo(item: dict[str, Any], video: Path | str | None, work_dir: Path 
                 continue
             score = _sharpness(path)
             if score >= 0:
-                candidates.append((score, path, source))
+                digest = sha256_file(path)
+                if digest in excluded:
+                    continue
+                candidates.append((score, path, source, digest))
         if candidates:
-            score, path, source = max(candidates, key=lambda c: c[0])
+            score, path, source, digest = max(candidates, key=lambda c: c[0])
             return path, {"photo_mode": "manifest", "photo_source_url": source, "photo_path": str(path),
-                          "sharpness": round(score, 1)}
+                          "sharpness": round(score, 1), "photo_sha256": digest}
         if mode == "manifest":
             raise RuntimeError("no usable sourced archival photo for the clean cover")
 
@@ -558,7 +569,8 @@ def choose_photo(item: dict[str, Any], video: Path | str | None, work_dir: Path 
         raise RuntimeError(f"cannot cut a real frame at {frame_at}s from {video}")
     frame_path = work_dir / "tiktok_oneframe_photo.jpg"
     cv2.imwrite(str(frame_path), frame, [cv2.IMWRITE_JPEG_QUALITY, 96])
-    return frame_path, {"photo_mode": "frame", "photo_frame_seconds": float(frame_at), "photo_path": str(frame_path)}
+    return frame_path, {"photo_mode": "frame", "photo_frame_seconds": float(frame_at), "photo_path": str(frame_path),
+                        "photo_sha256": sha256_file(frame_path)}
 
 
 def oneframe_policy() -> dict[str, Any]:
@@ -573,13 +585,31 @@ def oneframe_policy() -> dict[str, Any]:
 def prepare_tiktok_oneframe_asset(item: dict[str, Any], video: Path | str, work_dir: Path | str,
                                   name: str = "", photo_mode: str = "auto", tone: str = "duotone",
                                   kicker: str = "", signature: str = "", frames: int = ONEFRAME_FRAMES,
-                                  verify: bool = True, photo: Path | str = "") -> tuple[Path, dict[str, Any]]:
-    """Render the clean cover, bake it into frame 0 of a TikTok-only copy, and verify the trick."""
+                                  verify: bool = True, photo: Path | str = "",
+                                  exclude_photo_sha256: set[str] | None = None,
+                                  exclude_cover_sha256: set[str] | None = None) -> tuple[Path, dict[str, Any]]:
+    """Render the clean cover, bake it into frame 0 of a TikTok-only copy, and verify the trick.
+
+    One NEW miniature per NEW video: photos already used by older covers are skipped, and
+    if a rendered cover would still be byte-identical to an older one the next real image
+    of the story is used instead.
+    """
     video = Path(video)
     work_dir = Path(work_dir)
-    chosen, photo_report = choose_photo(item, video, work_dir / "photo", mode=photo_mode, photo_override=photo)
-    cover_path = work_dir / "tiktok_oneframe_cover.png"
-    cover_report = render_clean_cover(chosen, big_name(item, name), cover_path, tone=tone, kicker=kicker, signature=signature)
+    excluded_photos = {str(x) for x in (exclude_photo_sha256 or ()) if x}
+    excluded_covers = {str(x) for x in (exclude_cover_sha256 or ()) if x}
+    for _attempt in range(8):
+        chosen, photo_report = choose_photo(item, video, work_dir / "photo", mode=photo_mode, photo_override=photo,
+                                            exclude_photo_sha256=excluded_photos)
+        cover_path = work_dir / "tiktok_oneframe_cover.png"
+        cover_report = render_clean_cover(chosen, big_name(item, name), cover_path, tone=tone, kicker=kicker, signature=signature)
+        if cover_report["cover_sha256"] not in excluded_covers:
+            break
+        if photo_report.get("photo_mode") != "manifest":
+            raise RuntimeError("clean cover is byte-identical to an older miniature and no other real image exists")
+        excluded_photos.add(str(photo_report.get("photo_sha256") or sha256_file(chosen)))
+    else:
+        raise RuntimeError("every sourced archival photo of this story already illustrated an older cover")
     out_path = work_dir / f"{video.stem}-tiktok-oneframe.mp4"
     bake_oneframe_cover(video, cover_path, out_path, frames=frames)
     report: dict[str, Any] = {

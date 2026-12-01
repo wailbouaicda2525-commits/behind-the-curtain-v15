@@ -29,6 +29,7 @@ import cv2
 from publisher_facebook_v21 import fb_is_configured, upload_fb_reel
 from tiktok_buffer_v21 import find_btc_tiktok_channel, publish_to_buffer, _wait_buffer_sent, _buffer_gql
 from tiktok_oneframe_cover import ONEFRAME_THUMBNAIL_OFFSET_MS, prepare_tiktok_oneframe_asset
+from napoleon_pulse_schedule import too_soon as pulse_too_soon
 
 UTC = dt.timezone.utc
 PRODUCTION_SYSTEM = "NAPOLEON VVS"
@@ -46,6 +47,9 @@ CHANNEL2_APPROVAL = "OWNER-APPROVED-SECOND-TIKTOK-CHANNEL-2026-12-01"
 CHANNEL2_ID_ENV = "BUFFER_BTC_TIKTOK_CHANNEL_2_ID"
 CHANNEL2_NAME_ENV = "BUFFER_BTC_TIKTOK_CHANNEL_2_NAME"   # alternative: the @handle / display name
 EXCLUDED_TIKTOK_IDS = {"6b09cf518541f09ecbc5d3b2"}  # never @lastmapstanding
+# Endless pulse (owner, 2026-12-01): never two stories closer than this, whatever the workflow.
+MIN_INTERVAL_ENV = "NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS"
+MIN_INTERVAL_DEFAULT_HOURS = 4.0
 
 
 def load_json(path: Path):
@@ -60,6 +64,17 @@ def oneframe_cover_authorized() -> bool:
     )
 
 
+def min_publish_interval_hours() -> float:
+    """Minimum hours between two stories (env override; 0/empty disables the guard)."""
+    raw = os.environ.get(MIN_INTERVAL_ENV, "").strip()
+    if not raw:
+        return MIN_INTERVAL_DEFAULT_HOURS
+    try:
+        return max(0.0, float(raw))
+    except ValueError:
+        return MIN_INTERVAL_DEFAULT_HOURS
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -68,16 +83,28 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def build_tiktok_asset(item: dict, video: Path, enabled: bool) -> tuple[Path, int | None, dict | None]:
+def used_cover_hashes(history: list[dict]) -> tuple[set[str], set[str]]:
+    """(photo sha256 set, rendered-cover sha256 set) of every miniature already published."""
+    photos = {str(row.get("tiktok_cover_photo_sha256") or "") for row in history or ()} - {""}
+    covers = {str(row.get("tiktok_cover_sha256") or "") for row in history or ()} - {""}
+    return photos, covers
+
+
+def build_tiktok_asset(item: dict, video: Path, enabled: bool,
+                       exclude_photo_sha256: set[str] | None = None,
+                       exclude_cover_sha256: set[str] | None = None) -> tuple[Path, int | None, dict | None]:
     """Return the TikTok upload path, its Buffer thumbnailOffset (ms) and the one-frame report.
 
     enabled=False keeps the legacy no-miniature behaviour: the master story with no
-    thumbnail metadata, so TikTok picks its own cover.
+    thumbnail metadata, so TikTok picks its own cover.  Owner policy (2026-12-01):
+    every NEW video gets a NEW miniature, so the real images and the rendered covers
+    of older stories are passed as exclusions.
     """
     if not enabled:
         return video, None, None
     tiktok_video, report = prepare_tiktok_oneframe_asset(
         item, video, work_dir=video.parent / "tiktok_oneframe",
+        exclude_photo_sha256=exclude_photo_sha256, exclude_cover_sha256=exclude_cover_sha256,
     )
     return tiktok_video, ONEFRAME_THUMBNAIL_OFFSET_MS, report
 
@@ -270,6 +297,9 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         raise RuntimeError("Story event id is missing")
     if any(str(row.get("id") or "") == event_id for row in history):
         raise RuntimeError(f"Repeated BTC story blocked before publication: {event_id}")
+    refused, reason = pulse_too_soon(history, min_hours=min_publish_interval_hours())
+    if refused:
+        raise RuntimeError(f"Story refused by the minimum publish interval: {reason}")
 
     channel_id, channel_name = resolve_tiktok_channel("secondary" if secondary else "primary")
     platforms = ["tiktok"] if secondary else ["tiktok", "facebook_reels"]
@@ -278,8 +308,10 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     # The master story itself stays miniature-free; Facebook receives it untouched.
     oneframe_enabled = oneframe_cover_authorized()
     oneframe_error = None
+    used_photos, used_covers = used_cover_hashes(history)
     try:
-        tiktok_video, thumbnail_offset_ms, oneframe_report = build_tiktok_asset(item, video, oneframe_enabled)
+        tiktok_video, thumbnail_offset_ms, oneframe_report = build_tiktok_asset(
+            item, video, oneframe_enabled, used_photos, used_covers)
     except Exception as exc:
         # Never lose the story slot over the cover: fall back to the master story without
         # thumbnail metadata, say it loudly, and keep the trace in history + receipt.
@@ -329,6 +361,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         verification = oneframe_report.get("verification") or {}
         row["tiktok_cover_name"] = cover_report.get("name")
         row["tiktok_cover_sha256"] = cover_report.get("cover_sha256")
+        row["tiktok_cover_photo_sha256"] = oneframe_report.get("photo_sha256")
+        row["tiktok_cover_unique"] = bool(cover_report.get("cover_sha256")) and cover_report.get("cover_sha256") not in used_covers
         row["tiktok_asset_sha256"] = verification.get("tiktok_asset_sha256")
         row["tiktok_oneframe_verified"] = bool(verification.get("verified"))
     history.append(row)

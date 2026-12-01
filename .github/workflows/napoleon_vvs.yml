@@ -1,4 +1,7 @@
 name: NAPOLEON VVS — 4 Daily Archive Stories (TikTok + Facebook)
+# SUPERSEDED on 2026-12-01 by napoleon_vvs_pulse.yml (one story every 4–5 h, 24/7, endless) and
+# disabled on GitHub. Kept for reference; the publisher's minimum-interval guard keeps it from
+# ever double-posting if it is re-enabled.
 
 on:
   schedule:
@@ -149,6 +152,7 @@ jobs:
           V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_APPROVAL_TOKEN: 'OWNER-APPROVED-TIKTOK-ONEFRAME-CLEAN-COVER-2026-12-01'
           SOCIAL_SLOT: ${{ steps.slot.outputs.slot }}
           NAPOLEON_VVS_LOCAL_DATE: ${{ steps.slot.outputs.local_date }}
+          NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: '4'
         run: |
           python3 v41_napoleon_story_publish.py \
             --plan "/tmp/napoleon_vvs_${SOCIAL_SLOT}/plan.json" \
