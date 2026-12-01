@@ -119,10 +119,47 @@ def retrofit(yt, videos, work_dir, report_path, only_ids=None):
     return results
 
 
+
+def verify_live(yt, directory, report_path):
+    """Compare YouTube's public 9:16 thumbnail to the uploaded image; no changes."""
+    import io
+    import requests
+    import numpy as np
+    from PIL import Image
+
+    verify_btc_channel(yt)
+    results = []
+    for path in sorted(Path(directory).rglob("after_*.jpg")):
+        vid = path.stem.removeprefix("after_")
+        if vid not in EVENTS:
+            continue
+        row = {"id": vid, "status": "unverified"}
+        try:
+            info = yt.videos().list(part="snippet", id=vid).execute()["items"][0]
+            if info["snippet"].get("channelId") != CHANNEL_ID:
+                raise ValueError("Unexpected channel")
+            url = info["snippet"]["thumbnails"]["shortsAspectRatio"]["url"]
+            response = requests.get(url + ("&" if "?" in url else "?") + "btc_verify=" + str(time.time_ns()), timeout=30)
+            response.raise_for_status()
+            with Image.open(io.BytesIO(response.content)) as shown, Image.open(path) as intended:
+                row["live_size"] = list(shown.size)
+                a = np.asarray(shown.convert("RGB").resize((90, 160)), dtype=np.float32)
+                b = np.asarray(intended.convert("RGB").resize((90, 160)), dtype=np.float32)
+                error = float(np.mean(np.abs(a - b)))
+                row["mean_pixel_error"] = round(error, 2)
+                row["status"] = "matched" if error < 20.0 and abs(shown.width / shown.height - 9 / 16) < 0.03 else "unverified"
+        except Exception as exc:
+            row["error"] = str(exc)[:300]
+        results.append(row)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps({"channel_id": CHANNEL_ID, "results": results}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return results
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", required=True)
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--verify", action="store_true")
     parser.add_argument("--only-ids", default="")
     parser.add_argument("--work-dir", default="/tmp/btc_shorts_covers")
     args = parser.parse_args()
@@ -130,7 +167,10 @@ def main():
     result = inventory(yt)
     path = Path(args.report)
     path.parent.mkdir(parents=True, exist_ok=True)
-    if args.apply:
+    if args.verify:
+        rows = verify_live(yt, args.work_dir, path)
+        print(f"::notice title=VISIBLE SHORTS COVERS::{sum(x['status'] == 'matched' for x in rows)} matched / {len(rows)} checked", flush=True)
+    elif args.apply:
         selected = [x.strip() for x in args.only_ids.split(",") if x.strip()]
         rows = retrofit(yt, result["videos"], args.work_dir, path, selected or None)
         print(f"::notice title=SHORTS COVERS::{sum(x['status'] == 'accepted' for x in rows)} accepted; "

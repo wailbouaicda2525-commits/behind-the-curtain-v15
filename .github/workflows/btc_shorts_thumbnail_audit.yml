@@ -2,6 +2,10 @@ name: BTC Shorts thumbnail repair
 on:
   workflow_dispatch:
     inputs:
+      verify:
+        description: 'Compare the live Shorts images to the uploaded covers (no writes)'
+        type: boolean
+        default: false
       apply:
         description: 'Apply approved portrait covers to the verified BTC Shorts'
         type: boolean
@@ -12,6 +16,7 @@ on:
         default: ''
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: btc-shorts-thumbnail-inventory
   cancel-in-progress: false
@@ -25,16 +30,27 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
+      - name: Download previous covers to verify
+        if: inputs.verify == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/btc_shorts_covers
+          gh run download 46705857164 -n btc-shorts-covers-46705857164 -D /tmp/btc_shorts_covers/first
+          gh run download 46706081452 -n btc-shorts-covers-46706081452 -D /tmp/btc_shorts_covers/remaining
       - name: Inventory or repair verified BTC channel
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          VERIFY: ${{ inputs.verify }}
           APPLY: ${{ inputs.apply }}
           ONLY_IDS: ${{ inputs.only_ids }}
         run: |
           set -euo pipefail
-          if [[ "$APPLY" == 'true' ]]; then
+          if [[ "$VERIFY" == 'true' ]]; then
+            python3 youtube_shorts_retrofit.py --verify --report state/btc_shorts_thumbnail_visibility.json
+          elif [[ "$APPLY" == 'true' ]]; then
             python3 youtube_shorts_retrofit.py --apply --only-ids "$ONLY_IDS" --report state/btc_shorts_thumbnail_repair.json
           else
             python3 youtube_shorts_retrofit.py --report state/btc_shorts_thumbnail_inventory.json
@@ -53,7 +69,7 @@ jobs:
           set -euo pipefail
           git config user.name 'BTC thumbnail bot'
           git config user.email 'bot@behindthecurtain.local'
-          for f in state/btc_shorts_thumbnail_inventory.json state/btc_shorts_thumbnail_repair.json; do
+          for f in state/btc_shorts_thumbnail_inventory.json state/btc_shorts_thumbnail_repair.json state/btc_shorts_thumbnail_visibility.json; do
             [[ ! -f "$f" ]] || git add "$f"
           done
           if ! git diff --cached --quiet; then
