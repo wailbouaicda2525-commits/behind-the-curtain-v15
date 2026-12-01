@@ -177,8 +177,15 @@ class NapoleonStoryPolicyTests(unittest.TestCase):
         self.assertIn('PRODUCTION_SYSTEM = "NAPOLEON VVS"', generator)
         self.assertIn('PRODUCTION_SYSTEM = "NAPOLEON VVS"', story_publisher)
         self.assertNotIn("upload_video_to_youtube", story_publisher)
-        self.assertIn("thumbnail_offset_ms=None", story_publisher)
         self.assertIn("thumb_path=None", story_publisher)
+        # TikTok one-frame clean cover (owner, 2026-12-01): frame 0 only, thumbnailOffset = 0 ms,
+        # Facebook keeps the untouched master; the story itself still has no cover card.
+        self.assertIn('ONEFRAME_APPROVAL = "OWNER-APPROVED-TIKTOK-ONEFRAME-CLEAN-COVER-2026-12-01"', story_publisher)
+        self.assertIn("ONEFRAME_THUMBNAIL_OFFSET_MS", story_publisher)
+        self.assertIn("prepare_tiktok_oneframe_asset", story_publisher)
+        self.assertIn("V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_ENABLED: '1'", workflow)
+        self.assertIn("V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_APPROVAL_TOKEN: 'OWNER-APPROVED-TIKTOK-ONEFRAME-CLEAN-COVER-2026-12-01'", workflow)
+        self.assertIn("/tmp/napoleon_vvs_*/tiktok_oneframe/*", workflow)
 
     def test_napoleon_vvs_slots_are_four_per_algiers_day_from_tomorrow(self):
         probes = {
