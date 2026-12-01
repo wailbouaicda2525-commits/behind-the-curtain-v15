@@ -265,8 +265,17 @@ def _draw_tracked(draw: ImageDraw.ImageDraw, cx: int, y: int, text: str, font: I
 
 def render_clean_cover(photo: Image.Image | Path | str | None, name: str, out_path: Path | str,
                        tone: str = "duotone", kicker: str = "", signature: str = "",
-                       focus: str = "center") -> dict[str, Any]:
-    """Render the 1080x1920 clean cover: real image + thin frame + big name only."""
+                       focus: str = "center", idea: Any = None, layout: Any = None) -> dict[str, Any]:
+    """Render the 1080x1920 clean cover: real image + thin frame + big name only.
+
+    ``idea`` (a :class:`cover_ideas.CoverIdea`, owner 2026-12-01: every new video gets a NEW
+    composition generated from continuous values, never a template and never a rotation)
+    renders through :mod:`cover_ideas`; without it the classic fixed poster is kept for the CLI.
+    """
+    if idea is not None:
+        from cover_ideas import render_idea_cover
+
+        return render_idea_cover(photo, name, out_path, idea, layout)
     name = re.sub(r"\s+", " ", str(name or "")).strip().upper()
     lines, size, font = fit_big_name(name)
     layout = compute_layout(lines, size, font, signature=signature)
@@ -587,22 +596,46 @@ def prepare_tiktok_oneframe_asset(item: dict[str, Any], video: Path | str, work_
                                   kicker: str = "", signature: str = "", frames: int = ONEFRAME_FRAMES,
                                   verify: bool = True, photo: Path | str = "",
                                   exclude_photo_sha256: set[str] | None = None,
-                                  exclude_cover_sha256: set[str] | None = None) -> tuple[Path, dict[str, Any]]:
+                                  exclude_cover_sha256: set[str] | None = None,
+                                  cover_seed: str = "", avoid_ideas: list[dict] | None = None) -> tuple[Path, dict[str, Any]]:
     """Render the clean cover, bake it into frame 0 of a TikTok-only copy, and verify the trick.
 
     One NEW miniature per NEW video: photos already used by older covers are skipped, and
     if a rendered cover would still be byte-identical to an older one the next real image
     of the story is used instead.
+
+    One NEW idea per NEW video (owner, 2026-12-01): with ``cover_seed`` (the story id) the
+    composition is generated from continuous values by :mod:`cover_ideas` — structure, name
+    position, alignment, coloured rule, red, zoom, frame, letter size, ornaments — seeded by
+    the story and its real photo, and never close to the ``avoid_ideas`` of recent covers.
+    The classic fixed poster is only the fallback if no valid idea can be composed.
     """
     video = Path(video)
     work_dir = Path(work_dir)
     excluded_photos = {str(x) for x in (exclude_photo_sha256 or ()) if x}
     excluded_covers = {str(x) for x in (exclude_cover_sha256 or ()) if x}
+    avoid = [x for x in (avoid_ideas or []) if isinstance(x, dict) and x]
+    used_ideas: list[dict] = []
     for _attempt in range(8):
         chosen, photo_report = choose_photo(item, video, work_dir / "photo", mode=photo_mode, photo_override=photo,
                                             exclude_photo_sha256=excluded_photos)
         cover_path = work_dir / "tiktok_oneframe_cover.png"
-        cover_report = render_clean_cover(chosen, big_name(item, name), cover_path, tone=tone, kicker=kicker, signature=signature)
+        big = big_name(item, name)
+        classic_kwargs = dict(tone=tone, kicker=kicker, signature=signature)
+        if cover_seed:
+            from cover_ideas import compose_idea
+
+            seed = f"{cover_seed}|{photo_report.get('photo_sha256')}|{_attempt}"
+            try:
+                idea, idea_layout = compose_idea(seed, big, avoid=avoid + used_ideas)
+                cover_report = render_clean_cover(chosen, big, cover_path, idea=idea, layout=idea_layout)
+            except (ValueError, RuntimeError) as exc:
+                print(f"[NAPOLEON COVER IDEA] generated idea failed ({exc}); using the classic poster", flush=True)
+                cover_report = render_clean_cover(chosen, big, cover_path, **classic_kwargs)
+        else:
+            cover_report = render_clean_cover(chosen, big, cover_path, **classic_kwargs)
+        if cover_report.get("idea"):
+            used_ideas.append(cover_report["idea"])
         if cover_report["cover_sha256"] not in excluded_covers:
             break
         if photo_report.get("photo_mode") != "manifest":
