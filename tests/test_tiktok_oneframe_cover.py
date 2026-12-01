@@ -173,7 +173,8 @@ class PublisherWiringTests(unittest.TestCase):
             baked = root / "tiktok_oneframe" / "story-tiktok-oneframe.mp4"
             baked.parent.mkdir(parents=True, exist_ok=True)
             baked.write_bytes(b"1" * 64)
-            report = {"cover_frames": 1, "cover": {"name": "EAST BERLIN", "cover_sha256": "abc"},
+            report = {"cover_frames": 1, "photo_sha256": "ph1",
+                      "cover": {"name": "EAST BERLIN", "cover_sha256": "abc"},
                       "verification": {"verified": True, "tiktok_asset_sha256": "def", "audio_identical": True}}
             env = {"V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_ENABLED": "1",
                    "V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_APPROVAL_TOKEN": story_publisher.ONEFRAME_APPROVAL,
@@ -207,6 +208,9 @@ class PublisherWiringTests(unittest.TestCase):
             row = json.loads(history_path.read_text(encoding="utf-8"))[-1]
             self.assertTrue(row["tiktok_oneframe_cover"])
             self.assertEqual(row["thumbnail_offset_ms"], 0)
+            self.assertEqual(row["tiktok_cover_photo_sha256"], "ph1")
+            self.assertEqual(row["tiktok_cover_sha256"], "abc")
+            self.assertTrue(row["tiktok_cover_unique"])                  # first miniature of the stream
 
     def test_publish_story_without_switch_keeps_legacy_no_thumbnail_request(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -285,3 +289,76 @@ class BakeAndVerifyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewMiniaturePerNewVideoTests(unittest.TestCase):
+    """Owner policy (2026-12-01): every NEW video gets a NEW miniature — never an older cover again."""
+
+    def _manifest(self, root: Path, names=("a.jpg", "b.jpg")) -> dict:
+        for index, name in enumerate(names):
+            _synthetic_photo(root / name, seed=index + 1)
+        manifest = root / "SOURCE_MANIFEST.json"
+        manifest.write_text(json.dumps({"archival_images": [
+            {"path": str(root / name), "source_url": f"https://commons.wikimedia.org/{name}"} for name in names
+        ]}), encoding="utf-8")
+        return {"qa": {"source_manifest": str(manifest)}, "history_entry": {"id": "btc:new_story"}, "title": "New Story"}
+
+    def test_choose_photo_skips_a_real_image_already_used_by_an_older_cover(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            item = self._manifest(root)
+            first, report = oneframe.choose_photo(item, None, root / "w1", mode="manifest")
+            second, report2 = oneframe.choose_photo(item, None, root / "w2", mode="manifest",
+                                                    exclude_photo_sha256={report["photo_sha256"]})
+            self.assertNotEqual(first, second)
+            self.assertNotEqual(report["photo_sha256"], report2["photo_sha256"])
+            self.assertIn("photo_sha256", report)
+            # both real images already used -> refuse instead of repeating one
+            with self.assertRaisesRegex(RuntimeError, "no usable sourced archival photo"):
+                oneframe.choose_photo(item, None, root / "w3", mode="manifest",
+                                     exclude_photo_sha256={report["photo_sha256"], report2["photo_sha256"]})
+
+    def test_prepare_moves_to_the_next_real_image_when_a_cover_would_repeat(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            item = self._manifest(root)
+            video = root / "story.mp4"
+            video.write_bytes(b"0" * 64)
+            rendered = []
+
+            def fake_render(photo, name, out_path, **_kwargs):
+                rendered.append(Path(photo).name)
+                return {"cover_path": str(out_path), "name": name,
+                        "cover_sha256": "dup" if len(rendered) == 1 else "fresh"}
+
+            with (
+                mock.patch.object(oneframe, "render_clean_cover", side_effect=fake_render),
+                mock.patch.object(oneframe, "bake_oneframe_cover"),
+                mock.patch.object(oneframe, "verify_oneframe", return_value={"verified": True}),
+                mock.patch.object(oneframe, "proof_sheet"),
+            ):
+                _out, report = oneframe.prepare_tiktok_oneframe_asset(
+                    item, video, root / "work", verify=True, exclude_cover_sha256={"dup"})
+            self.assertEqual(len(rendered), 2)
+            self.assertNotEqual(rendered[0], rendered[1])                 # a different real image, not the same one
+            self.assertEqual(report["cover"]["cover_sha256"], "fresh")
+            self.assertEqual(report["photo_mode"], "manifest")
+            self.assertTrue(report["photo_sha256"])
+
+    def test_used_cover_hashes_and_build_tiktok_asset_forward_the_exclusions(self):
+        photos, covers = story_publisher.used_cover_hashes([
+            {"tiktok_cover_photo_sha256": "p1", "tiktok_cover_sha256": "c1"},
+            {"id": "row-without-cover"},
+            {"tiktok_cover_photo_sha256": "", "tiktok_cover_sha256": "c2"},
+        ])
+        self.assertEqual(photos, {"p1"})
+        self.assertEqual(covers, {"c1", "c2"})
+        with mock.patch.object(story_publisher, "prepare_tiktok_oneframe_asset",
+                               return_value=(Path("baked.mp4"), {})) as prepare:
+            story_publisher.build_tiktok_asset({"qa": {}}, Path("story.mp4"), True, photos, covers)
+        self.assertEqual(prepare.call_args.kwargs["exclude_photo_sha256"], {"p1"})
+        self.assertEqual(prepare.call_args.kwargs["exclude_cover_sha256"], {"c1", "c2"})
+        with mock.patch.object(story_publisher, "prepare_tiktok_oneframe_asset") as prepare:
+            self.assertEqual(story_publisher.build_tiktok_asset({"qa": {}}, Path("story.mp4"), False),
+                             (Path("story.mp4"), None, None))
+        prepare.assert_not_called()

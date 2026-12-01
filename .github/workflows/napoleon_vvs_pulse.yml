@@ -1,0 +1,156 @@
+name: NAPOLEON VVS — Endless Pulse (one story every 4–5 h, 24/7, TikTok + Facebook)
+
+# Owner policy (2026-12-01): one new story every 4 to 5 hours, no days off, endlessly.
+# The clock is interval-based only: target = last publication + 240 min + deterministic
+# pseudo-random 0..60 min (napoleon_pulse_schedule.py).  This pulse fires every 30 min and
+# exits in seconds unless the target is within BUILD_LEAD (25 min) or already passed.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: napoleon-vvs-pulse
+  cancel-in-progress: false
+
+jobs:
+  pulse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Checkout production repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve the pulse (due only when the next 4–5 h target is near)
+        id: pulse
+        run: python3 napoleon_pulse_schedule.py
+
+      - name: Announce pulse
+        if: steps.pulse.outputs.due == 'true'
+        run: |
+          echo "::notice title=NAPOLEON VVS PULSE::due — publish at ${{ steps.pulse.outputs.target_utc }} (${{ steps.pulse.outputs.target_eastern }}, ${{ steps.pulse.outputs.local_time }} Africa/Algiers), interval ${{ steps.pulse.outputs.interval_minutes }} min after the last story"
+          {
+            echo "## NAPOLEON VVS · endless pulse"
+            echo "- Policy: **one NEW story every 4–5 hours, 24/7, endlessly** (TikTok + Facebook Reels)"
+            echo "- Last story: **${{ steps.pulse.outputs.last_publish_utc }}** (`${{ steps.pulse.outputs.last_story_id }}`)"
+            echo "- Interval: **${{ steps.pulse.outputs.interval_minutes }} min** → target **${{ steps.pulse.outputs.target_utc }}**"
+            echo "- Publish time: **${{ steps.pulse.outputs.target_eastern }}** · **${{ steps.pulse.outputs.local_time }} Africa/Algiers**"
+            echo "- Duplicate-content guard: never a story already used; publisher refuses posts < 4 h apart"
+            echo "- TikTok post cover: **one clean frame at 0.00 s (1/30 s), Buffer thumbnailOffset = 0**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Python 3.11
+        if: steps.pulse.outputs.due == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install NAPOLEON VVS runtime
+        if: steps.pulse.outputs.due == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Generate one new story
+        if: steps.pulse.outputs.due == 'true'
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          SOCIAL_SLOT: ${{ steps.pulse.outputs.slot }}
+          NAPOLEON_VVS_TARGET_UTC: ${{ steps.pulse.outputs.target_utc }}
+          NAPOLEON_VVS_LOCAL_DATE: ${{ steps.pulse.outputs.local_date }}
+        run: |
+          set -euo pipefail
+          work="/tmp/napoleon_vvs_${SOCIAL_SLOT}"
+          python3 v41_napoleon_short_generator.py \
+            --story \
+            --standalone \
+            --history state/napoleon_vvs_history.json \
+            --exclude-history state/napoleon_vvs_history_ch2.json \
+            --work-dir "$work" \
+            --plan-out "$work/plan.json"
+
+      - name: Wait until the target minute (if the build was quick)
+        if: steps.pulse.outputs.due == 'true'
+        env:
+          TARGET_UTC: ${{ steps.pulse.outputs.target_utc }}
+        shell: python3 {0}
+        run: |
+          import datetime as dt
+          import os
+          import time
+
+          target = dt.datetime.fromisoformat(os.environ['TARGET_UTC'].replace('Z', '+00:00'))
+          delay = max(0.0, (target - dt.datetime.now(dt.timezone.utc)).total_seconds())
+          print(f'[NAPOLEON VVS PULSE WAIT] {delay:.0f} seconds until {target.isoformat()}', flush=True)
+          if delay:
+              time.sleep(delay + 5)                     # never publish a heartbeat before the 4 h mark
+
+      - name: Publish the story to TikTok and Facebook
+        if: steps.pulse.outputs.due == 'true'
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_BTC_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FACEBOOK_REELS_JOB: '1'
+          FACEBOOK_REELS_PUBLISH_ENABLED: 'true'
+          FACEBOOK_REELS_APPROVAL_TOKEN: 'OWNER-APPROVED-FACEBOOK-REELS-WARMUP-2026-11-30'
+          V41_NAPOLEON_STORY_PUBLISH_ENABLED: '1'
+          V41_NAPOLEON_STORY_APPROVAL_TOKEN: 'OWNER-APPROVED-V41-NAPOLEON-STORIES-TIKTOK-FACEBOOK-NO-MINIATURE-2026-11-24'
+          BTC_TIKTOK_PUBLISH_ENABLED: '1'
+          BTC_TIKTOK_APPROVAL_TOKEN: 'OWNER-APPROVED-BTC-TIKTOK-SOURCED-60S-WARMUP-2026-11-30'
+          V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_ENABLED: '1'
+          V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_APPROVAL_TOKEN: 'OWNER-APPROVED-TIKTOK-ONEFRAME-CLEAN-COVER-2026-12-01'
+          # 3.9 h = just under the shortest pulse interval, so a 4 h 00 min pulse never trips its own guard,
+          # while any accidental double-fire (< 4 h) is still refused.
+          NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: '3.9'
+          SOCIAL_SLOT: ${{ steps.pulse.outputs.slot }}
+          NAPOLEON_VVS_LOCAL_DATE: ${{ steps.pulse.outputs.local_date }}
+        run: |
+          set -euo pipefail
+          work="/tmp/napoleon_vvs_${SOCIAL_SLOT}"
+          python3 v41_napoleon_story_publish.py \
+            --plan "$work/plan.json" \
+            --confirm PUBLISH_V41_NAPOLEON_STORY_60S_NOW \
+            --publish-now \
+            --history state/napoleon_vvs_history.json \
+            --receipt state/napoleon_vvs_receipt.json
+          cp "$work/SOURCE_MANIFEST.json" state/napoleon_vvs_source_manifest_last.json
+
+      - name: Persist history and evidence
+        if: always() && steps.pulse.outputs.due == 'true'
+        run: |
+          git config user.name 'NAPOLEON VVS Pulse Bot'
+          git config user.email 'bot@behindthecurtain.local'
+          for f in state/napoleon_vvs_history.json state/napoleon_vvs_receipt.json state/napoleon_vvs_source_manifest_last.json; do
+            [[ -f "$f" ]] && git add "$f" || true
+          done
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore(napoleon-vvs): persist pulse story [skip ci]'
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Upload production evidence
+        if: always() && steps.pulse.outputs.due == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: napoleon-vvs-pulse-${{ steps.pulse.outputs.slot }}-${{ github.run_id }}
+          path: |
+            /tmp/napoleon_vvs_pulse-*/*.mp4
+            /tmp/napoleon_vvs_pulse-*/SOURCE_MANIFEST.json
+            /tmp/napoleon_vvs_pulse-*/plan.json
+            /tmp/napoleon_vvs_pulse-*/tiktok_oneframe/*
+            state/napoleon_vvs_receipt.json
+          if-no-files-found: warn
+          retention-days: 14
