@@ -1,11 +1,48 @@
-2026.11.23
-v24.22.3
-[youtube] Extracting URL: https://www.youtube.com/watch?v=3LcZVcXQDxk
-[youtube] 3LcZVcXQDxk: Downloading webpage
-[youtube] 3LcZVcXQDxk: Downloading tv client config
-[youtube] 3LcZVcXQDxk: Downloading player e7620c75-tv
-[youtube] 3LcZVcXQDxk: Downloading tv player API JSON
-[youtube] 3LcZVcXQDxk: Downloading web safari client config
-[youtube] 3LcZVcXQDxk: Downloading web safari player API JSON
-WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
-ERROR: [youtube] 3LcZVcXQDxk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+{"reference": "They Were Told to Expect Gangsters. Then the Americans Arrived (Germany 1945)", "duration": 1303, "source": "Invidious 720p proxy"}
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 403
+Warning: Problem (retrying all errors). Will retry in 1 second. 4 retries left.
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 403
+Warning: Problem (retrying all errors). Will retry in 2 seconds. 3 retries 
+Warning: left.
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 403
+Warning: Problem (retrying all errors). Will retry in 4 seconds. 2 retries 
+Warning: left.
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 403
+Warning: Problem (retrying all errors). Will retry in 8 seconds. 1 retry left.
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 403
+720p proxy failed; using the original progressive 360p reference stream
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 403
+Warning: Problem (retrying all errors). Will retry in 1 second. 4 retries left.
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 403
+Warning: Problem (retrying all errors). Will retry in 2 seconds. 3 retries 
+Warning: left.
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 403
+Warning: Problem (retrying all errors). Will retry in 4 seconds. 2 retries 
+Warning: left.
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 403
+Warning: Problem (retrying all errors). Will retry in 8 seconds. 1 retry left.
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 403
