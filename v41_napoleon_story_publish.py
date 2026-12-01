@@ -8,7 +8,7 @@ Shorts on THREE platforms with their official specs (owner, 2026-12-01: "Faceboo
 YouTube — give each one its official specs; disable the long-form"): ``platform_specs.py``
 holds the official numbers, the master is checked against every surface before anything goes
 out, and each platform receives its own packaging (TikTok: cover in frame 0 + thumbnailOffset 0;
-Facebook Reels: untouched master; YouTube Shorts: untouched master + the official 1280x720
+Facebook Reels: story plus optional book ending; YouTube Shorts: same + the official 1280x720
 custom thumbnail rendered from the SAME cover idea).  YouTube is a scoped owner switch with a
 daily cap sized for the API quota; a YouTube failure never touches the live TikTok/Facebook story.
 
@@ -16,20 +16,16 @@ Cover images (owner, 2026-12-01: "add AI, but keep the method"): the generated i
 AI-generated period photograph instead of the sourced archival photo; it goes through the identical
 red treatment, paper, frame and big name, so the miniature keeps its identity.
 
-The owner's book, ONCE at the very end (owner, 2026-12-01: "add my book, only shown at the end so they
-buy it" / "no buy link on TikTok, only Facebook and YouTube; a short clip saying a book can be bought"):
-``book_endcard.py`` builds two endings after the last frame of the story — a slow push-in on the real
-cover of THE DECLASSIFIED VAULT with the narrator saying the book exists.  The TikTok copy carries the
-card WITHOUT any address or "Amazon" and its caption has no link; the Facebook Reels / YouTube Shorts
-copy carries the card WITH amazon.com/dp/B0HT8718HT and both descriptions end with the clickable link.
-The story itself is untouched (frame-0 cover trick, footage, narration).  Scoped owner switch; a
-failure of the clips never blocks the story (it ships without them and the run says so).
+Owner correction (2026-12-01): no book at all on TikTok. TikTok receives the original
+story and unchanged caption; Facebook Reels and YouTube Shorts receive the narrated book
+clip after the story and the purchase link in their descriptions. If clip rendering fails,
+the story still ships without it and the run reports the failure.
 
 TikTok ONE-FRAME clean cover (owner-approved 2026-12-01): the TikTok copy may carry
 the "Sunny Day" clean cover (real image + thin frame + big name only) in exactly ONE
 frame at 0.00 s and is posted with Buffer ``thumbnailOffset = 0`` (ms), so the
 profile grid shows the cover while viewers go straight into the live story and
-sound from second 0.  Facebook Reels keeps receiving the untouched master story.
+sound from second 0.  Facebook Reels receives the original story with the optional book ending.
 
 Second TikTok channel (owner, 2026-12-01): ``--tiktok-channel secondary`` publishes a NEW story
 (never a topic already used by the primary channel) to the second TikTok channel only, every
@@ -234,14 +230,12 @@ def book_endcard_authorized() -> bool:
 
 
 def with_book_endcards(video: Path, media_qa: dict, work_dir: Path) -> tuple[Path, Path, dict, dict]:
-    """(TikTok copy, Facebook/YouTube copy, media QA, report): master + the narrated book clip at the end —
-    no address on the TikTok copy, the address on the Facebook/YouTube copy.  Any failure returns the untouched
-    master for both with the reason: the story must still ship."""
+    """TikTok always uses the original story; only Facebook/YouTube get the book clip."""
     from book_endcard import prepare_book_endcards
 
     try:
         prepared = prepare_book_endcards(video, work_dir, media_qa)
-        return Path(prepared["tiktok"]["video"]), Path(prepared["facebook_youtube"]["video"]), prepared["media_qa"], prepared
+        return video, Path(prepared["facebook_youtube"]["video"]), prepared["media_qa"], prepared
     except Exception as exc:                                # the story must still ship; the run shows the error
         print(f"::error title=BOOK END CLIP NOT APPENDED::{str(exc)[:300]}", flush=True)
         return video, video, dict(media_qa or {}), {"status": "failed", "error": str(exc)[:500]}
@@ -454,6 +448,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         raise RuntimeError("Unified TikTok/Facebook story publication must use the immediate social slot")
     secondary = str(tiktok_channel or "primary").strip().lower() == "secondary"
     item, video, media_qa = validate_plan(load_json(plan_path))
+    item_qa = dict(media_qa)
     production_local_date = os.environ.get("NAPOLEON_VVS_LOCAL_DATE", "").strip()
     if production_local_date and (item.get("qa") or {}).get("production_system") != PRODUCTION_SYSTEM:
         raise RuntimeError("The permanent social workflow accepts only NAPOLEON VVS production plans")
@@ -461,8 +456,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     event_id = str((item.get("history_entry") or {}).get("id") or "")
     if not event_id:
         raise RuntimeError("Story event id is missing")
-    # The owner's book, only at the very end, as a narrated clip: no address on the TikTok copy, the address on
-    # the Facebook / YouTube copy (same story, same canvas).
+    # Owner: no book at all on TikTok. The narrated book clip remains on Facebook / YouTube only.
     book_endcard: dict = {"status": "disabled"}
     video_tiktok = video_facebook = video
     if book_endcard_authorized():
@@ -479,15 +473,20 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
 
     channel_id, channel_name = resolve_tiktok_channel("secondary" if secondary else "primary")
     platforms = ["tiktok"] if secondary else ["tiktok", "facebook_reels"]
-    # Official specs of every surface this story will go to — checked on the master BEFORE anything is sent.
-    spec_platforms = list(platforms) + (["youtube_shorts"] if (youtube_shorts_authorized() and not secondary) else [])
+    # Validate the actual TikTok story and the separate Facebook/YouTube copy before publishing.
+    spec_platforms = ([] if secondary else ["facebook_reels"]) + (["youtube_shorts"] if (youtube_shorts_authorized() and not secondary) else [])
+    tiktok_measured = {"width": item_qa.get("width"), "height": item_qa.get("height"),
+                       "duration": item_qa.get("duration_seconds"), "fps": item_qa.get("fps"),
+                       "frames": item_qa.get("frames"), "audio": True} if item_qa.get("width") and item_qa.get("height") and item_qa.get("duration_seconds") else None
     measured = ({"width": media_qa.get("width"), "height": media_qa.get("height"), "duration": media_qa.get("duration_seconds"),
                  "fps": media_qa.get("fps"), "frames": media_qa.get("frames"), "audio": True}
                 if media_qa.get("width") and media_qa.get("height") and media_qa.get("duration_seconds") else None)
-    platform_specs = check_platform_specs(video_facebook, spec_platforms, probe=measured)   # the master every platform receives
+    platform_specs = check_platform_specs(video_tiktok, ["tiktok"], probe=tiktok_measured)
+    if spec_platforms:
+        platform_specs.update(check_platform_specs(video_facebook, spec_platforms, probe=measured))
 
     # TikTok-only one-frame clean cover (frame 0 at 0.00 s = 1/30 s, thumbnailOffset = 0 ms).
-    # The master story itself stays miniature-free; Facebook receives it untouched.
+    # The story itself stays miniature-free; the book ending is for Facebook/YouTube only.
     oneframe_enabled = oneframe_cover_authorized()
     oneframe_error = None
     used_photos, used_covers = used_cover_hashes(history)
@@ -565,7 +564,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     else:
         if not fb_is_configured():
             raise RuntimeError("BTC Facebook credentials are missing")
-        # No thumb_path: Facebook receives the untouched master Reel and chooses from video frames.
+        # No thumb_path: Facebook chooses from the story and optional end-clip frames.
         facebook_reel_id = upload_fb_reel(video_facebook, item["title"], description_body, thumb_path=None)
         if not facebook_reel_id:
             raise RuntimeError("BTC Facebook Reel returned no id")
