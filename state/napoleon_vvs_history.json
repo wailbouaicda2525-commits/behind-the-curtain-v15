@@ -115,5 +115,53 @@
     "facebook_reel_id": "1124261216909927",
     "facebook_status": "published",
     "crossposted_same_asset": false
+  },
+  {
+    "id": "btc:1960_u_2_incident",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:1961_goldsboro_b_52_crash",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:cheyenne_mountain_complex",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:june_1962_alcatraz_escape",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:operation_mincemeat",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:operation_paperclip",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:project_greek_island",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:project_iceworm",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
   }
 ]
