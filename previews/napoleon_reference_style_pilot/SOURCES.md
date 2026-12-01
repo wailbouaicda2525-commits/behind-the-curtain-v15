@@ -23,7 +23,7 @@ No named resident, quotation, family count, apartment address or individual memo
 
 ## Images
 
-The working image files and their earlier source audit are preserved in `previews/napoleon_communal_apartment_trailer/`. The same source restrictions apply here.
+The working image files are preserved in this pilot's `assets/` directory so the preview is reproducible on a clean checkout. The source restrictions below apply to every use.
 
 ### Modern museum documentation — clearly labelled on screen
 

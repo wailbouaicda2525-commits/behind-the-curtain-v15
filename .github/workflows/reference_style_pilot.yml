@@ -106,6 +106,7 @@ jobs:
             previews/napoleon_reference_style_pilot/build_pilot.py \
             previews/napoleon_reference_style_pilot/pilot_content.json \
             previews/napoleon_reference_style_pilot/SOURCES.md \
+            previews/napoleon_reference_style_pilot/assets/*.jpg \
             previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_1080p.mp4 \
             previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot.srt \
             previews/napoleon_reference_style_pilot/visual_plan.json \

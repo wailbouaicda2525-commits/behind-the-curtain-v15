@@ -30,8 +30,7 @@ sys.path.insert(0, str(ROOT))
 from voice_engine_v15 import mix_cinema_audio_v15, synthesize_voice_v15  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-TRAILER = ROOT / "previews" / "napoleon_communal_apartment_trailer"
-ASSETS = TRAILER / "assets"
+ASSETS = HERE / "assets"
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 FFPROBE = os.environ.get("FFPROBE", "ffprobe")
 W, H, FPS, SR = 1920, 1080, 24, 48000
