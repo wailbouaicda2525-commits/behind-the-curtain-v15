@@ -1,5 +1,5 @@
-"""The owner's book, shown ONCE at the very end of every story (owner, 2026-12-01: "add my book, only shown at
-the end so they buy it" — https://www.amazon.com/dp/B0HT8718HT)."""
+"""The owner's book, ONCE at the very end of every story as a narrated clip — no buy link on TikTok, the link only
+on Facebook / YouTube (owner, 2026-12-01; https://www.amazon.com/dp/B0HT8718HT)."""
 from __future__ import annotations
 
 import json
@@ -25,6 +25,15 @@ except RuntimeError:  # pragma: no cover
     HAS_FFMPEG = False
 
 
+def _fake_voice(text: str, mp3_path, **_) -> Path:
+    """Stand-in for edge-tts (unreachable in tests): a real 2.5 s tone encoded as mp3."""
+    mp3_path = Path(mp3_path)
+    mp3_path.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run([tof.ffmpeg_exe(), "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=220:sample_rate=24000:duration=2.5",
+                    "-c:a", "libmp3lame", str(mp3_path)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    return mp3_path
+
+
 def _master(path: Path, seconds: float = 4.0) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([tof.ffmpeg_exe(), "-y", "-v", "error", "-f", "lavfi", "-i", f"testsrc2=size=1080x1920:rate=30:duration={seconds}",
@@ -35,30 +44,42 @@ def _master(path: Path, seconds: float = 4.0) -> Path:
 
 
 class EndcardRenderTests(unittest.TestCase):
-    def test_the_card_is_the_stream_identity_with_the_real_book_cover(self):
+    def test_two_cards_stream_identity_real_cover_and_the_address_only_where_allowed(self):
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "card.png"
-            first = be.render_endcard(out)
-            self.assertEqual(first["canvas"], [1080, 1920])
-            self.assertEqual(first["asin"], "B0HT8718HT")
-            self.assertEqual(first["url"], "https://www.amazon.com/dp/B0HT8718HT")
-            self.assertEqual(first["seconds"], 4.0)
-            self.assertEqual(Path(first["cover"]), ROOT / "assets" / "book1_cover.png")
+            linked = be.render_endcard(Path(tmp) / "linked.png", with_url=True)
+            plain = be.render_endcard(Path(tmp) / "plain.png", with_url=False)
+            for card in (linked, plain):
+                self.assertEqual(card["canvas"], [1080, 1920])
+                self.assertEqual(card["asin"], "B0HT8718HT")
+                self.assertEqual(card["book"], "THE DECLASSIFIED VAULT")
+                self.assertEqual(Path(card["cover"]), ROOT / "assets" / "book1_cover.png")
+            self.assertEqual(linked["url"], "https://www.amazon.com/dp/B0HT8718HT")
+            self.assertEqual(linked["button"], "AVAILABLE ON AMAZON")
+            self.assertIsNone(plain["url"])                                               # TikTok: no address, no "Amazon"
+            self.assertEqual(plain["button"], "AVAILABLE NOW")
+            self.assertIsNone(plain["url_bottom"])
+            self.assertNotEqual(Path(linked["endcard_path"]).read_bytes(), Path(plain["endcard_path"]).read_bytes())
             # deterministic: the same card every time (no rotation, no template variants)
-            second = Path(tmp) / "card2.png"
-            be.render_endcard(second)
-            self.assertEqual(out.read_bytes(), second.read_bytes())
-            with Image.open(out) as image:
+            again = be.render_endcard(Path(tmp) / "again.png", with_url=True)
+            self.assertEqual(Path(linked["endcard_path"]).read_bytes(), Path(again["endcard_path"]).read_bytes())
+            with Image.open(linked["endcard_path"]) as image:
                 self.assertEqual(image.size, (1080, 1920))
                 paper = image.convert("RGB").getpixel((100, 100))
                 self.assertGreater(paper[0], paper[2])                                   # paper, not black
             # grid-safe: the whole card (cover, title, button, address) lives inside the TikTok safe band
-            left, top, right, bottom = first["book_box"]
+            left, top, right, bottom = linked["book_box"]
             self.assertGreaterEqual(top, tof.GRID_SAFE_TOP)
-            self.assertLessEqual(first["url_bottom"], tof.GRID_SAFE_BOTTOM)
+            self.assertLessEqual(linked["url_bottom"], tof.GRID_SAFE_BOTTOM)
             self.assertGreaterEqual(left, 0)
             self.assertLessEqual(right, 1080)
-            self.assertLess(bottom, first["url_bottom"] - 100)
+            self.assertLess(bottom, linked["url_bottom"] - 100)
+            self.assertLessEqual(plain["book_box"][3] + 300, tof.GRID_SAFE_BOTTOM)
+            # the narrator says the book exists; the TikTok line never names Amazon or an address
+            self.assertIn("book", be.VOICE_LINE_TIKTOK.lower())
+            self.assertNotIn("amazon", be.VOICE_LINE_TIKTOK.lower())
+            self.assertIn("available", be.VOICE_LINE_TIKTOK.lower())
+            self.assertIn("amazon", be.VOICE_LINE_LINKED.lower())
+            self.assertEqual(be.NARRATOR_VOICE[0], "en-GB-RyanNeural")
 
     def test_the_buy_line_names_the_book_and_the_address(self):
         footer = be.book_footer()
@@ -68,41 +89,62 @@ class EndcardRenderTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_FFMPEG, "ffmpeg required")
 class EndcardAppendTests(unittest.TestCase):
-    def test_the_card_is_glued_after_the_last_frame_and_nothing_else_changes(self):
+    def test_both_endings_are_glued_after_the_last_frame_with_the_narrator_and_nothing_else_changes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             master = _master(root / "story.mp4", seconds=4.0)
-            out, qa, report = be.append_book_endcard(master, root, {"duration_seconds": 4.0, "width": 1080, "height": 1920, "fps": 30.0, "frames": 120})
-            self.assertEqual(out, root / "story-book.mp4")
-            self.assertTrue((root / be.ENDCARD_NAME).exists())
-            verification = report["verification"]
-            self.assertTrue(verification["verified"], verification["failures"])
-            self.assertEqual(verification["before"]["frames"], 120)
-            self.assertEqual(verification["after"]["frames"], 240)                       # + 4 s x 30 fps
-            self.assertAlmostEqual(verification["after"]["duration"], 8.0, delta=0.1)
-            self.assertEqual(verification["card_mad"] < 14, True)
-            self.assertEqual(verification["tail_rms"], 0.0)                                 # silent tail, narration untouched
-            self.assertEqual((qa["width"], qa["height"]), (1080, 1920))
-            self.assertEqual(qa["frames"], 240)
-            self.assertAlmostEqual(qa["duration_seconds"], 8.0, delta=0.1)
+            with mock.patch.object(be, "synthesize_voice", _fake_voice):
+                prepared = be.prepare_book_endcards(master, root, {"duration_seconds": 4.0, "width": 1080, "height": 1920, "fps": 30.0, "frames": 120})
+            self.assertEqual(prepared["status"], "appended")
+            for key, with_url in (("tiktok", False), ("facebook_youtube", True)):
+                clip = prepared[key]
+                verification = clip["verification"]
+                self.assertEqual(clip["with_url"], with_url)
+                self.assertTrue(verification["verified"], verification["failures"])
+                self.assertEqual(verification["before"]["frames"], 120)
+                self.assertEqual(verification["after"]["frames"], 120 + int(round(clip["seconds"] * 30)))   # voice 2.5 s -> 4.0 s
+                self.assertAlmostEqual(verification["after"]["duration"], 4.0 + clip["seconds"], delta=0.1)
+                self.assertTrue(clip["voice"])
+                self.assertGreater(verification["tail_rms"], 0.005)                                # the line is spoken in the tail
+                self.assertTrue(Path(clip["video"]).exists())
+            self.assertNotEqual(prepared["tiktok"]["video"], prepared["facebook_youtube"]["video"])
+            self.assertEqual(prepared["media_qa"]["frames"], 120 + int(round(prepared["facebook_youtube"]["seconds"] * 30)))
+            self.assertEqual((prepared["media_qa"]["width"], prepared["media_qa"]["height"]), (1080, 1920))
             # the official specs still hold on the longer master
             import platform_specs as ps
 
-            ps.check_all(out, ["tiktok", "facebook_reels", "youtube_shorts"])
+            ps.check_all(prepared["facebook_youtube"]["video"], ["tiktok", "facebook_reels", "youtube_shorts"])
+            summary = be.endcard_summary(prepared)
+            self.assertEqual(summary["tiktok"]["with_url"], False)
+            self.assertEqual(summary["facebook_youtube"]["with_url"], True)
+            self.assertNotIn("verification", json.dumps(summary))
+
+    def test_when_the_voice_service_is_down_the_clip_still_ships_silently(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            master = _master(root / "story.mp4", seconds=4.0)
+            with mock.patch.object(be, "synthesize_voice", side_effect=RuntimeError("edge-tts unreachable")):
+                prepared = be.prepare_book_endcards(master, root, {"duration_seconds": 4.0, "width": 1080, "height": 1920, "fps": 30.0, "frames": 120})
+            for key in ("tiktok", "facebook_youtube"):
+                clip = prepared[key]
+                self.assertFalse(clip["voice"])
+                self.assertIn("edge-tts unreachable", clip["voice_error"])
+                self.assertEqual(clip["seconds"], be.MIN_ENDCARD_SECONDS)
+                self.assertTrue(clip["verification"]["verified"], clip["verification"]["failures"])
+                self.assertEqual(clip["verification"]["tail_rms"], 0.0)
 
     def test_verify_rejects_a_master_without_the_card(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             master = _master(root / "story.mp4", seconds=4.0)
             card = be.render_endcard(root / be.ENDCARD_NAME)
-            verification = be.verify_endcard(master, master, card["endcard_path"])
+            verification = be.verify_endcard(master, master, card["endcard_path"], 4.0, voice=False)
             self.assertFalse(verification["verified"])
             self.assertTrue(any("frames" in f for f in verification["failures"]))
-            # and a card that is not the rendered one
             other = root / "other.png"
             Image.new("RGB", (1080, 1920), (0, 0, 0)).save(other)
-            out = be.append_endcard(master, other, root / "wrong.mp4")
-            verification = be.verify_endcard(master, out, card["endcard_path"])
+            out = be.append_endcard(master, other, root / "wrong.mp4", 4.0, voice=None)
+            verification = be.verify_endcard(master, out, card["endcard_path"], 4.0, voice=False)
             self.assertFalse(verification["verified"])
 
 
@@ -122,66 +164,83 @@ class PublisherWiringTests(unittest.TestCase):
         path.write_text(json.dumps(plan), encoding="utf-8")
         return path
 
-    def _run(self, root: Path, video: Path, appended, switch: bool):
+    def _run(self, root: Path, video: Path, prepared, switch: bool, youtube: bool = False):
         env = {story_publisher.ONEFRAME_ENABLED_ENV: "1", story_publisher.ONEFRAME_APPROVAL_TOKEN_ENV: story_publisher.ONEFRAME_APPROVAL,
                "SOCIAL_SLOT": "pulse-x", "NAPOLEON_VVS_LOCAL_DATE": "2026-12-01", "NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS": "0"}
         if switch:
             env.update({story_publisher.BOOK_ENDCARD_ENABLED_ENV: "1", story_publisher.BOOK_ENDCARD_TOKEN_ENV: story_publisher.BOOK_ENDCARD_APPROVAL})
+        if youtube:
+            env.update({story_publisher.YOUTUBE_ENABLED_ENV: "1", story_publisher.YOUTUBE_TOKEN_ENV: story_publisher.YOUTUBE_APPROVAL})
         for key in (story_publisher.BOOK_ENDCARD_ENABLED_ENV, story_publisher.BOOK_ENDCARD_TOKEN_ENV,
                     story_publisher.YOUTUBE_ENABLED_ENV, story_publisher.YOUTUBE_TOKEN_ENV):
             os.environ.pop(key, None)
+        yt_report = {"cover": {"name": "BERLIN BLOCKADE", "idea": {"align": 0.4}}, "photo_path": str(ROOT / "assets" / "book1_cover.png")}
         with (
             mock.patch.dict(os.environ, env, clear=False),
             mock.patch.object(story_publisher, "assert_authorized"),
             mock.patch.object(story_publisher, "validate_plan", return_value=(json.loads((root / "plan.json").read_text())["item"], video, MEDIA_QA)),
             mock.patch.object(story_publisher, "find_btc_tiktok_channel", return_value=("channel-1", "@behindthecurtain")),
-            mock.patch.object(story_publisher, "prepare_tiktok_oneframe_asset", return_value=(video, {"cover_frames": 1, "photo_sha256": "ph1", "cover": {}})) as prepare,
-            mock.patch.object(story_publisher, "publish_to_buffer", return_value={"post_id": "post-1", "status": "sending", "due_at": "x", "public_asset_url": "u"}),
+            mock.patch.object(story_publisher, "prepare_tiktok_oneframe_asset", return_value=(video, yt_report)) as prepare,
+            mock.patch.object(story_publisher, "publish_to_buffer", return_value={"post_id": "post-1", "status": "sending", "due_at": "x", "public_asset_url": "u"}) as buffer,
             mock.patch.object(story_publisher, "_wait_buffer_sent", return_value={"status": "sent", "externalLink": "https://tiktok.com/v/1"}),
             mock.patch.object(story_publisher, "fb_is_configured", return_value=True),
             mock.patch.object(story_publisher, "upload_fb_reel", return_value="fb-1") as fb,
-            mock.patch("book_endcard.append_book_endcard", appended) as append,
+            mock.patch.object(story_publisher, "render_youtube_thumbnail", return_value=root / "yt.jpg"),
+            mock.patch.object(story_publisher, "publish_youtube_short", return_value={"youtube_video_id": "yt1", "youtube_url": "u"}) as publish_yt,
+            mock.patch("book_endcard.prepare_book_endcards", prepared) as prepare_cards,
         ):
             history_path, receipt_path = root / "history.json", root / "receipt.json"
             history_path.write_text("[]", encoding="utf-8")
             code = story_publisher.publish_story(root / "plan.json", story_publisher.CONFIRM, True, history_path, receipt_path)
-        return code, append, fb, prepare, json.loads(history_path.read_text(encoding="utf-8"))[-1], json.loads(receipt_path.read_text(encoding="utf-8"))
+        return dict(code=code, prepare_cards=prepare_cards, prepare=prepare, fb=fb, buffer=buffer, publish_yt=publish_yt,
+                    row=json.loads(history_path.read_text(encoding="utf-8"))[-1], receipt=json.loads(receipt_path.read_text(encoding="utf-8")))
 
-    def test_switch_on_appends_the_card_before_the_cover_and_ends_the_descriptions_with_the_book(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            video = root / "story.mp4"
-            video.write_bytes(b"0" * 64)
-            longer = root / "story-book.mp4"
-            longer.write_bytes(b"1" * 64)
-            self._plan(root, video)
-            appended = mock.Mock(return_value=(longer, {**MEDIA_QA, "duration_seconds": 76.0, "frames": 2280},
-                                                {"status": "appended", "endcard_path": "/x/book_endcard.png", "asin": "B0HT8718HT",
-                                                 "url": be.BOOK_URL, "book": be.BOOK_TITLE, "seconds": 4.0, "verification": {"verified": True}}))
-            code, append, fb, prepare, row, receipt = self._run(root, video, appended, switch=True)
-            self.assertEqual(code, 0)
-            append.assert_called_once_with(video, root, MEDIA_QA)                      # the master gets the card FIRST …
-            self.assertEqual(prepare.call_args.args[1], longer)                       # … then the frame-0 cover on that master
-            self.assertEqual(fb.call_args.args[0], longer)                            # Facebook receives master + card
-            self.assertTrue(fb.call_args.args[2].endswith(be.book_footer()))           # the buy line at the END of the description
-            self.assertEqual(row["book_endcard"]["status"], "appended")
-            self.assertNotIn("verification", row["book_endcard"])
-            self.assertEqual(receipt["book_endcard"]["verification"]["verified"], True)
-            self.assertEqual(receipt["book_url"], "https://www.amazon.com/dp/B0HT8718HT")
-            self.assertEqual(receipt["platform_specs"]["facebook_reels"]["duration_seconds"], 76.0)   # specs checked on the longer master
+    def _prepared(self, root: Path):
+        tt, fb = root / "story-book-tiktok.mp4", root / "story-book-fb_yt.mp4"
+        for path in (tt, fb):
+            path.write_bytes(b"1" * 64)
 
-    def test_a_card_failure_never_blocks_the_story(self):
+        def clip(path, with_url, seconds):
+            return {"video": str(path), "with_url": with_url, "seconds": seconds, "voice": True, "verification": {"verified": True},
+                    "endcard_path": "/x/card.png", "url": be.BOOK_URL if with_url else None}
+        return {"status": "appended", "tiktok": clip(tt, False, 6.4), "facebook_youtube": clip(fb, True, 6.4),
+                "media_qa": {**MEDIA_QA, "duration_seconds": 78.4, "frames": 2352}, "seconds": {"tiktok": 6.4, "facebook_youtube": 6.4}}
+
+    def test_tiktok_gets_the_copy_without_the_link_facebook_and_youtube_the_one_with_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             video = root / "story.mp4"
             video.write_bytes(b"0" * 64)
             self._plan(root, video)
-            code, append, fb, prepare, row, receipt = self._run(root, video, mock.Mock(side_effect=RuntimeError("ffmpeg exploded")), switch=True)
-            self.assertEqual(code, 0)
-            self.assertEqual(prepare.call_args.args[1], video)                        # the untouched master still ships
-            self.assertEqual(row["book_endcard"]["status"], "failed")
-            self.assertIn("ffmpeg exploded", row["book_endcard"]["error"])
-            self.assertEqual(row["facebook_status"], "published")
+            r = self._run(root, video, mock.Mock(side_effect=lambda *a, **k: self._prepared(root)), switch=True, youtube=True)
+            self.assertEqual(r["code"], 0)
+            r["prepare_cards"].assert_called_once_with(video, root, MEDIA_QA)           # both endings built from the master
+            self.assertEqual(r["prepare"].call_args.args[1], root / "story-book-tiktok.mp4")   # TikTok: no-address copy + frame-0 cover
+            self.assertEqual(r["fb"].call_args.args[0], root / "story-book-fb_yt.mp4")           # Facebook: the copy with the address
+            self.assertEqual(r["publish_yt"].call_args.args[1], root / "story-book-fb_yt.mp4")  # YouTube: the same copy
+            self.assertTrue(r["fb"].call_args.args[2].endswith(be.book_footer()))                 # the buy line ends the description
+            self.assertNotIn("amazon", r["buffer"].call_args.args[2])                             # TikTok caption: no link at all
+            self.assertEqual(r["buffer"].call_args.args[2], "In 1948 Stalin closed every road.")
+            self.assertEqual(r["row"]["book_endcard"]["tiktok"]["with_url"], False)
+            self.assertEqual(r["row"]["book_endcard"]["facebook_youtube"]["with_url"], True)
+            self.assertNotIn("verification", json.dumps(r["row"]["book_endcard"]))
+            self.assertEqual(r["receipt"]["book_endcard"]["status"], "appended")
+            self.assertIn("https://www.amazon.com/dp/B0HT8718HT", r["receipt"]["book_url"])
+            self.assertEqual(r["receipt"]["platform_specs"]["facebook_reels"]["duration_seconds"], 78.4)   # specs on the longer master
+            self.assertEqual(r["receipt"]["duration_seconds"], 78.4)                               # the longer master is what was measured
+
+    def test_a_clip_failure_never_blocks_the_story(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "story.mp4"
+            video.write_bytes(b"0" * 64)
+            self._plan(root, video)
+            r = self._run(root, video, mock.Mock(side_effect=RuntimeError("ffmpeg exploded")), switch=True)
+            self.assertEqual(r["code"], 0)
+            self.assertEqual(r["prepare"].call_args.args[1], video)                              # the untouched master still ships
+            self.assertEqual(r["fb"].call_args.args[0], video)
+            self.assertEqual(r["row"]["book_endcard"]["status"], "failed")
+            self.assertEqual(r["row"]["facebook_status"], "published")
 
     def test_switch_off_leaves_everything_as_before(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -189,13 +248,13 @@ class PublisherWiringTests(unittest.TestCase):
             video = root / "story.mp4"
             video.write_bytes(b"0" * 64)
             self._plan(root, video)
-            code, append, fb, prepare, row, receipt = self._run(root, video, mock.Mock(), switch=False)
-            self.assertEqual(code, 0)
-            append.assert_not_called()
-            self.assertEqual(fb.call_args.args[0], video)
-            self.assertEqual(fb.call_args.args[2], "In 1948 Stalin closed every road.")               # no buy line
-            self.assertEqual(row["book_endcard"], {"status": "disabled"})
-            self.assertEqual(receipt["book_url"], None)
+            r = self._run(root, video, mock.Mock(), switch=False)
+            self.assertEqual(r["code"], 0)
+            r["prepare_cards"].assert_not_called()
+            self.assertEqual(r["fb"].call_args.args[0], video)
+            self.assertEqual(r["fb"].call_args.args[2], "In 1948 Stalin closed every road.")                 # no buy line
+            self.assertEqual(r["row"]["book_endcard"], {"status": "disabled"})
+            self.assertIsNone(r["receipt"]["book_url"])
 
     def test_the_switch_needs_flag_and_token_and_is_armed_in_the_workflow(self):
         import yaml
