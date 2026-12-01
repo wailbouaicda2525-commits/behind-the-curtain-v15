@@ -16,6 +16,13 @@ Cover images (owner, 2026-12-01: "add AI, but keep the method"): the generated i
 AI-generated period photograph instead of the sourced archival photo; it goes through the identical
 red treatment, paper, frame and big name, so the miniature keeps its identity.
 
+The owner's book, ONCE at the very end (owner, 2026-12-01: "add my book, only shown at the end so they
+buy it"): ``book_endcard.py`` appends a 4-second end card (the real cover of THE DECLASSIFIED VAULT on
+the stream's paper, the title in Cinzel, "AVAILABLE ON AMAZON", amazon.com/dp/B0HT8718HT) after the
+last frame of the master, verified, and the Facebook / YouTube descriptions end with the book link.
+The story itself is untouched (frame-0 cover trick, footage, narration).  Scoped owner switch; a
+failure of the card never blocks the story (it ships without the card and the run says so).
+
 TikTok ONE-FRAME clean cover (owner-approved 2026-12-01): the TikTok copy may carry
 the "Sunny Day" clean cover (real image + thin frame + big name only) in exactly ONE
 frame at 0.00 s and is posted with Buffer ``thumbnailOffset = 0`` (ms), so the
@@ -43,6 +50,7 @@ from publisher_facebook_v21 import fb_is_configured, upload_fb_reel
 from tiktok_buffer_v21 import find_btc_tiktok_channel, publish_to_buffer, _wait_buffer_sent, _buffer_gql
 from tiktok_oneframe_cover import ONEFRAME_THUMBNAIL_OFFSET_MS, prepare_tiktok_oneframe_asset
 from napoleon_pulse_schedule import too_soon as pulse_too_soon, parse_utc as pulse_parse_utc
+from book_endcard import book_footer
 from platform_specs import check_all as check_platform_specs, check_youtube_thumbnail, youtube_description, youtube_tags, youtube_title
 
 UTC = dt.timezone.utc
@@ -73,6 +81,10 @@ YOUTUBE_THUMBNAIL_NAME = "youtube_short_thumbnail_1280x720.jpg"
 COVER_AI_ENABLED_ENV = "V41_NAPOLEON_COVER_AI_IMAGES_ENABLED"
 COVER_AI_TOKEN_ENV = "V41_NAPOLEON_COVER_AI_IMAGES_APPROVAL_TOKEN"
 COVER_AI_APPROVAL = "OWNER-APPROVED-COVER-AI-IMAGES-KEEP-STYLE-2026-12-01"
+# The owner's book at the end of every story (owner, 2026-12-01: "add my book, only shown at the end so they buy it").
+BOOK_ENDCARD_ENABLED_ENV = "V41_NAPOLEON_BOOK_ENDCARD_ENABLED"
+BOOK_ENDCARD_TOKEN_ENV = "V41_NAPOLEON_BOOK_ENDCARD_APPROVAL_TOKEN"
+BOOK_ENDCARD_APPROVAL = "OWNER-APPROVED-BOOK-ENDCARD-END-ONLY-2026-12-01"
 # Endless pulse (owner, 2026-12-01): never two stories closer than this, whatever the workflow.
 MIN_INTERVAL_ENV = "NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS"
 MIN_INTERVAL_DEFAULT_HOURS = 4.0
@@ -183,7 +195,7 @@ def publish_youtube_short(item: dict, video: Path, thumbnail: Path) -> dict:
     channel = verify_btc_channel(yt)                       # Behind The Curtain only, verified before any write
     topic = str((item.get("qa") or {}).get("story_topic") or "").strip()
     title = youtube_title(str(item.get("title") or topic or "Behind The Curtain"))
-    description = youtube_description(str(item.get("caption") or ""), topic)
+    description = youtube_description(str(item.get("caption") or "") + (book_footer() if book_endcard_authorized() else ""), topic)
     tags = youtube_tags(topic)
     body = {
         "snippet": {"title": title, "description": description, "tags": tags, "categoryId": "27",
@@ -209,6 +221,25 @@ def publish_youtube_short(item: dict, video: Path, thumbnail: Path) -> dict:
         "youtube_thumbnail": str(thumbnail),
         "youtube_thumbnail_set": bool(thumbnail_set),
     }
+
+
+def book_endcard_authorized() -> bool:
+    """Scoped owner switch + token for the book end card appended at the end of every story."""
+    return (
+        os.environ.get(BOOK_ENDCARD_ENABLED_ENV, "").strip() == "1"
+        and os.environ.get(BOOK_ENDCARD_TOKEN_ENV, "").strip() == BOOK_ENDCARD_APPROVAL
+    )
+
+
+def with_book_footer(video: Path, media_qa: dict, work_dir: Path) -> tuple[Path, dict, dict]:
+    """Master + the 4-second book end card (verified).  Any failure returns the untouched master with the reason."""
+    from book_endcard import append_book_endcard, book_footer  # noqa: F401  (book_footer documents the buy line)
+
+    try:
+        return append_book_endcard(video, work_dir, media_qa)
+    except Exception as exc:                                # the story must still ship; the run shows the error
+        print(f"::error title=BOOK END CARD NOT APPENDED::{str(exc)[:300]}", flush=True)
+        return video, dict(media_qa or {}), {"status": "failed", "error": str(exc)[:500]}
 
 
 def recent_cover_ideas(history: list[dict], count: int = 3) -> list[dict]:
@@ -425,6 +456,14 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     event_id = str((item.get("history_entry") or {}).get("id") or "")
     if not event_id:
         raise RuntimeError("Story event id is missing")
+    # The owner's book, only at the very end: master + verified 4-second end card (same canvas, same story).
+    book_endcard: dict = {"status": "disabled"}
+    if book_endcard_authorized():
+        video, media_qa, book_endcard = with_book_footer(video, media_qa, video.parent)
+        book_endcard.setdefault("status", "appended")
+        print(f"[NAPOLEON BOOK END CARD] {book_endcard['status']} seconds={book_endcard.get('seconds')} "
+              f"video={video.name}", flush=True)
+    description_body = str(item["caption"]) + (book_footer() if book_endcard_authorized() else "")
     if any(str(row.get("id") or "") == event_id for row in history):
         raise RuntimeError(f"Repeated BTC story blocked before publication: {event_id}")
     refused, reason = pulse_too_soon(history, min_hours=min_publish_interval_hours())
@@ -482,6 +521,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         "production_system": PRODUCTION_SYSTEM,
         "production_local_date": production_local_date or now.astimezone(dt.timezone(dt.timedelta(hours=1))).date().isoformat(),
         "platforms": platforms,
+        "book_endcard": {k: v for k, v in book_endcard.items() if k != "verification"},   # the owner's book, end only
         "tiktok_channel": "secondary" if secondary else "primary",
         "tiktok_channel_id": channel_id,
         "buffer_post_id": accepted["post_id"],
@@ -519,7 +559,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         if not fb_is_configured():
             raise RuntimeError("BTC Facebook credentials are missing")
         # No thumb_path: Facebook receives the untouched master Reel and chooses from video frames.
-        facebook_reel_id = upload_fb_reel(video, item["title"], str(item["caption"]), thumb_path=None)
+        facebook_reel_id = upload_fb_reel(video, item["title"], description_body, thumb_path=None)
         if not facebook_reel_id:
             raise RuntimeError("BTC Facebook Reel returned no id")
         row["facebook_reel_id"] = str(facebook_reel_id)
@@ -611,6 +651,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         "youtube_error": row.get("youtube_error"),
         "youtube_skip_reason": row.get("youtube_skip_reason"),
         "platform_specs": platform_specs,
+        "book_endcard": book_endcard,
+        "book_url": book_endcard.get("url"),
         "cover_image_source": row.get("tiktok_cover_image_source"),
         "cover_ai_engine": row.get("tiktok_cover_ai_engine"),
         "crossposted_same_asset": row["crossposted_same_asset"],
