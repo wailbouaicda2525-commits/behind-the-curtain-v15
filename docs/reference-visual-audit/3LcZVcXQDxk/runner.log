@@ -1,48 +1,33 @@
 {"reference": "They Were Told to Expect Gangsters. Then the Americans Arrived (Germany 1945)", "duration": 1303, "source": "Invidious 720p proxy"}
+Trying reference stream route: direct progressive
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
-  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
   0      0   0      0   0      0      0      0                              0
 curl: (22) The requested URL returned error: 403
-Warning: Problem (retrying all errors). Will retry in 1 second. 4 retries left.
-  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+Warning: Problem (retrying all errors). Will retry in 1 second. 1 retry left.
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
   0      0   0      0   0      0      0      0                              0
 curl: (22) The requested URL returned error: 403
-Warning: Problem (retrying all errors). Will retry in 2 seconds. 3 retries 
-Warning: left.
-  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0
-curl: (22) The requested URL returned error: 403
-Warning: Problem (retrying all errors). Will retry in 4 seconds. 2 retries 
-Warning: left.
-  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0
-curl: (22) The requested URL returned error: 403
-Warning: Problem (retrying all errors). Will retry in 8 seconds. 1 retry left.
-  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0
-curl: (22) The requested URL returned error: 403
-720p proxy failed; using the original progressive 360p reference stream
+Trying reference stream route: Invidious local progressive
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
-  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0
-curl: (22) The requested URL returned error: 403
-Warning: Problem (retrying all errors). Will retry in 1 second. 4 retries left.
-  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0
-curl: (22) The requested URL returned error: 403
-Warning: Problem (retrying all errors). Will retry in 2 seconds. 3 retries 
-Warning: left.
-  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0
-curl: (22) The requested URL returned error: 403
-Warning: Problem (retrying all errors). Will retry in 4 seconds. 2 retries 
-Warning: left.
-  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0
-curl: (22) The requested URL returned error: 403
-Warning: Problem (retrying all errors). Will retry in 8 seconds. 1 retry left.
-  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0
-curl: (22) The requested URL returned error: 403
+  0      0   0      0   0      0      0      0                              0100    164 100    164   0      0    993      0                              0100    164 100    164   0      0    993      0                              0
+  0      0   0      0   0      0      0      0                              0  0 52.33M   0 175.4k   0      0 150.6k      0   05:55   00:01   05:54 175.4k 11 52.33M  11  6.15M   0      0  2.84M      0   00:18   00:02   00:16  3.07M 23 52.33M  23 12.12M   0      0  3.83M      0   00:13   00:03   00:10  4.04M 34 52.33M  34 18.13M   0      0  4.35M      0   00:12   00:04   00:08  4.53M 45 52.33M  45 23.79M   0      0  4.60M      0   00:11   00:05   00:06  4.75M 56 52.33M  56 29.63M   0      0  4.80M      0   00:10   00:06   00:04  5.88M 69 52.33M  69 36.17M   0      0  5.03M      0   00:10   00:07   00:03  5.98M 80 52.33M  80 42.22M   0      0  5.16M      0   00:10   00:08   00:02  6.00M 91 52.33M  91 48.01M   0      0  5.23M      0   00:10   00:09   00:01  5.96M100 52.33M 100 52.33M   0      0  5.25M      0   00:09   00:09          5.96M100 52.33M 100 52.33M   0      0  5.25M      0   00:09   00:09          5.96M100 52.33M 100 52.33M   0      0  5.25M      0   00:09   00:09          5.96M
+Invidious local progressive stream succeeded
+[STREAM]
+codec_name=h264
+codec_type=video
+width=640
+height=360
+r_frame_rate=30/1
+[/STREAM]
+[STREAM]
+codec_name=aac
+codec_type=audio
+r_frame_rate=0/0
+[/STREAM]
+[FORMAT]
+duration=1303.336054
+[/FORMAT]
+{"contact_sheet_count": 17, "duration_seconds": 1303.336054, "output": "docs/reference-visual-audit/3LcZVcXQDxk", "sample_count": 261}
