@@ -115,5 +115,162 @@
     "facebook_reel_id": "1124261216909927",
     "facebook_status": "published",
     "crossposted_same_asset": false
+  },
+  {
+    "id": "btc:1960_u_2_incident",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:1961_goldsboro_b_52_crash",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:cheyenne_mountain_complex",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:june_1962_alcatraz_escape",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:operation_mincemeat",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:operation_paperclip",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:project_greek_island",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:project_iceworm",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:08:51.076690+00:00"
+  },
+  {
+    "id": "btc:able_archer_83",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T17:13:57.543069+00:00"
+  },
+  {
+    "id": "btc:starfish_prime",
+    "title": "What Happened When the U.S. Detonated a Hydrogen Bomb Above the Pacific?",
+    "release_at_utc": "2026-12-01T17:10:05Z",
+    "duration_seconds": 72.0,
+    "source_only_visuals": true,
+    "custom_miniature": false,
+    "production_system": "NAPOLEON VVS",
+    "story_topic": "Starfish Prime",
+    "story_first": true,
+    "person_led": false,
+    "platforms": [
+      "facebook_reels",
+      "youtube_shorts"
+    ],
+    "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
+    "exact_archival_video_count": 1,
+    "moving_archive_seconds": 8.5,
+    "production_local_date": "2026-12-01",
+    "book_endcard": {
+      "status": "failed",
+      "asin": "B0HT8718HT",
+      "book": "THE DECLASSIFIED VAULT",
+      "tiktok": {
+        "status": "not_shown"
+      },
+      "facebook_youtube": {
+        "seconds": null,
+        "voice": null,
+        "with_url": null,
+        "voice_error": null
+      }
+    },
+    "tiktok_channel": null,
+    "tiktok_channel_id": null,
+    "buffer_post_id": null,
+    "tiktok_status": "skipped_by_owner",
+    "tiktok_external_link": null,
+    "social_slot": "pulse-now-20261201-1810",
+    "accepted_at_utc": "2026-12-01T17:16:18.851275+00:00",
+    "tiktok_oneframe_cover": false,
+    "tiktok_oneframe_cover_error": null,
+    "thumbnail_offset_ms": null,
+    "tiktok_cover_name": "STARFISH PRIME",
+    "tiktok_cover_sha256": "ca9460737b85f7fbbb63bdd6c82ad91629debabd681b6b2c2cb5d7fdfe94be20",
+    "tiktok_cover_photo_sha256": "6ec57a328ee89370411ff76fcded91cfbb6bc5571ec0b801bca46273ebeee8a2",
+    "tiktok_cover_image_source": "archival",
+    "tiktok_cover_ai_engine": null,
+    "tiktok_cover_idea": {
+      "seed": "btc:starfish_prime|0",
+      "image_source": 0.5219135457837849,
+      "family": 0.5787060485890563,
+      "order": 0.42176094360363825,
+      "anchor": 0.45988875956824227,
+      "photo_share": 0.011535737579689731,
+      "split": 0.8787630605683497,
+      "gap": 0.5913750663380658,
+      "shape": 0.8373394002210423,
+      "band": 0.27256252314504614,
+      "align": 0.38089641328096,
+      "name_scale": 0.6321991231972393,
+      "name_shift": 0.8211952266660323,
+      "rule": 0.19918497725466566,
+      "rule_len": 0.03444762377887012,
+      "rule_thick": 0.18817040354255266,
+      "rule_color": 0.24593053712919444,
+      "bar": 0.18806398746483266,
+      "red": 0.948213284862673,
+      "tone_kind": 0.19162513601686137,
+      "tone_strength": 0.5666163789050768,
+      "name_color": 0.4153053844681426,
+      "zoom": 0.5316507956007427,
+      "focus_x": 0.09261202041768457,
+      "focus_y": 0.4637358577000177,
+      "zoom2": 0.45428731692634816,
+      "focus2_x": 0.6461336715607731,
+      "focus2_y": 0.5318774710570345,
+      "frame_inset": 0.873114565772605,
+      "frame_thick": 0.15281670613651155,
+      "frame_color": 0.46537674612318447,
+      "plate": 0.4038997165859919,
+      "plate_dx": -0.41345137876223936,
+      "plate_dy": 0.7002064498336504,
+      "margin_x": 0.06685484814505283,
+      "ornament": 0.3033313304853301,
+      "ornament_size": 0.26553814946105836,
+      "ornament_shift": -0.4157087000433921
+    },
+    "tiktok_cover_unique": true,
+    "tiktok_asset_sha256": "df7e9480c28fa836a58df7121e2bc3619831f5b5a9d5615ed9d06679cb51bb7e",
+    "tiktok_oneframe_verified": true,
+    "facebook_reel_id": "3058245351208774",
+    "facebook_status": "published",
+    "crossposted_same_asset": false,
+    "youtube_video_id": "n5wUHhtxdVI",
+    "youtube_url": "https://www.youtube.com/shorts/n5wUHhtxdVI",
+    "youtube_channel_id": "UCL-K8JsZ68sjxMLB_bPmqGw",
+    "youtube_channel_title": "Behind The Curtain",
+    "youtube_title": "What Happened When the U.S. Detonated a Hydrogen Bomb Above the Pacific? #Shorts",
+    "youtube_thumbnail": "/tmp/napoleon_vvs_pulse-now-20261201-1810/tiktok_oneframe/youtube_short_thumbnail_1280x720.jpg",
+    "youtube_thumbnail_set": true,
+    "youtube_status": "published"
   }
 ]
