@@ -48,7 +48,12 @@ jobs:
           export VIDEO_ID
           OUT="docs/reference-visual-audit/${VIDEO_ID}"
           mkdir -p /tmp/reference_visual_audit "$OUT"
+          yt-dlp --version
+          node --version
           yt-dlp \
+            --js-runtimes node \
+            --remote-components ejs:github \
+            --extractor-args 'youtube:player_client=tv,web_safari' \
             --no-playlist \
             --no-progress \
             --retries 5 \
