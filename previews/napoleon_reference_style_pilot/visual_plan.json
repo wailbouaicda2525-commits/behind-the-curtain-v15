@@ -1,5 +1,5 @@
 {
-  "system": "NAPOLEON reference-style pilot",
+  "system": "NAPOLEON reference-style pilot — 15 single-use photographs",
   "preview_only": true,
   "published": false,
   "scheduled": false,
@@ -13,50 +13,268 @@
     "maximum_allowed_tempo_adjustment": 0.06
   },
   "chapters": 2,
-  "anchor_policy": "Hold coherent imagery; advance meaning with measured 3–7 second micro-edits",
+  "anchor_policy": "Fifteen photographs appear once each; five original explanatory graphics; measured narration-linked micro-edits",
+  "micro_edit_duration_seconds": {
+    "minimum": 4.028685978070179,
+    "median": 6.049343521929835,
+    "maximum": 8.196292162280706
+  },
+  "narration_text_sha256": "ff8ccbca4a08686eb2d1a319df80c294228cf6b3030ddf498ab680cf142ba9c0",
+  "asset_variety": {
+    "photographic_passages": 15,
+    "unique_photographs": 15,
+    "original_graphics": 5,
+    "no_repeated_photograph": true,
+    "unique_file_hashes": 15,
+    "usage_order": [
+      "corridor",
+      "room",
+      "cat_window",
+      "syro_stairs",
+      "salamatinykh",
+      "dorm_group",
+      "dorm_work",
+      "cat_room",
+      "dorogomilovo",
+      "leninsky",
+      "central_asia_housing",
+      "vilnius_reconstruction",
+      "new_arbat",
+      "kiev_construction",
+      "worker_family"
+    ],
+    "source_assets": [
+      {
+        "anchor": "corridor",
+        "file": "corridor.jpg",
+        "sha256": "b19af15e7b5f5fdf50e957b6d656f3bf5d5ff54db9f8b5673f85fa7a875aa385"
+      },
+      {
+        "anchor": "room",
+        "file": "room.jpg",
+        "sha256": "c4eb4d815aa9d57e789ddc86f485a686d87e287f128cd13a59c95fedcc297944"
+      },
+      {
+        "anchor": "cat_window",
+        "file": "communal_flat_window_2015.jpg",
+        "sha256": "e2db3cef0018394976adc8eda5b69cb1ae5a64bddc2207180874df3bf8364581"
+      },
+      {
+        "anchor": "syro_stairs",
+        "file": "communal_house_stairs_2005.jpg",
+        "sha256": "10c4d9fa95429ba1f9d7e02dd00c194fc71c85207f13556fb83e43e345041ac3"
+      },
+      {
+        "anchor": "salamatinykh",
+        "file": "salamatinykh_kommunalka_building_2014.jpg",
+        "sha256": "6fef26fa6add7dcac6d07641f9ec33e01f32f27d4588c1ac456a22b9ad6af87b"
+      },
+      {
+        "anchor": "dorm_group",
+        "file": "msu_dormitory_students_1964.jpg",
+        "sha256": "743b6e1b396aec632b3262bda41e6b93a6a3df0eb482e98f2e523cf0b5d43ecb"
+      },
+      {
+        "anchor": "dorm_work",
+        "file": "msu_dormitory_work_1964.jpg",
+        "sha256": "ab6ba81af1925a4e5d1dee68a76a1400a7c9103c356ab9c2a9b197ee2728768c"
+      },
+      {
+        "anchor": "cat_room",
+        "file": "communal_flat_room_2015.jpg",
+        "sha256": "82ab3b74cccea6a92a094d84102d9f8864fa78337902960965f03cc3cfc037f7"
+      },
+      {
+        "anchor": "dorogomilovo",
+        "file": "dorogomilovo_housing_1958.jpg",
+        "sha256": "1607f6397c4ffe592f889bca4859a18092a809926f5798b06a73b339a5df7e94"
+      },
+      {
+        "anchor": "leninsky",
+        "file": "leninsky_prospekt.jpg",
+        "sha256": "6012772daf5e6bc17c25bb0530931f7b2a0653af807c317c35fba9becb42978c"
+      },
+      {
+        "anchor": "central_asia_housing",
+        "file": "central_asia_housing_1964.jpg",
+        "sha256": "0b2f61b5c1e869aa4aa904be3f9ccebcff8dc86bdeec52c9f9be0649c450123a"
+      },
+      {
+        "anchor": "vilnius_reconstruction",
+        "file": "vilnius_flat_reconstruction.jpg",
+        "sha256": "9c4c8fb3ee6e4cf92be31c9a63e82b82a685964070b1c6227f106060470b6e5d"
+      },
+      {
+        "anchor": "new_arbat",
+        "file": "new_arbat_housing_1972.jpg",
+        "sha256": "f2f36b805bf3460dd8880371fa812a9e6db66d80fc5565d87d17c6839cc8d7dd"
+      },
+      {
+        "anchor": "kiev_construction",
+        "file": "kiev_construction_1975.jpg",
+        "sha256": "0b7ab06beaf9ce6f59b00f32d1411275c34512a91561df7d15f5f93b4056d104"
+      },
+      {
+        "anchor": "worker_family",
+        "file": "worker_family_standard_flat_1976.jpg",
+        "sha256": "937448546b875206ab534177e3f3d7a8f5db72a6e5e611c6a498c3909f1459ca"
+      }
+    ]
+  },
+  "asset_contact_sheet": "ASSET_contact_sheet_15_single_use.jpg",
   "source_film_ratio": 0.0,
   "source_film_note": "No exact relevant source film was licence-verified; no unrelated footage was inserted to meet a quota.",
   "promotion": "none",
   "sources": {
     "corridor": {
       "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/corridor.jpg",
-      "label": "MODERN MUSEUM VIEW / DOVLATOV APARTMENT",
+      "label": "KOMMUNALKA / MODERN MUSEUM VIEW",
       "credit": "Kommunalka1912 / Wikimedia Commons",
       "license": "CC BY-SA 4.0",
       "url": "https://commons.wikimedia.org/wiki/File:Dovlatov_Museum-Apartment_(Saint_Petersburg)_-_communal_corridor.jpg",
-      "period_status": "Modern museum documentation, not a period photograph"
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Dovlatov_Museum-Apartment_%28Saint_Petersburg%29_-_communal_corridor.jpg",
+      "period_status": "Communal flat 34, Rubinstein Street 23; modern museum documentation, not a period photograph",
+      "context_class": "Kommunalka — museum documentation"
     },
     "room": {
       "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/room.jpg",
-      "label": "MODERN MUSEUM VIEW / DOVLATOV'S ROOM",
+      "label": "KOMMUNALKA / DOVLATOV'S ROOM / MODERN MUSEUM VIEW",
       "credit": "Kommunalka1912 / Wikimedia Commons",
       "license": "CC BY-SA 4.0",
       "url": "https://commons.wikimedia.org/wiki/File:Dovlatov_Museum-Apartment_(Saint_Petersburg)_-_Dovlatov%27s_room.jpg",
-      "period_status": "Modern museum documentation, not a period photograph"
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Dovlatov_Museum-Apartment_%28Saint_Petersburg%29_-_Dovlatov%27s_room.jpg",
+      "period_status": "Dovlatov's room in communal flat 34; modern museum documentation, not a period photograph",
+      "context_class": "Kommunalka — museum documentation"
     },
-    "stove": {
-      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/stove.jpg",
-      "label": "MODERN MUSEUM VIEW / TILED STOVE",
-      "credit": "Kommunalka1912 / Wikimedia Commons",
+    "cat_window": {
+      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/communal_flat_window_2015.jpg",
+      "label": "KOMMUNALKA INTERIOR / 2015 / NOT A PERIOD PHOTOGRAPH",
+      "credit": "Alexey Komarov / Wikimedia Commons",
       "license": "CC BY-SA 4.0",
-      "url": "https://commons.wikimedia.org/wiki/File:Dovlatov_Museum-Apartment_(Saint_Petersburg)_-_tiled_stove_in_Dovlatov%27s_room.jpg",
-      "period_status": "Modern museum documentation, not a period photograph"
+      "url": "https://commons.wikimedia.org/wiki/File:A_cat_in_communal_flat_in_Saint_Petersburg.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/A_cat_in_communal_flat_in_Saint_Petersburg.jpg",
+      "period_status": "Cat at a window in a Saint Petersburg communal flat, photographed in 2015",
+      "context_class": "Kommunalka — modern interior"
     },
-    "housing": {
-      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/housing_1975.jpg",
-      "label": "SOVIET APARTMENT BLOCKS / 1975",
+    "syro_stairs": {
+      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/communal_house_stairs_2005.jpg",
+      "label": "COMMUNAL HOUSE + DORMITORY / 2005 / NOT A KOMMUNALKA",
+      "credit": "NVO / Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Moscow,_4th_Syromyatnichesky_3-5_inside_2005.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Moscow%2C_4th_Syromyatnichesky_3-5_inside_2005.jpg",
+      "period_status": "1930 constructivist communal house; stairs photographed in 2005, with a police dormitory on this floor; not a subdivided kommunalka",
+      "context_class": "Communal house and dormitory — not a kommunalka"
+    },
+    "salamatinykh": {
+      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/salamatinykh_kommunalka_building_2014.jpg",
+      "label": "KOMMUNALKA BUILDING / MEDYN / 2014",
+      "credit": "Tohanet / Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%A3%D1%81%D0%B0%D0%B4%D1%8C%D0%B1%D0%B0_%D0%A1%D0%B0%D0%BB%D0%B0%D0%BC%D0%B0%D1%82%D0%B8%D0%BD%D1%8B%D1%85.JPG",
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/%D0%A3%D1%81%D0%B0%D0%B4%D1%8C%D0%B1%D0%B0_%D0%A1%D0%B0%D0%BB%D0%B0%D0%BC%D0%B0%D1%82%D0%B8%D0%BD%D1%8B%D1%85.JPG",
+      "period_status": "Salamatinykh manor in Medyn, documented by the source as converted into several kommunalkas; photographed in 2014",
+      "context_class": "Kommunalka building — modern exterior"
+    },
+    "dorm_group": {
+      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/msu_dormitory_students_1964.jpg",
+      "label": "DORMITORY CONTEXT / MSU / PROBABLY 1964 / NOT A KOMMUNALKA",
       "credit": "Thomas Taylor Hammond / University of Virginia CREEES",
       "license": "CC BY-SA 4.0",
-      "url": "https://commons.wikimedia.org/wiki/File:Hammond_Slides_Soviet_Apartments.jpg",
-      "period_status": "Historical context, not an identified kommunalka interior"
+      "url": "https://commons.wikimedia.org/wiki/File:Students_in_a_Dorm_Moscow_1964.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Students_in_a_Dorm_Moscow_1964.jpg",
+      "period_status": "Students in a Moscow dormitory, probably in 1964; source identification is probable, not certain",
+      "context_class": "Dormitory — not a kommunalka"
+    },
+    "dorm_work": {
+      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/msu_dormitory_work_1964.jpg",
+      "label": "DORMITORY CONTEXT / MSU / 1964 / NOT A KOMMUNALKA",
+      "credit": "Thomas Taylor Hammond / University of Virginia CREEES",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Hammond_Collection_Moscow_Unlabeled_48._Hammond_in_his_MSU_room.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Hammond_Collection_Moscow_Unlabeled_48._Hammond_in_his_MSU_room.jpg",
+      "period_status": "Thomas Hammond working in his Moscow State University dormitory room in 1964; explicitly not a home",
+      "context_class": "Dormitory — not a kommunalka"
+    },
+    "cat_room": {
+      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/communal_flat_room_2015.jpg",
+      "label": "KOMMUNALKA INTERIOR / 2015 / NOT A PERIOD PHOTOGRAPH",
+      "credit": "Alexey Komarov / Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:A_cat_in_communal_flat_in_Saint_Petersburg-2.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/A_cat_in_communal_flat_in_Saint_Petersburg-2.jpg",
+      "period_status": "Cat inside a Saint Petersburg communal flat, photographed in 2015",
+      "context_class": "Kommunalka — modern interior"
+    },
+    "dorogomilovo": {
+      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/dorogomilovo_housing_1958.jpg",
+      "label": "HOUSING CONTEXT / DOROGOMILOVO, MOSCOW / 1958",
+      "credit": "Thomas Taylor Hammond / University of Virginia CREEES",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Hammond_Slides_Moscow_169._Dorogomilovo.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Hammond_Slides_Moscow_169._Dorogomilovo.jpg",
+      "period_status": "Old Dorogomilovo buildings and construction photographed in 1958; housing context, not a kommunalka interior",
+      "context_class": "Housing context — not a kommunalka"
     },
     "leninsky": {
       "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/leninsky_prospekt.jpg",
-      "label": "LENINSKY PROSPECT / MOSCOW / 1958",
+      "label": "HOUSING CONTEXT / LENINSKY PROSPECT, MOSCOW / 1958",
       "credit": "Thomas Taylor Hammond / University of Virginia CREEES",
       "license": "CC BY-SA 4.0",
       "url": "https://commons.wikimedia.org/wiki/File:Hammond_Slides_Moscow_181._Leninsky_Prospect.jpg",
-      "period_status": "Historical housing context; buildings identified as completed in 1956"
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Hammond_Slides_Moscow_181._Leninsky_Prospect.jpg",
+      "period_status": "Leninsky Prospect construction in 1958; source identifies buildings completed in 1956",
+      "context_class": "Housing context — not a kommunalka"
+    },
+    "central_asia_housing": {
+      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/central_asia_housing_1964.jpg",
+      "label": "HOUSING CONTEXT / SOVIET CENTRAL ASIA / 1964",
+      "credit": "Thomas Taylor Hammond / University of Virginia CREEES",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Hammond_Slides_Central_Asia_Unlabeled_42.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Hammond_Slides_Central_Asia_Unlabeled_42.jpg",
+      "period_status": "Soviet housing in Central Asia in 1964; exact location and people are unidentified in the source",
+      "context_class": "Housing context — not a kommunalka"
+    },
+    "vilnius_reconstruction": {
+      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/vilnius_flat_reconstruction.jpg",
+      "label": "MUSEUM RECONSTRUCTION / 1960s FLAT / NOT A KOMMUNALKA",
+      "credit": "Хомелка / Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Vilnius_Energy_and_Technology_Museum_48.JPG",
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Vilnius_Energy_and_Technology_Museum_48.JPG",
+      "period_status": "Museum reconstruction of a typical 1960s Soviet prefabricated apartment, photographed in Vilnius in 2013; not a kommunalka",
+      "context_class": "Museum reconstruction — not a kommunalka"
+    },
+    "new_arbat": {
+      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/new_arbat_housing_1972.jpg",
+      "label": "HOUSING CONTEXT / NEW ARBAT, MOSCOW / 1972",
+      "credit": "Thomas Taylor Hammond / University of Virginia CREEES",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Hammond_Slides_Moscow_26.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Hammond_Slides_Moscow_26.jpg",
+      "period_status": "Aerial view along New Arbat from the Ukraina Hotel in 1972; housing context only",
+      "context_class": "Housing context — not a kommunalka"
+    },
+    "kiev_construction": {
+      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/kiev_construction_1975.jpg",
+      "label": "HOUSING CONTEXT / KIEV / 1975",
+      "credit": "Thomas Taylor Hammond / University of Virginia CREEES",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Hammond_Slides_Kiev_03.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Hammond_Slides_Kiev_03.jpg",
+      "period_status": "Street view of a construction zone in Kiev in 1975; housing context only",
+      "context_class": "Housing context — not a kommunalka"
+    },
+    "worker_family": {
+      "path": "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/assets/worker_family_standard_flat_1976.jpg",
+      "label": "STANDARD APARTMENT / KIEV / 1976 / NOT A KOMMUNALKA",
+      "credit": "Boris Kavashkin / RIA Novosti archive, image #77629",
+      "license": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:RIAN_archive_77629_Worker%27s_family.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/RIAN_archive_77629_Worker%27s_family.jpg",
+      "period_status": "Worker's family in a standard apartment in Kiev in 1976; separate-flat context, not an identified kommunalka",
+      "context_class": "Standard apartment — not a kommunalka"
     }
   },
   "segments": [
@@ -106,7 +324,7 @@
       "index": 3,
       "chapter": 0,
       "text": "For millions of city residents, it was not unusual. It was home.",
-      "anchor": "room",
+      "anchor": "cat_window",
       "treatment": "image",
       "headline": "IT WAS HOME",
       "subline": "ORDINARY SOVIET LIFE",
@@ -121,7 +339,7 @@
       "chapter": 1,
       "chapter_title": "THE ROOM AND THE CORRIDOR",
       "text": "The system expanded rapidly after the 1917 revolution, when large apartments were divided among multiple households.",
-      "anchor": "room",
+      "anchor": "syro_stairs",
       "treatment": "chapter",
       "headline": "AFTER 1917",
       "subline": "LARGE FLATS / MULTIPLE HOUSEHOLDS",
@@ -135,7 +353,7 @@
       "index": 5,
       "chapter": 1,
       "text": "A grand pre-revolutionary flat could become separate rooms connected by one common corridor.",
-      "anchor": "corridor",
+      "anchor": "salamatinykh",
       "treatment": "image",
       "headline": "ONE COMMON CORRIDOR",
       "subline": "SEPARATE ROOMS BEYOND EACH DOOR",
@@ -149,7 +367,7 @@
       "index": 6,
       "chapter": 1,
       "text": "Sleeping, eating, studying and caring for children could all happen in the same space.",
-      "anchor": "stove",
+      "anchor": "dorm_group",
       "treatment": "image",
       "headline": "SLEEP / EAT / STUDY",
       "subline": "MANY ROUTINES / ONE SPACE",
@@ -163,7 +381,7 @@
       "index": 7,
       "chapter": 1,
       "text": "Beyond the room, daily life required negotiation.",
-      "anchor": "corridor",
+      "anchor": "dorm_work",
       "treatment": "image",
       "headline": "BEYOND THE DOOR",
       "subline": "DAILY LIFE BECAME SHARED",
@@ -211,7 +429,7 @@
       "index": 10,
       "chapter": 1,
       "text": "But privacy ended at the bedroom door, while ordinary life continued in common.",
-      "anchor": "corridor",
+      "anchor": "cat_room",
       "treatment": "image",
       "headline": "PRIVACY ENDED HERE",
       "subline": "ORDINARY LIFE CONTINUED IN COMMON",
@@ -226,7 +444,7 @@
       "chapter": 2,
       "chapter_title": "THE PROMISE OF A SEPARATE FLAT",
       "text": "After the Second World War, the pressure on urban housing became even more severe.",
-      "anchor": "housing",
+      "anchor": "dorogomilovo",
       "treatment": "chapter",
       "headline": "AFTER 1945",
       "subline": "THE PRESSURE ON URBAN HOUSING",
@@ -254,7 +472,7 @@
       "index": 13,
       "chapter": 2,
       "text": "Under Nikita Khrushchev, standardized apartment blocks were built at extraordinary speed.",
-      "anchor": "leninsky",
+      "anchor": "central_asia_housing",
       "treatment": "image",
       "headline": "KHRUSHCHEV",
       "subline": "STANDARDIZED BLOCKS / MASS CONSTRUCTION",
@@ -268,7 +486,7 @@
       "index": 14,
       "chapter": 2,
       "text": "Their purpose was not luxury. It was to give more families a self-contained home.",
-      "anchor": "housing",
+      "anchor": "vilnius_reconstruction",
       "treatment": "image",
       "headline": "NOT LUXURY",
       "subline": "A SELF-CONTAINED HOME",
@@ -310,7 +528,7 @@
       "index": 17,
       "chapter": 2,
       "text": "But the communal apartment did not vanish when the first new blocks appeared.",
-      "anchor": "housing",
+      "anchor": "new_arbat",
       "treatment": "image",
       "headline": "NOT OVERNIGHT",
       "subline": "NEW BLOCKS / OLD COMMUNAL FLATS",
@@ -324,7 +542,7 @@
       "index": 18,
       "chapter": 2,
       "text": "So the history is not a simple before-and-after. It is a long overlap.",
-      "anchor": "corridor",
+      "anchor": "kiev_construction",
       "treatment": "image",
       "headline": "THE LONG OVERLAP",
       "subline": "NOT A SIMPLE BEFORE + AFTER",
@@ -338,7 +556,7 @@
       "index": 19,
       "chapter": 2,
       "text": "And generations learned that a private room was not the same thing as a private home.",
-      "anchor": "room",
+      "anchor": "worker_family",
       "treatment": "image",
       "headline": "A PRIVATE ROOM",
       "subline": "WAS NOT THE SAME THING AS A PRIVATE HOME",

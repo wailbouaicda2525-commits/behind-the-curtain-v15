@@ -1,5 +1,5 @@
 {
-  "qa": "pass",
+  "qa": "technical_pass_visual_review_pending",
   "preview_only": true,
   "published": false,
   "scheduled": false,
@@ -39,13 +39,13 @@
     },
     {
       "time": 5.0,
-      "mean_luma": 41.54,
-      "std_luma": 40.7
+      "mean_luma": 41.52,
+      "std_luma": 40.68
     },
     {
       "time": 10.0,
-      "mean_luma": 39.66,
-      "std_luma": 55.28
+      "mean_luma": 38.91,
+      "std_luma": 54.7
     },
     {
       "time": 15.0,
@@ -59,33 +59,33 @@
     },
     {
       "time": 25.0,
-      "mean_luma": 40.74,
-      "std_luma": 56.45
+      "mean_luma": 67.16,
+      "std_luma": 58.12
     },
     {
       "time": 30.0,
-      "mean_luma": 27.15,
-      "std_luma": 45.75
+      "mean_luma": 27.18,
+      "std_luma": 45.83
     },
     {
       "time": 35.0,
-      "mean_luma": 28.32,
-      "std_luma": 45.97
+      "mean_luma": 27.68,
+      "std_luma": 46.21
     },
     {
       "time": 40.0,
-      "mean_luma": 41.97,
-      "std_luma": 43.97
+      "mean_luma": 94.18,
+      "std_luma": 72.65
     },
     {
       "time": 45.0,
-      "mean_luma": 50.02,
-      "std_luma": 52.07
+      "mean_luma": 91.58,
+      "std_luma": 71.05
     },
     {
       "time": 50.0,
-      "mean_luma": 41.27,
-      "std_luma": 40.84
+      "mean_luma": 101.09,
+      "std_luma": 73.55
     },
     {
       "time": 55.0,
@@ -99,33 +99,33 @@
     },
     {
       "time": 65.0,
-      "mean_luma": 41.99,
-      "std_luma": 42.37
+      "mean_luma": 77.27,
+      "std_luma": 70.83
     },
     {
       "time": 70.0,
-      "mean_luma": 63.06,
-      "std_luma": 45.92
+      "mean_luma": 51.13,
+      "std_luma": 45.41
     },
     {
       "time": 75.0,
-      "mean_luma": 108.6,
-      "std_luma": 68.74
+      "mean_luma": 100.62,
+      "std_luma": 66.22
     },
     {
       "time": 80.0,
-      "mean_luma": 113.23,
-      "std_luma": 67.26
+      "mean_luma": 104.94,
+      "std_luma": 64.83
     },
     {
       "time": 85.0,
-      "mean_luma": 111.78,
-      "std_luma": 68.85
+      "mean_luma": 69.72,
+      "std_luma": 54.57
     },
     {
       "time": 90.0,
-      "mean_luma": 106.24,
-      "std_luma": 64.49
+      "mean_luma": 80.97,
+      "std_luma": 62.11
     },
     {
       "time": 95.0,
@@ -139,18 +139,18 @@
     },
     {
       "time": 105.0,
-      "mean_luma": 107.19,
-      "std_luma": 64.85
+      "mean_luma": 120.92,
+      "std_luma": 65.16
     },
     {
       "time": 110.0,
-      "mean_luma": 41.17,
-      "std_luma": 41.09
+      "mean_luma": 101.56,
+      "std_luma": 80.26
     },
     {
       "time": 115.0,
-      "mean_luma": 40.91,
-      "std_luma": 57.24
+      "mean_luma": 65.73,
+      "std_luma": 60.59
     }
   ],
   "checks": {
@@ -159,7 +159,9 @@
     "all_samples_decoded": true,
     "no_blank_sample_detected": true,
     "audio_measured": true,
-    "visual_contact_sheet_review": "pass_all_24_samples"
+    "visual_contact_sheet_review": "pending",
+    "no_repeated_photograph": true,
+    "15_single_use_photographs_plus_5_graphics": true
   },
   "target_duration_seconds": 120.0,
   "runtime_conformance": {
@@ -170,47 +172,116 @@
     "conformed_duration_before_exact_padding": 119.97654166666666,
     "maximum_allowed_tempo_adjustment": 0.06
   },
+  "asset_variety": {
+    "photographic_passages": 15,
+    "unique_photographs": 15,
+    "original_graphics": 5,
+    "no_repeated_photograph": true,
+    "unique_file_hashes": 15,
+    "usage_order": [
+      "corridor",
+      "room",
+      "cat_window",
+      "syro_stairs",
+      "salamatinykh",
+      "dorm_group",
+      "dorm_work",
+      "cat_room",
+      "dorogomilovo",
+      "leninsky",
+      "central_asia_housing",
+      "vilnius_reconstruction",
+      "new_arbat",
+      "kiev_construction",
+      "worker_family"
+    ],
+    "source_assets": [
+      {
+        "anchor": "corridor",
+        "file": "corridor.jpg",
+        "sha256": "b19af15e7b5f5fdf50e957b6d656f3bf5d5ff54db9f8b5673f85fa7a875aa385"
+      },
+      {
+        "anchor": "room",
+        "file": "room.jpg",
+        "sha256": "c4eb4d815aa9d57e789ddc86f485a686d87e287f128cd13a59c95fedcc297944"
+      },
+      {
+        "anchor": "cat_window",
+        "file": "communal_flat_window_2015.jpg",
+        "sha256": "e2db3cef0018394976adc8eda5b69cb1ae5a64bddc2207180874df3bf8364581"
+      },
+      {
+        "anchor": "syro_stairs",
+        "file": "communal_house_stairs_2005.jpg",
+        "sha256": "10c4d9fa95429ba1f9d7e02dd00c194fc71c85207f13556fb83e43e345041ac3"
+      },
+      {
+        "anchor": "salamatinykh",
+        "file": "salamatinykh_kommunalka_building_2014.jpg",
+        "sha256": "6fef26fa6add7dcac6d07641f9ec33e01f32f27d4588c1ac456a22b9ad6af87b"
+      },
+      {
+        "anchor": "dorm_group",
+        "file": "msu_dormitory_students_1964.jpg",
+        "sha256": "743b6e1b396aec632b3262bda41e6b93a6a3df0eb482e98f2e523cf0b5d43ecb"
+      },
+      {
+        "anchor": "dorm_work",
+        "file": "msu_dormitory_work_1964.jpg",
+        "sha256": "ab6ba81af1925a4e5d1dee68a76a1400a7c9103c356ab9c2a9b197ee2728768c"
+      },
+      {
+        "anchor": "cat_room",
+        "file": "communal_flat_room_2015.jpg",
+        "sha256": "82ab3b74cccea6a92a094d84102d9f8864fa78337902960965f03cc3cfc037f7"
+      },
+      {
+        "anchor": "dorogomilovo",
+        "file": "dorogomilovo_housing_1958.jpg",
+        "sha256": "1607f6397c4ffe592f889bca4859a18092a809926f5798b06a73b339a5df7e94"
+      },
+      {
+        "anchor": "leninsky",
+        "file": "leninsky_prospekt.jpg",
+        "sha256": "6012772daf5e6bc17c25bb0530931f7b2a0653af807c317c35fba9becb42978c"
+      },
+      {
+        "anchor": "central_asia_housing",
+        "file": "central_asia_housing_1964.jpg",
+        "sha256": "0b2f61b5c1e869aa4aa904be3f9ccebcff8dc86bdeec52c9f9be0649c450123a"
+      },
+      {
+        "anchor": "vilnius_reconstruction",
+        "file": "vilnius_flat_reconstruction.jpg",
+        "sha256": "9c4c8fb3ee6e4cf92be31c9a63e82b82a685964070b1c6227f106060470b6e5d"
+      },
+      {
+        "anchor": "new_arbat",
+        "file": "new_arbat_housing_1972.jpg",
+        "sha256": "f2f36b805bf3460dd8880371fa812a9e6db66d80fc5565d87d17c6839cc8d7dd"
+      },
+      {
+        "anchor": "kiev_construction",
+        "file": "kiev_construction_1975.jpg",
+        "sha256": "0b7ab06beaf9ce6f59b00f32d1411275c34512a91561df7d15f5f93b4056d104"
+      },
+      {
+        "anchor": "worker_family",
+        "file": "worker_family_standard_flat_1976.jpg",
+        "sha256": "937448546b875206ab534177e3f3d7a8f5db72a6e5e611c6a498c3909f1459ca"
+      }
+    ]
+  },
+  "asset_contact_sheet": "ASSET_contact_sheet_15_single_use.jpg",
   "narration": {
     "phrases": 20,
     "words": 246,
     "voice": "en-GB-RyanNeural",
-    "timing": "Each phrase decoded to PCM; audio, caption and micro-edit share the same measured timeline",
-    "approximate_wpm_over_captioned_span": 124.52
+    "text_sha256": "ff8ccbca4a08686eb2d1a319df80c294228cf6b3030ddf498ab680cf142ba9c0",
+    "timing": "Each phrase decoded to PCM; audio, caption and micro-edit share the same measured timeline"
   },
   "source_film_ratio": 0.0,
   "book_midroll": false,
-  "file_sha256": "794d65053997dc8a575ea63c799d83d35c3148e81706259c1db1a2b05b9c33f7",
-  "visual_review": {
-    "result": "pass",
-    "reviewed_file_sha256": "794d65053997dc8a575ea63c799d83d35c3148e81706259c1db1a2b05b9c33f7",
-    "contact_sheets_reviewed": 2,
-    "samples_reviewed": 24,
-    "range": "00:00 through 01:55 at exact five-second intervals",
-    "observations": [
-      "No blank or missing frame detected",
-      "No unintended promotional interstitial",
-      "No obvious clipped headline in the reviewed samples",
-      "Modern museum images and original explanatory graphics remain explicitly labelled"
-    ],
-    "not_reference_pacing_parity": true,
-    "limitations": [
-      "Approximately 124.52 WPM versus approximately 171 WPM in the reference",
-      "Small explicitly sourced image pool",
-      "No licence-verified exact source film; no unrelated footage inserted"
-    ]
-  },
-  "chapters": [
-    {
-      "start_seconds": 0.0,
-      "title": "Opening hook — one front door, several families"
-    },
-    {
-      "start_seconds": 27.69984716374269,
-      "title": "The Room and the Corridor"
-    },
-    {
-      "start_seconds": 67.88988377046786,
-      "title": "The Promise of a Separate Flat"
-    }
-  ]
+  "file_sha256": "0f06b853ac71dc7c8bccc5bbf3bd84bcd770e9334e3dac80c2feeea660d0c9fc"
 }
