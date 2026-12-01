@@ -162,7 +162,7 @@ class PublisherWiringTests(unittest.TestCase):
         path.write_text(json.dumps(plan), encoding="utf-8")
         return path
 
-    def _run(self, root: Path, video: Path, prepared, switch: bool, youtube: bool = False):
+    def _run(self, root: Path, video: Path, prepared, switch: bool, youtube: bool = False, facebook_youtube_only: bool = False):
         env = {story_publisher.ONEFRAME_ENABLED_ENV: "1", story_publisher.ONEFRAME_APPROVAL_TOKEN_ENV: story_publisher.ONEFRAME_APPROVAL,
                "SOCIAL_SLOT": "pulse-x", "NAPOLEON_VVS_LOCAL_DATE": "2026-12-01", "NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS": "0"}
         if switch:
@@ -189,7 +189,8 @@ class PublisherWiringTests(unittest.TestCase):
         ):
             history_path, receipt_path = root / "history.json", root / "receipt.json"
             history_path.write_text("[]", encoding="utf-8")
-            code = story_publisher.publish_story(root / "plan.json", story_publisher.CONFIRM, True, history_path, receipt_path)
+            code = story_publisher.publish_story(root / "plan.json", story_publisher.CONFIRM, True, history_path, receipt_path,
+                                                 facebook_youtube_only=facebook_youtube_only)
         return dict(code=code, prepare_cards=prepare_cards, prepare=prepare, fb=fb, buffer=buffer, publish_yt=publish_yt,
                     row=json.loads(history_path.read_text(encoding="utf-8"))[-1], receipt=json.loads(receipt_path.read_text(encoding="utf-8")))
 
@@ -227,6 +228,33 @@ class PublisherWiringTests(unittest.TestCase):
             self.assertEqual(r["receipt"]["platform_specs"]["tiktok"]["duration_seconds"], 72.0)
             self.assertEqual(r["receipt"]["platform_specs"]["facebook_reels"]["duration_seconds"], 78.4)   # specs on the longer master
             self.assertEqual(r["receipt"]["duration_seconds"], 78.4)                               # the longer master is what was measured
+
+    def test_facebook_youtube_only_never_sends_or_resolves_tiktok(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "story.mp4"
+            video.write_bytes(b"0" * 64)
+            self._plan(root, video)
+            with mock.patch.object(story_publisher, "resolve_tiktok_channel", side_effect=AssertionError("TikTok must not be used")):
+                r = self._run(root, video, mock.Mock(side_effect=lambda *a, **k: self._prepared(root)),
+                              switch=True, youtube=True, facebook_youtube_only=True)
+            r["buffer"].assert_not_called()
+            self.assertEqual(r["fb"].call_args.args[0], root / "story-book-fb_yt.mp4")
+            self.assertEqual(r["publish_yt"].call_args.args[1], root / "story-book-fb_yt.mp4")
+            self.assertEqual(r["row"]["tiktok_status"], "skipped_by_owner")
+            self.assertEqual(r["row"]["facebook_status"], "published")
+            self.assertEqual(r["row"]["youtube_status"], "published")
+            self.assertEqual(r["row"]["platforms"], ["facebook_reels", "youtube_shorts"])
+            self.assertEqual(set(r["receipt"]["platform_specs"]), {"facebook_reels", "youtube_shorts"})
+
+    def test_facebook_youtube_only_requires_youtube_approval(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "story.mp4"
+            video.write_bytes(b"0" * 64)
+            self._plan(root, video)
+            with self.assertRaisesRegex(RuntimeError, "YouTube Shorts approval"):
+                self._run(root, video, mock.Mock(), switch=False, youtube=False, facebook_youtube_only=True)
 
     def test_a_clip_failure_never_blocks_the_story(self):
         with tempfile.TemporaryDirectory() as tmp:

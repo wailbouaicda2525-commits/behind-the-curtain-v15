@@ -442,11 +442,15 @@ def resolve_tiktok_channel(which: str = "primary") -> tuple[str, str]:
 
 
 def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path: Path, receipt_path: Path,
-                  tiktok_channel: str = "primary") -> int:
+                  tiktok_channel: str = "primary", facebook_youtube_only: bool = False) -> int:
     assert_authorized(confirm)
     if not publish_now:
         raise RuntimeError("Unified TikTok/Facebook story publication must use the immediate social slot")
     secondary = str(tiktok_channel or "primary").strip().lower() == "secondary"
+    if facebook_youtube_only and secondary:
+        raise RuntimeError("Facebook/YouTube-only cannot be combined with the secondary TikTok channel")
+    if facebook_youtube_only and not youtube_shorts_authorized():
+        raise RuntimeError("YouTube Shorts approval is required for Facebook/YouTube-only publication")
     item, video, media_qa = validate_plan(load_json(plan_path))
     item_qa = dict(media_qa)
     production_local_date = os.environ.get("NAPOLEON_VVS_LOCAL_DATE", "").strip()
@@ -471,8 +475,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     if refused:
         raise RuntimeError(f"Story refused by the minimum publish interval: {reason}")
 
-    channel_id, channel_name = resolve_tiktok_channel("secondary" if secondary else "primary")
-    platforms = ["tiktok"] if secondary else ["tiktok", "facebook_reels"]
+    channel_id, channel_name = (None, None) if facebook_youtube_only else resolve_tiktok_channel("secondary" if secondary else "primary")
+    platforms = ["facebook_reels"] if facebook_youtube_only else (["tiktok"] if secondary else ["tiktok", "facebook_reels"])
     # Validate the actual TikTok story and the separate Facebook/YouTube copy before publishing.
     spec_platforms = ([] if secondary else ["facebook_reels"]) + (["youtube_shorts"] if (youtube_shorts_authorized() and not secondary) else [])
     tiktok_measured = {"width": item_qa.get("width"), "height": item_qa.get("height"),
@@ -481,7 +485,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     measured = ({"width": media_qa.get("width"), "height": media_qa.get("height"), "duration": media_qa.get("duration_seconds"),
                  "fps": media_qa.get("fps"), "frames": media_qa.get("frames"), "audio": True}
                 if media_qa.get("width") and media_qa.get("height") and media_qa.get("duration_seconds") else None)
-    platform_specs = check_platform_specs(video_tiktok, ["tiktok"], probe=tiktok_measured)
+    platform_specs = {} if facebook_youtube_only else check_platform_specs(video_tiktok, ["tiktok"], probe=tiktok_measured)
     if spec_platforms:
         platform_specs.update(check_platform_specs(video_facebook, spec_platforms, probe=measured))
 
@@ -507,19 +511,21 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         f"[NAPOLEON TIKTOK COVER] oneframe={oneframe_enabled} asset={tiktok_video.name} "
         f"thumbnail_offset_ms={thumbnail_offset_ms}", flush=True,
     )
-    print(f"[NAPOLEON TIKTOK ROUTE] channel={tiktok_channel} id={channel_id} name={channel_name} platforms={platforms}", flush=True)
-    accepted = publish_to_buffer(
-        channel_id,
-        str(tiktok_video),
-        str(item["caption"]),
-        delay_minutes=0,
-        publish_now=True,
-        thumbnail_offset_ms=thumbnail_offset_ms,
-    )
-    verified = _wait_buffer_sent(channel_id, accepted["post_id"], timeout_seconds=480)
-    final_status = str(verified.get("status") or accepted.get("status") or "").lower()
-    if final_status != "sent":
-        raise RuntimeError(f"TikTok story did not reach sent state: {verified}")
+    accepted, verified, final_status = {"post_id": None}, {}, "skipped_by_owner"
+    if not facebook_youtube_only:
+        print(f"[NAPOLEON TIKTOK ROUTE] channel={tiktok_channel} id={channel_id} name={channel_name} platforms={platforms}", flush=True)
+        accepted = publish_to_buffer(
+            channel_id,
+            str(tiktok_video),
+            str(item["caption"]),
+            delay_minutes=0,
+            publish_now=True,
+            thumbnail_offset_ms=thumbnail_offset_ms,
+        )
+        verified = _wait_buffer_sent(channel_id, accepted["post_id"], timeout_seconds=480)
+        final_status = str(verified.get("status") or accepted.get("status") or "").lower()
+        if final_status != "sent":
+            raise RuntimeError(f"TikTok story did not reach sent state: {verified}")
 
     now = dt.datetime.now(UTC)
     row = {
@@ -528,16 +534,16 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         "production_local_date": production_local_date or now.astimezone(dt.timezone(dt.timedelta(hours=1))).date().isoformat(),
         "platforms": platforms,
         "book_endcard": endcard_summary(book_endcard if book_endcard_authorized() else None),   # the owner's book, end only
-        "tiktok_channel": "secondary" if secondary else "primary",
+        "tiktok_channel": None if facebook_youtube_only else ("secondary" if secondary else "primary"),
         "tiktok_channel_id": channel_id,
         "buffer_post_id": accepted["post_id"],
         "tiktok_status": final_status,
         "tiktok_external_link": verified.get("externalLink"),
         "social_slot": os.environ.get("SOCIAL_SLOT", "").strip(),
         "accepted_at_utc": now.isoformat(),
-        "tiktok_oneframe_cover": oneframe_enabled,
+        "tiktok_oneframe_cover": oneframe_enabled and not facebook_youtube_only,
         "tiktok_oneframe_cover_error": oneframe_error,
-        "thumbnail_offset_ms": thumbnail_offset_ms,
+        "thumbnail_offset_ms": None if facebook_youtube_only else thumbnail_offset_ms,
     }
     if oneframe_report:
         cover_report = oneframe_report.get("cover") or {}
@@ -551,10 +557,11 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         row["tiktok_cover_unique"] = bool(cover_report.get("cover_sha256")) and cover_report.get("cover_sha256") not in used_covers
         row["tiktok_asset_sha256"] = verification.get("tiktok_asset_sha256")
         row["tiktok_oneframe_verified"] = bool(verification.get("verified"))
-    history.append(row)
-    # Persist TikTok immediately so a Facebook outage can never duplicate it.
+    # Do not record a publication before an external post has actually succeeded.
     history_path.parent.mkdir(parents=True, exist_ok=True)
-    history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if not facebook_youtube_only:
+        history.append(row)
+        history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     facebook_reel_id = None
     if secondary:
@@ -571,7 +578,10 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         row["facebook_reel_id"] = str(facebook_reel_id)
         row["facebook_status"] = "published"
         # Same story on both platforms; with the one-frame cover the TikTok copy differs on frame 0 only.
-        row["crossposted_same_asset"] = not oneframe_enabled
+        row["crossposted_same_asset"] = False if facebook_youtube_only else not oneframe_enabled
+        if facebook_youtube_only:
+            row["accepted_at_utc"] = dt.datetime.now(UTC).isoformat()
+            history.append(row)
     history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     # YouTube Shorts: same master, official packaging, its own official 1280x720 miniature — never at the
@@ -620,8 +630,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         "tiktok_channel_id": channel_id,
         "character_profile": False,
         "custom_miniature": False,
-        "tiktok_oneframe_cover": oneframe_enabled,
-        "tiktok_oneframe_cover_requested": row_oneframe_requested,
+        "tiktok_oneframe_cover": oneframe_enabled and not facebook_youtube_only,
+        "tiktok_oneframe_cover_requested": row_oneframe_requested and not facebook_youtube_only,
         "tiktok_oneframe_cover_error": oneframe_error,
         "tiktok_cover": ({
             "style": "Sunny Day clean cover: real image + thin frame + big name only",
@@ -639,8 +649,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
             "audio_identical_to_master": verification.get("audio_identical"),
             "frame0_vs_cover_mad": verification.get("frame0_vs_cover_mad"),
             "tiktok_asset_sha256": verification.get("tiktok_asset_sha256"),
-        } if oneframe_enabled else None),
-        "thumbnail_offset_ms": thumbnail_offset_ms,
+        } if oneframe_enabled and not facebook_youtube_only else None),
+        "thumbnail_offset_ms": None if facebook_youtube_only else thumbnail_offset_ms,
         "master_asset_sha256": sha256_file(video),
         "source_only_visuals": True,
         "ai_generated_visuals": False,
@@ -684,12 +694,13 @@ def main() -> int:
     parser.add_argument("--publish-now", action="store_true")
     parser.add_argument("--history", default="state/v41_napoleon_story_history.json")
     parser.add_argument("--receipt", default="state/v41_napoleon_story_receipt.json")
+    parser.add_argument("--facebook-youtube-only", action="store_true", help="Publish only Facebook and YouTube, never TikTok")
     parser.add_argument("--tiktok-channel", default="primary", choices=["primary", "secondary"],
                         help="secondary = second TikTok channel only (no Facebook), owner-approved")
     args = parser.parse_args()
     return publish_story(
         Path(args.plan), args.confirm, args.publish_now,
-        Path(args.history), Path(args.receipt), tiktok_channel=args.tiktok_channel,
+        Path(args.history), Path(args.receipt), tiktok_channel=args.tiktok_channel, facebook_youtube_only=args.facebook_youtube_only,
     )
 
 
