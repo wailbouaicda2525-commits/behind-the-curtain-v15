@@ -1,27 +1,6 @@
-[01/15] corridor: 1645x2193 JPEG, 708,715 bytes <- https://upload.wikimedia.org/wikipedia/commons/0/09/Dovlatov_Museum-Apartment_%28Saint_Petersburg%29_-_communal_corridor.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
-[02/15] room: 4032x3024 JPEG, 2,213,893 bytes <- https://upload.wikimedia.org/wikipedia/commons/e/e2/Dovlatov_Museum-Apartment_%28Saint_Petersburg%29_-_Dovlatov%27s_room.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
-[03/15] cat_window: 3258x4887 JPEG, 3,658,227 bytes <- https://upload.wikimedia.org/wikipedia/commons/8/87/A_cat_in_communal_flat_in_Saint_Petersburg.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
-Attempt 1/3 failed for syro_stairs: 429 Client Error: Too many requests (f061ab2) for url: https://upload.wikimedia.org/wikipedia/commons/d/d6/Moscow%2C_4th_Syromyatnichesky_3-5_inside_2005.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
-Attempt 2/3 failed for syro_stairs: 429 Client Error: Too many requests (f061ab2) for url: https://upload.wikimedia.org/wikipedia/commons/d/d6/Moscow%2C_4th_Syromyatnichesky_3-5_inside_2005.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
-[04/15] syro_stairs: 1200x1600 JPEG, 222,718 bytes <- https://upload.wikimedia.org/wikipedia/commons/d/d6/Moscow%2C_4th_Syromyatnichesky_3-5_inside_2005.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
-Attempt 1/3 failed for salamatinykh: 429 Client Error: Too many requests (f061ab2) for url: https://upload.wikimedia.org/wikipedia/commons/9/9b/%D0%A3%D1%81%D0%B0%D0%B4%D1%8C%D0%B1%D0%B0_%D0%A1%D0%B0%D0%BB%D0%B0%D0%BC%D0%B0%D1%82%D0%B8%D0%BD%D1%8B%D1%85.JPG?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
-Attempt 2/3 failed for salamatinykh: 429 Client Error: Too many requests (f061ab2) for url: https://upload.wikimedia.org/wikipedia/commons/9/9b/%D0%A3%D1%81%D0%B0%D0%B4%D1%8C%D0%B1%D0%B0_%D0%A1%D0%B0%D0%BB%D0%B0%D0%BC%D0%B0%D1%82%D0%B8%D0%BD%D1%8B%D1%85.JPG?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
-[05/15] salamatinykh: 5184x3456 JPEG, 5,854,782 bytes <- https://upload.wikimedia.org/wikipedia/commons/9/9b/%D0%A3%D1%81%D0%B0%D0%B4%D1%8C%D0%B1%D0%B0_%D0%A1%D0%B0%D0%BB%D0%B0%D0%BC%D0%B0%D1%82%D0%B8%D0%BD%D1%8B%D1%85.JPG?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
-Attempt 1/3 failed for dorm_group: 429 Client Error: Too many requests (f061ab2) for url: https://upload.wikimedia.org/wikipedia/commons/b/ba/Students_in_a_Dorm_Moscow_1964.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
-Attempt 2/3 failed for dorm_group: 429 Client Error: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1) for url: https://upload.wikimedia.org/wikipedia/commons/b/ba/Students_in_a_Dorm_Moscow_1964.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
-Attempt 3/3 failed for dorm_group: 429 Client Error: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1) for url: https://upload.wikimedia.org/wikipedia/commons/b/ba/Students_in_a_Dorm_Moscow_1964.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
 Traceback (most recent call last):
-  File "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/download_assets.py", line 31, in main
-    response.raise_for_status()
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status
-    raise HTTPError(http_error_msg, response=self)
-requests.exceptions.HTTPError: 429 Client Error: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1) for url: https://upload.wikimedia.org/wikipedia/commons/b/ba/Students_in_a_Dorm_Moscow_1964.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/download_assets.py", line 61, in <module>
+  File "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/download_assets.py", line 116, in <module>
     main()
-  File "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/download_assets.py", line 57, in main
-    raise RuntimeError(f"Could not acquire original for {anchor}: {url}") from error
-RuntimeError: Could not acquire original for dorm_group: https://commons.wikimedia.org/wiki/Special:Redirect/file/Students_in_a_Dorm_Moscow_1964.jpg
+  File "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/download_assets.py", line 101, in main
+    raise RuntimeError(f"Thumbnail is smaller than requested: {width}x{height}")
+RuntimeError: Thumbnail is smaller than requested: 1645x2193
