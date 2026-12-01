@@ -112,7 +112,7 @@ jobs:
             exit 0
           fi
           git commit -m "ci: preserve pilot failure diagnostics [skip ci]"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Save preview on this branch
