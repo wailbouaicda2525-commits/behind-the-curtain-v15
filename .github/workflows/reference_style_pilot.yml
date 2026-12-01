@@ -134,11 +134,13 @@ jobs:
             previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot.srt \
             previews/napoleon_reference_style_pilot/visual_plan.json \
             previews/napoleon_reference_style_pilot/qa_report.json \
+            previews/napoleon_reference_style_pilot/asset_download.log \
+            previews/napoleon_reference_style_pilot/ASSET_contact_sheet_15_single_use.jpg \
             previews/napoleon_reference_style_pilot/QA_contact_sheet_*.jpg
           if git diff --cached --quiet; then
             echo "Preview outputs are unchanged."
             exit 0
           fi
           git commit -m "preview: render reference-style kommunalka pilot [skip ci]"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
