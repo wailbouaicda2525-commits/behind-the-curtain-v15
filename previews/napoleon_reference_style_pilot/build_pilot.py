@@ -9,6 +9,7 @@ The same offset drives its caption and visual micro-edit.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import hashlib
 import json
 import math
@@ -16,6 +17,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import wave
@@ -46,46 +48,159 @@ FONT_BOLD = ROOT / "fonts" / "Montserrat-Bold.ttf"
 FONT_BODY = ROOT / "fonts" / "SpaceGrotesk-Var.ttf"
 FONT_MONO = Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
 
+NARRATION_SHA256 = "ff8ccbca4a08686eb2d1a319df80c294228cf6b3030ddf498ab680cf142ba9c0"
+COMMONS_FILE = "https://commons.wikimedia.org/wiki/Special:Redirect/file/"
+HAMMOND_CREDIT = "Thomas Taylor Hammond / University of Virginia CREEES"
 SOURCES = {
     "corridor": {
         "path": str(ASSETS / "corridor.jpg"),
-        "label": "MODERN MUSEUM VIEW / DOVLATOV APARTMENT",
+        "label": "KOMMUNALKA / MODERN MUSEUM VIEW",
         "credit": "Kommunalka1912 / Wikimedia Commons",
         "license": "CC BY-SA 4.0",
         "url": "https://commons.wikimedia.org/wiki/File:Dovlatov_Museum-Apartment_(Saint_Petersburg)_-_communal_corridor.jpg",
-        "period_status": "Modern museum documentation, not a period photograph",
+        "original_url": COMMONS_FILE + "Dovlatov_Museum-Apartment_%28Saint_Petersburg%29_-_communal_corridor.jpg",
+        "period_status": "Communal flat 34, Rubinstein Street 23; modern museum documentation, not a period photograph",
+        "context_class": "Kommunalka — museum documentation",
     },
     "room": {
         "path": str(ASSETS / "room.jpg"),
-        "label": "MODERN MUSEUM VIEW / DOVLATOV'S ROOM",
+        "label": "KOMMUNALKA / DOVLATOV'S ROOM / MODERN MUSEUM VIEW",
         "credit": "Kommunalka1912 / Wikimedia Commons",
         "license": "CC BY-SA 4.0",
         "url": "https://commons.wikimedia.org/wiki/File:Dovlatov_Museum-Apartment_(Saint_Petersburg)_-_Dovlatov%27s_room.jpg",
-        "period_status": "Modern museum documentation, not a period photograph",
+        "original_url": COMMONS_FILE + "Dovlatov_Museum-Apartment_%28Saint_Petersburg%29_-_Dovlatov%27s_room.jpg",
+        "period_status": "Dovlatov's room in communal flat 34; modern museum documentation, not a period photograph",
+        "context_class": "Kommunalka — museum documentation",
     },
-    "stove": {
-        "path": str(ASSETS / "stove.jpg"),
-        "label": "MODERN MUSEUM VIEW / TILED STOVE",
-        "credit": "Kommunalka1912 / Wikimedia Commons",
+    "cat_window": {
+        "path": str(ASSETS / "communal_flat_window_2015.jpg"),
+        "label": "KOMMUNALKA INTERIOR / 2015 / NOT A PERIOD PHOTOGRAPH",
+        "credit": "Alexey Komarov / Wikimedia Commons",
         "license": "CC BY-SA 4.0",
-        "url": "https://commons.wikimedia.org/wiki/File:Dovlatov_Museum-Apartment_(Saint_Petersburg)_-_tiled_stove_in_Dovlatov%27s_room.jpg",
-        "period_status": "Modern museum documentation, not a period photograph",
+        "url": "https://commons.wikimedia.org/wiki/File:A_cat_in_communal_flat_in_Saint_Petersburg.jpg",
+        "original_url": COMMONS_FILE + "A_cat_in_communal_flat_in_Saint_Petersburg.jpg",
+        "period_status": "Cat at a window in a Saint Petersburg communal flat, photographed in 2015",
+        "context_class": "Kommunalka — modern interior",
     },
-    "housing": {
-        "path": str(ASSETS / "housing_1975.jpg"),
-        "label": "SOVIET APARTMENT BLOCKS / 1975",
-        "credit": "Thomas Taylor Hammond / University of Virginia CREEES",
+    "syro_stairs": {
+        "path": str(ASSETS / "communal_house_stairs_2005.jpg"),
+        "label": "COMMUNAL HOUSE + DORMITORY / 2005 / NOT A KOMMUNALKA",
+        "credit": "NVO / Wikimedia Commons",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Moscow,_4th_Syromyatnichesky_3-5_inside_2005.jpg",
+        "original_url": COMMONS_FILE + "Moscow%2C_4th_Syromyatnichesky_3-5_inside_2005.jpg",
+        "period_status": "1930 constructivist communal house; stairs photographed in 2005, with a police dormitory on this floor; not a subdivided kommunalka",
+        "context_class": "Communal house and dormitory — not a kommunalka",
+    },
+    "salamatinykh": {
+        "path": str(ASSETS / "salamatinykh_kommunalka_building_2014.jpg"),
+        "label": "KOMMUNALKA BUILDING / MEDYN / 2014",
+        "credit": "Tohanet / Wikimedia Commons",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:%D0%A3%D1%81%D0%B0%D0%B4%D1%8C%D0%B1%D0%B0_%D0%A1%D0%B0%D0%BB%D0%B0%D0%BC%D0%B0%D1%82%D0%B8%D0%BD%D1%8B%D1%85.JPG",
+        "original_url": COMMONS_FILE + "%D0%A3%D1%81%D0%B0%D0%B4%D1%8C%D0%B1%D0%B0_%D0%A1%D0%B0%D0%BB%D0%B0%D0%BC%D0%B0%D1%82%D0%B8%D0%BD%D1%8B%D1%85.JPG",
+        "period_status": "Salamatinykh manor in Medyn, documented by the source as converted into several kommunalkas; photographed in 2014",
+        "context_class": "Kommunalka building — modern exterior",
+    },
+    "dorm_group": {
+        "path": str(ASSETS / "msu_dormitory_students_1964.jpg"),
+        "label": "DORMITORY CONTEXT / MSU / PROBABLY 1964 / NOT A KOMMUNALKA",
+        "credit": HAMMOND_CREDIT,
         "license": "CC BY-SA 4.0",
-        "url": "https://commons.wikimedia.org/wiki/File:Hammond_Slides_Soviet_Apartments.jpg",
-        "period_status": "Historical context, not an identified kommunalka interior",
+        "url": "https://commons.wikimedia.org/wiki/File:Students_in_a_Dorm_Moscow_1964.jpg",
+        "original_url": COMMONS_FILE + "Students_in_a_Dorm_Moscow_1964.jpg",
+        "period_status": "Students in a Moscow dormitory, probably in 1964; source identification is probable, not certain",
+        "context_class": "Dormitory — not a kommunalka",
+    },
+    "dorm_work": {
+        "path": str(ASSETS / "msu_dormitory_work_1964.jpg"),
+        "label": "DORMITORY CONTEXT / MSU / 1964 / NOT A KOMMUNALKA",
+        "credit": HAMMOND_CREDIT,
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Hammond_Collection_Moscow_Unlabeled_48._Hammond_in_his_MSU_room.jpg",
+        "original_url": COMMONS_FILE + "Hammond_Collection_Moscow_Unlabeled_48._Hammond_in_his_MSU_room.jpg",
+        "period_status": "Thomas Hammond working in his Moscow State University dormitory room in 1964; explicitly not a home",
+        "context_class": "Dormitory — not a kommunalka",
+    },
+    "cat_room": {
+        "path": str(ASSETS / "communal_flat_room_2015.jpg"),
+        "label": "KOMMUNALKA INTERIOR / 2015 / NOT A PERIOD PHOTOGRAPH",
+        "credit": "Alexey Komarov / Wikimedia Commons",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:A_cat_in_communal_flat_in_Saint_Petersburg-2.jpg",
+        "original_url": COMMONS_FILE + "A_cat_in_communal_flat_in_Saint_Petersburg-2.jpg",
+        "period_status": "Cat inside a Saint Petersburg communal flat, photographed in 2015",
+        "context_class": "Kommunalka — modern interior",
+    },
+    "dorogomilovo": {
+        "path": str(ASSETS / "dorogomilovo_housing_1958.jpg"),
+        "label": "HOUSING CONTEXT / DOROGOMILOVO, MOSCOW / 1958",
+        "credit": HAMMOND_CREDIT,
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Hammond_Slides_Moscow_169._Dorogomilovo.jpg",
+        "original_url": COMMONS_FILE + "Hammond_Slides_Moscow_169._Dorogomilovo.jpg",
+        "period_status": "Old Dorogomilovo buildings and construction photographed in 1958; housing context, not a kommunalka interior",
+        "context_class": "Housing context — not a kommunalka",
     },
     "leninsky": {
         "path": str(ASSETS / "leninsky_prospekt.jpg"),
-        "label": "LENINSKY PROSPECT / MOSCOW / 1958",
-        "credit": "Thomas Taylor Hammond / University of Virginia CREEES",
+        "label": "HOUSING CONTEXT / LENINSKY PROSPECT, MOSCOW / 1958",
+        "credit": HAMMOND_CREDIT,
         "license": "CC BY-SA 4.0",
         "url": "https://commons.wikimedia.org/wiki/File:Hammond_Slides_Moscow_181._Leninsky_Prospect.jpg",
-        "period_status": "Historical housing context; buildings identified as completed in 1956",
+        "original_url": COMMONS_FILE + "Hammond_Slides_Moscow_181._Leninsky_Prospect.jpg",
+        "period_status": "Leninsky Prospect construction in 1958; source identifies buildings completed in 1956",
+        "context_class": "Housing context — not a kommunalka",
+    },
+    "central_asia_housing": {
+        "path": str(ASSETS / "central_asia_housing_1964.jpg"),
+        "label": "HOUSING CONTEXT / SOVIET CENTRAL ASIA / 1964",
+        "credit": HAMMOND_CREDIT,
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Hammond_Slides_Central_Asia_Unlabeled_42.jpg",
+        "original_url": COMMONS_FILE + "Hammond_Slides_Central_Asia_Unlabeled_42.jpg",
+        "period_status": "Soviet housing in Central Asia in 1964; exact location and people are unidentified in the source",
+        "context_class": "Housing context — not a kommunalka",
+    },
+    "vilnius_reconstruction": {
+        "path": str(ASSETS / "vilnius_flat_reconstruction.jpg"),
+        "label": "MUSEUM RECONSTRUCTION / 1960s FLAT / NOT A KOMMUNALKA",
+        "credit": "Хомелка / Wikimedia Commons",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Vilnius_Energy_and_Technology_Museum_48.JPG",
+        "original_url": COMMONS_FILE + "Vilnius_Energy_and_Technology_Museum_48.JPG",
+        "period_status": "Museum reconstruction of a typical 1960s Soviet prefabricated apartment, photographed in Vilnius in 2013; not a kommunalka",
+        "context_class": "Museum reconstruction — not a kommunalka",
+    },
+    "new_arbat": {
+        "path": str(ASSETS / "new_arbat_housing_1972.jpg"),
+        "label": "HOUSING CONTEXT / NEW ARBAT, MOSCOW / 1972",
+        "credit": HAMMOND_CREDIT,
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Hammond_Slides_Moscow_26.jpg",
+        "original_url": COMMONS_FILE + "Hammond_Slides_Moscow_26.jpg",
+        "period_status": "Aerial view along New Arbat from the Ukraina Hotel in 1972; housing context only",
+        "context_class": "Housing context — not a kommunalka",
+    },
+    "kiev_construction": {
+        "path": str(ASSETS / "kiev_construction_1975.jpg"),
+        "label": "HOUSING CONTEXT / KIEV / 1975",
+        "credit": HAMMOND_CREDIT,
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Hammond_Slides_Kiev_03.jpg",
+        "original_url": COMMONS_FILE + "Hammond_Slides_Kiev_03.jpg",
+        "period_status": "Street view of a construction zone in Kiev in 1975; housing context only",
+        "context_class": "Housing context — not a kommunalka",
+    },
+    "worker_family": {
+        "path": str(ASSETS / "worker_family_standard_flat_1976.jpg"),
+        "label": "STANDARD APARTMENT / KIEV / 1976 / NOT A KOMMUNALKA",
+        "credit": "Boris Kavashkin / RIA Novosti archive, image #77629",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:RIAN_archive_77629_Worker%27s_family.jpg",
+        "original_url": COMMONS_FILE + "RIAN_archive_77629_Worker%27s_family.jpg",
+        "period_status": "Worker's family in a standard apartment in Kiev in 1976; separate-flat context, not an identified kommunalka",
+        "context_class": "Standard apartment — not a kommunalka",
     },
 }
 
@@ -185,11 +300,14 @@ def textured_canvas() -> np.ndarray:
 class PilotRenderer:
     def __init__(self, timeline: list[dict]):
         self.timeline = timeline
-        self.photos = {key: cv2.imread(row["path"]) for key, row in SOURCES.items()}
-        missing = [key for key, image in self.photos.items() if image is None]
-        if missing:
-            raise RuntimeError(f"Missing source images: {missing}")
-        self.large_photos = {key: self._photo_plate(image) for key, image in self.photos.items()}
+        # Build plates one at a time: retaining fifteen 8–10K originals would
+        # waste more than a gigabyte without improving the rendered picture.
+        self.large_photos: dict[str, np.ndarray] = {}
+        for key, row in SOURCES.items():
+            image = cv2.imread(row["path"])
+            if image is None:
+                raise RuntimeError(f"Missing or unreadable source image: {key} / {row['path']}")
+            self.large_photos[key] = self._photo_plate(image)
         self.base_cache: dict[int, np.ndarray] = {}
         self.overlay_cache: dict[int, np.ndarray] = {}
         self.subtitle_cache: dict[int, np.ndarray] = {}
@@ -428,12 +546,77 @@ def write_wav(path: Path, samples: np.ndarray) -> None:
         handle.writeframes(pcm.tobytes())
 
 
+def asset_variety_audit(rows: list[dict]) -> dict:
+    """Fail the build if this pilot recycles a photograph or a duplicate file."""
+    photographic = [row for row in rows if row["treatment"] in {"image", "chapter"}]
+    anchors = [row["anchor"] for row in photographic]
+    counts = Counter(anchors)
+    repeated = {key: count for key, count in counts.items() if count != 1}
+    if repeated:
+        raise AssertionError(f"Photographs may appear only once in this pilot: {repeated}")
+    if len(photographic) != 15 or len(rows) - len(photographic) != 5:
+        raise AssertionError(
+            f"Expected 15 single-use photographs plus 5 graphics; got {len(photographic)} and {len(rows) - len(photographic)}"
+        )
+    if set(anchors) != set(SOURCES):
+        raise AssertionError(f"Content/source mismatch: unused={set(SOURCES) - set(anchors)}, unknown={set(anchors) - set(SOURCES)}")
+
+    assets = []
+    hashes = {}
+    for anchor in anchors:
+        path = Path(SOURCES[anchor]["path"])
+        if not path.is_file():
+            raise AssertionError(f"Missing source asset: {anchor} / {path}")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest in hashes:
+            raise AssertionError(f"Different anchors contain the same photograph: {anchor} and {hashes[digest]}")
+        hashes[digest] = anchor
+        assets.append({"anchor": anchor, "file": path.name, "sha256": digest})
+    return {
+        "photographic_passages": len(photographic),
+        "unique_photographs": len(counts),
+        "original_graphics": len(rows) - len(photographic),
+        "no_repeated_photograph": True,
+        "unique_file_hashes": len(hashes),
+        "usage_order": anchors,
+        "source_assets": assets,
+    }
+
+
+def write_asset_contact_sheet(out_dir: Path) -> Path:
+    """Create a review sheet of the actual full-resolution files before editing."""
+    cell_w, cell_h, columns = 640, 285, 3
+    rows_n = math.ceil(len(SOURCES) / columns)
+    sheet = Image.new("RGB", (cell_w * columns, cell_h * rows_n), (14, 14, 14))
+    draw = ImageDraw.Draw(sheet)
+    for index, (key, source) in enumerate(SOURCES.items()):
+        pixels = cv2.imread(source["path"])
+        if pixels is None:
+            raise RuntimeError(f"Cannot review missing source: {key}")
+        ih, iw = pixels.shape[:2]
+        scale = min(620 / iw, 220 / ih)
+        thumb = cv2.resize(pixels, (max(1, int(iw * scale)), max(1, int(ih * scale))), interpolation=cv2.INTER_AREA)
+        x, y = (index % columns) * cell_w, (index // columns) * cell_h
+        px = x + (cell_w - thumb.shape[1]) // 2
+        py = y + (220 - thumb.shape[0]) // 2
+        rgb = cv2.cvtColor(thumb, cv2.COLOR_BGR2RGB)
+        sheet.paste(Image.fromarray(rgb), (px, py))
+        draw.text((x + 10, y + 226), f"{index + 1:02d} / {key}", font=font(FONT_BOLD, 18), fill=IVORY)
+        draw.text((x + 10, y + 251), source["context_class"], font=font(FONT_MONO, 12), fill=YELLOW)
+        draw.text((x + 10, y + 269), source["license"], font=font(FONT_MONO, 11), fill=MUTED)
+    output = out_dir / "ASSET_contact_sheet_15_single_use.jpg"
+    sheet.save(output, quality=92)
+    return output
+
+
 def validate_content(content: dict) -> None:
     rows = content["segments"]
     assert content.get("target_duration_seconds") == 120.0
     assert 18 <= len(rows) <= 24
     assert {row["chapter"] for row in rows} == {0, 1, 2}
     assert sum(row.get("chapter_title") is not None for row in rows) == 2
+    narration_digest = hashlib.sha256("\n".join(row["text"] for row in rows).encode()).hexdigest()
+    assert narration_digest == NARRATION_SHA256, "The approved narration text changed unexpectedly"
     for row in rows:
         assert 5 <= len(row["text"].split()) <= 24, row["text"]
         assert row["treatment"] in {"image", "chapter", "plan", "card", "compare", "timeline"}
@@ -442,7 +625,11 @@ def validate_content(content: dict) -> None:
         assert "amazon" not in joined and "book" not in joined and "midroll" not in joined
         if row["treatment"] in {"image", "chapter"}:
             assert row["anchor"] in SOURCES
-    print(f"Content QA: {len(rows)} measured phrases, {sum(len(r['text'].split()) for r in rows)} words, 2 chapters, no promotion")
+    variety = asset_variety_audit(rows)
+    print(
+        f"Content QA: {len(rows)} measured phrases, {sum(len(r['text'].split()) for r in rows)} words, "
+        f"2 chapters, {variety['unique_photographs']} single-use photographs, 5 graphics, no promotion"
+    )
 
 
 def prepare_audio(content: dict, work: Path) -> tuple[list[dict], float, Path, dict]:
@@ -676,17 +863,28 @@ def main() -> int:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for stale_sheet in args.output_dir.glob("QA_contact_sheet_*.jpg"):
         stale_sheet.unlink()
+    variety = asset_variety_audit(content["segments"])
+    asset_sheet = write_asset_contact_sheet(args.output_dir)
     timeline, total_dur, mix_path, conformance = prepare_audio(content, args.work_dir)
     print(f"[PILOT TIMELINE] {total_dur:.3f}s | {len(timeline)} phrases | {sum(len(r['text'].split()) for r in timeline)} words", flush=True)
+    edit_durations = [row["scene_end"] - row["scene_start"] for row in timeline]
     plan = {
-        "system": "NAPOLEON reference-style pilot",
+        "system": "NAPOLEON reference-style pilot — 15 single-use photographs",
         "preview_only": True,
         "published": False,
         "scheduled": False,
         "duration_seconds": total_dur,
         "runtime_conformance": conformance,
         "chapters": 2,
-        "anchor_policy": "Hold coherent imagery; advance meaning with measured 3–7 second micro-edits",
+        "anchor_policy": "Fifteen photographs appear once each; five original explanatory graphics; measured narration-linked micro-edits",
+        "micro_edit_duration_seconds": {
+            "minimum": min(edit_durations),
+            "median": statistics.median(edit_durations),
+            "maximum": max(edit_durations),
+        },
+        "narration_text_sha256": NARRATION_SHA256,
+        "asset_variety": variety,
+        "asset_contact_sheet": asset_sheet.name,
         "source_film_ratio": 0.0,
         "source_film_note": "No exact relevant source film was licence-verified; no unrelated footage was inserted to meet a quota.",
         "promotion": "none",
@@ -703,10 +901,17 @@ def main() -> int:
     report = qa_video(output, total_dur, args.work_dir, args.output_dir)
     report["target_duration_seconds"] = 120.0
     report["runtime_conformance"] = conformance
+    report["asset_variety"] = variety
+    report["asset_contact_sheet"] = asset_sheet.name
+    report["checks"]["no_repeated_photograph"] = variety["no_repeated_photograph"]
+    report["checks"]["15_single_use_photographs_plus_5_graphics"] = (
+        variety["unique_photographs"] == 15 and variety["original_graphics"] == 5
+    )
     report["narration"] = {
         "phrases": len(timeline),
         "words": sum(len(row["text"].split()) for row in timeline),
         "voice": content["voice"],
+        "text_sha256": NARRATION_SHA256,
         "timing": "Each phrase decoded to PCM; audio, caption and micro-edit share the same measured timeline",
     }
     report["source_film_ratio"] = 0.0

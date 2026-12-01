@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/reference_style_pilot.yml"
       - "previews/napoleon_reference_style_pilot/build_pilot.py"
+      - "previews/napoleon_reference_style_pilot/download_assets.py"
       - "previews/napoleon_reference_style_pilot/pilot_content.json"
 
 permissions:
@@ -37,7 +38,10 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
-      - name: Validate fixed preview content
+      - name: Acquire verified original photographs
+        run: python previews/napoleon_reference_style_pilot/download_assets.py
+
+      - name: Validate fixed preview content and single-use assets
         run: python previews/napoleon_reference_style_pilot/build_pilot.py --validate-only
 
       - name: Render narration, picture and five-second QA
@@ -65,6 +69,10 @@ jobs:
           assert report['book_midroll'] is False
           assert abs(report['duration_seconds'] - 120.0) < 0.10
           assert report['checks']['runtime_exactly_120_seconds_within_0_1s'] is True
+          assert report['checks']['no_repeated_photograph'] is True
+          assert report['checks']['15_single_use_photographs_plus_5_graphics'] is True
+          assert report['asset_variety']['unique_photographs'] == 15
+          assert report['asset_variety']['unique_file_hashes'] == 15
           assert report['qa'] == 'technical_pass_visual_review_pending'
           print('Preview-only guard and technical QA passed; visual review remains pending.')
           PY
@@ -77,6 +85,7 @@ jobs:
           path: |
             previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_2min_1080p.mp4
             previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot.srt
+            previews/napoleon_reference_style_pilot/ASSET_contact_sheet_15_single_use.jpg
             previews/napoleon_reference_style_pilot/QA_contact_sheet_*.jpg
             previews/napoleon_reference_style_pilot/visual_plan.json
             previews/napoleon_reference_style_pilot/qa_report.json
@@ -109,6 +118,7 @@ jobs:
             previews/napoleon_reference_style_pilot/QA_contact_sheet_03.jpg
           git add -f \
             previews/napoleon_reference_style_pilot/build_pilot.py \
+            previews/napoleon_reference_style_pilot/download_assets.py \
             previews/napoleon_reference_style_pilot/pilot_content.json \
             previews/napoleon_reference_style_pilot/SOURCES.md \
             previews/napoleon_reference_style_pilot/assets/*.jpg \

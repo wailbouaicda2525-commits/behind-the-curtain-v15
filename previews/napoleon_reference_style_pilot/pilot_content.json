@@ -1,30 +1,178 @@
 {
-  "title": "Inside the Kommunalka — Exact Two-Minute Reference-Style Pilot",
+  "title": "Inside the Kommunalka — Exact Two-Minute Pilot / 15 Single-Use Photographs",
   "subject": "What Daily Life Was Really Like Inside a Soviet Communal Apartment",
   "target_duration_seconds": 120.0,
   "voice": "en-GB-RyanNeural",
   "voice_rate": "+4%",
   "voice_pitch": "-2Hz",
   "segments": [
-    {"chapter": 0, "text": "One front door. Several doorbells. And behind them, families who were not related.", "anchor": "corridor", "treatment": "image", "headline": "ONE FRONT DOOR", "subline": "SEVERAL FAMILIES"},
-    {"chapter": 0, "text": "In a Soviet communal apartment, the room where a family slept could be private.", "anchor": "room", "treatment": "image", "headline": "PRIVATE", "subline": "THE FAMILY'S ROOM"},
-    {"chapter": 0, "text": "This was the kommunalka: one apartment divided into private rooms and shared kitchens, toilets and corridors.", "anchor": "plan_shared", "treatment": "plan", "headline": "KOMMUNALKA", "subline": "PRIVATE ROOMS / SHARED SPACE"},
-    {"chapter": 0, "text": "For millions of city residents, it was not unusual. It was home.", "anchor": "room", "treatment": "image", "headline": "IT WAS HOME", "subline": "ORDINARY SOVIET LIFE"},
-    {"chapter": 1, "chapter_title": "THE ROOM AND THE CORRIDOR", "text": "The system expanded rapidly after the 1917 revolution, when large apartments were divided among multiple households.", "anchor": "room", "treatment": "chapter", "headline": "AFTER 1917", "subline": "LARGE FLATS / MULTIPLE HOUSEHOLDS"},
-    {"chapter": 1, "text": "A grand pre-revolutionary flat could become separate rooms connected by one common corridor.", "anchor": "corridor", "treatment": "image", "headline": "ONE COMMON CORRIDOR", "subline": "SEPARATE ROOMS BEYOND EACH DOOR"},
-    {"chapter": 1, "text": "Sleeping, eating, studying and caring for children could all happen in the same space.", "anchor": "stove", "treatment": "image", "headline": "SLEEP / EAT / STUDY", "subline": "MANY ROUTINES / ONE SPACE"},
-    {"chapter": 1, "text": "Beyond the room, daily life required negotiation.", "anchor": "corridor", "treatment": "image", "headline": "BEYOND THE DOOR", "subline": "DAILY LIFE BECAME SHARED"},
-    {"chapter": 1, "text": "Cooking meant sharing stoves, sinks, shelves and storage.", "anchor": "plan_kitchen", "treatment": "plan", "headline": "COOKING", "subline": "STOVE + SINK + SHELVES + STORAGE"},
-    {"chapter": 1, "text": "There was no single experience of the kommunalka.", "anchor": "memory", "treatment": "card", "headline": "NO SINGLE EXPERIENCE", "subline": "THE SAME ARRANGEMENT / DIFFERENT MEMORIES", "details": ["NEIGHBOURLY HELP", "FRIENDSHIP", "NOISE", "DISPUTES"]},
-    {"chapter": 1, "text": "But privacy ended at the bedroom door, while ordinary life continued in common.", "anchor": "corridor", "treatment": "image", "headline": "PRIVACY ENDED HERE", "subline": "ORDINARY LIFE CONTINUED IN COMMON"},
-    {"chapter": 2, "chapter_title": "THE PROMISE OF A SEPARATE FLAT", "text": "After the Second World War, the pressure on urban housing became even more severe.", "anchor": "housing", "treatment": "chapter", "headline": "AFTER 1945", "subline": "THE PRESSURE ON URBAN HOUSING"},
-    {"chapter": 2, "text": "Then, after Stalin's death in 1953, a vast housing campaign changed the promise.", "anchor": "leninsky", "treatment": "image", "headline": "AFTER 1953", "subline": "A NEW MASS-HOUSING PROMISE"},
-    {"chapter": 2, "text": "Under Nikita Khrushchev, standardized apartment blocks were built at extraordinary speed.", "anchor": "leninsky", "treatment": "image", "headline": "KHRUSHCHEV", "subline": "STANDARDIZED BLOCKS / MASS CONSTRUCTION"},
-    {"chapter": 2, "text": "Their purpose was not luxury. It was to give more families a self-contained home.", "anchor": "housing", "treatment": "image", "headline": "NOT LUXURY", "subline": "A SELF-CONTAINED HOME"},
-    {"chapter": 2, "text": "Their own kitchen. Their own toilet.", "anchor": "compare", "treatment": "compare", "headline": "THEIR OWN", "subline": "KITCHEN + TOILET"},
-    {"chapter": 2, "text": "And a front door they did not share with several other households.", "anchor": "compare", "treatment": "compare", "headline": "A DIFFERENT FRONT DOOR", "subline": "ONE HOUSEHOLD / ONE SELF-CONTAINED FLAT"},
-    {"chapter": 2, "text": "But the communal apartment did not vanish when the first new blocks appeared.", "anchor": "housing", "treatment": "image", "headline": "NOT OVERNIGHT", "subline": "NEW BLOCKS / OLD COMMUNAL FLATS"},
-    {"chapter": 2, "text": "So the history is not a simple before-and-after. It is a long overlap.", "anchor": "corridor", "treatment": "image", "headline": "THE LONG OVERLAP", "subline": "NOT A SIMPLE BEFORE + AFTER"},
-    {"chapter": 2, "text": "And generations learned that a private room was not the same thing as a private home.", "anchor": "room", "treatment": "image", "headline": "A PRIVATE ROOM", "subline": "WAS NOT THE SAME THING AS A PRIVATE HOME"}
+    {
+      "chapter": 0,
+      "text": "One front door. Several doorbells. And behind them, families who were not related.",
+      "anchor": "corridor",
+      "treatment": "image",
+      "headline": "ONE FRONT DOOR",
+      "subline": "SEVERAL FAMILIES"
+    },
+    {
+      "chapter": 0,
+      "text": "In a Soviet communal apartment, the room where a family slept could be private.",
+      "anchor": "room",
+      "treatment": "image",
+      "headline": "PRIVATE",
+      "subline": "THE FAMILY'S ROOM"
+    },
+    {
+      "chapter": 0,
+      "text": "This was the kommunalka: one apartment divided into private rooms and shared kitchens, toilets and corridors.",
+      "anchor": "plan_shared",
+      "treatment": "plan",
+      "headline": "KOMMUNALKA",
+      "subline": "PRIVATE ROOMS / SHARED SPACE"
+    },
+    {
+      "chapter": 0,
+      "text": "For millions of city residents, it was not unusual. It was home.",
+      "anchor": "cat_window",
+      "treatment": "image",
+      "headline": "IT WAS HOME",
+      "subline": "ORDINARY SOVIET LIFE"
+    },
+    {
+      "chapter": 1,
+      "chapter_title": "THE ROOM AND THE CORRIDOR",
+      "text": "The system expanded rapidly after the 1917 revolution, when large apartments were divided among multiple households.",
+      "anchor": "syro_stairs",
+      "treatment": "chapter",
+      "headline": "AFTER 1917",
+      "subline": "LARGE FLATS / MULTIPLE HOUSEHOLDS"
+    },
+    {
+      "chapter": 1,
+      "text": "A grand pre-revolutionary flat could become separate rooms connected by one common corridor.",
+      "anchor": "salamatinykh",
+      "treatment": "image",
+      "headline": "ONE COMMON CORRIDOR",
+      "subline": "SEPARATE ROOMS BEYOND EACH DOOR"
+    },
+    {
+      "chapter": 1,
+      "text": "Sleeping, eating, studying and caring for children could all happen in the same space.",
+      "anchor": "dorm_group",
+      "treatment": "image",
+      "headline": "SLEEP / EAT / STUDY",
+      "subline": "MANY ROUTINES / ONE SPACE"
+    },
+    {
+      "chapter": 1,
+      "text": "Beyond the room, daily life required negotiation.",
+      "anchor": "dorm_work",
+      "treatment": "image",
+      "headline": "BEYOND THE DOOR",
+      "subline": "DAILY LIFE BECAME SHARED"
+    },
+    {
+      "chapter": 1,
+      "text": "Cooking meant sharing stoves, sinks, shelves and storage.",
+      "anchor": "plan_kitchen",
+      "treatment": "plan",
+      "headline": "COOKING",
+      "subline": "STOVE + SINK + SHELVES + STORAGE"
+    },
+    {
+      "chapter": 1,
+      "text": "There was no single experience of the kommunalka.",
+      "anchor": "memory",
+      "treatment": "card",
+      "headline": "NO SINGLE EXPERIENCE",
+      "subline": "THE SAME ARRANGEMENT / DIFFERENT MEMORIES",
+      "details": [
+        "NEIGHBOURLY HELP",
+        "FRIENDSHIP",
+        "NOISE",
+        "DISPUTES"
+      ]
+    },
+    {
+      "chapter": 1,
+      "text": "But privacy ended at the bedroom door, while ordinary life continued in common.",
+      "anchor": "cat_room",
+      "treatment": "image",
+      "headline": "PRIVACY ENDED HERE",
+      "subline": "ORDINARY LIFE CONTINUED IN COMMON"
+    },
+    {
+      "chapter": 2,
+      "chapter_title": "THE PROMISE OF A SEPARATE FLAT",
+      "text": "After the Second World War, the pressure on urban housing became even more severe.",
+      "anchor": "dorogomilovo",
+      "treatment": "chapter",
+      "headline": "AFTER 1945",
+      "subline": "THE PRESSURE ON URBAN HOUSING"
+    },
+    {
+      "chapter": 2,
+      "text": "Then, after Stalin's death in 1953, a vast housing campaign changed the promise.",
+      "anchor": "leninsky",
+      "treatment": "image",
+      "headline": "AFTER 1953",
+      "subline": "A NEW MASS-HOUSING PROMISE"
+    },
+    {
+      "chapter": 2,
+      "text": "Under Nikita Khrushchev, standardized apartment blocks were built at extraordinary speed.",
+      "anchor": "central_asia_housing",
+      "treatment": "image",
+      "headline": "KHRUSHCHEV",
+      "subline": "STANDARDIZED BLOCKS / MASS CONSTRUCTION"
+    },
+    {
+      "chapter": 2,
+      "text": "Their purpose was not luxury. It was to give more families a self-contained home.",
+      "anchor": "vilnius_reconstruction",
+      "treatment": "image",
+      "headline": "NOT LUXURY",
+      "subline": "A SELF-CONTAINED HOME"
+    },
+    {
+      "chapter": 2,
+      "text": "Their own kitchen. Their own toilet.",
+      "anchor": "compare",
+      "treatment": "compare",
+      "headline": "THEIR OWN",
+      "subline": "KITCHEN + TOILET"
+    },
+    {
+      "chapter": 2,
+      "text": "And a front door they did not share with several other households.",
+      "anchor": "compare",
+      "treatment": "compare",
+      "headline": "A DIFFERENT FRONT DOOR",
+      "subline": "ONE HOUSEHOLD / ONE SELF-CONTAINED FLAT"
+    },
+    {
+      "chapter": 2,
+      "text": "But the communal apartment did not vanish when the first new blocks appeared.",
+      "anchor": "new_arbat",
+      "treatment": "image",
+      "headline": "NOT OVERNIGHT",
+      "subline": "NEW BLOCKS / OLD COMMUNAL FLATS"
+    },
+    {
+      "chapter": 2,
+      "text": "So the history is not a simple before-and-after. It is a long overlap.",
+      "anchor": "kiev_construction",
+      "treatment": "image",
+      "headline": "THE LONG OVERLAP",
+      "subline": "NOT A SIMPLE BEFORE + AFTER"
+    },
+    {
+      "chapter": 2,
+      "text": "And generations learned that a private room was not the same thing as a private home.",
+      "anchor": "worker_family",
+      "treatment": "image",
+      "headline": "A PRIVATE ROOM",
+      "subline": "WAS NOT THE SAME THING AS A PRIVATE HOME"
+    }
   ]
 }
