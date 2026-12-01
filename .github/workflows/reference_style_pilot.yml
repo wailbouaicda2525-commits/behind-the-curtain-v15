@@ -39,7 +39,10 @@ jobs:
           python -m pip install -r requirements.txt
 
       - name: Acquire verified original photographs
-        run: python previews/napoleon_reference_style_pilot/download_assets.py
+        run: |
+          set -o pipefail
+          python previews/napoleon_reference_style_pilot/download_assets.py \
+            2>&1 | tee previews/napoleon_reference_style_pilot/asset_download.log
 
       - name: Validate fixed preview content and single-use assets
         run: python previews/napoleon_reference_style_pilot/build_pilot.py --validate-only
@@ -89,6 +92,7 @@ jobs:
             previews/napoleon_reference_style_pilot/QA_contact_sheet_*.jpg
             previews/napoleon_reference_style_pilot/visual_plan.json
             previews/napoleon_reference_style_pilot/qa_report.json
+            previews/napoleon_reference_style_pilot/asset_download.log
             previews/napoleon_reference_style_pilot/build.log
           retention-days: 14
           if-no-files-found: error
@@ -99,7 +103,11 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f previews/napoleon_reference_style_pilot/build.log
+          for diagnostic in asset_download.log build.log; do
+            if test -f "previews/napoleon_reference_style_pilot/${diagnostic}"; then
+              git add -f "previews/napoleon_reference_style_pilot/${diagnostic}"
+            fi
+          done
           if git diff --cached --quiet; then
             exit 0
           fi
