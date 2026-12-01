@@ -62,11 +62,34 @@ jobs:
           request = Request(url, headers={'User-Agent': 'NAPOLEON-Reference-Visual-Audit/1.0'})
           with urlopen(request, timeout=90) as response:
               info = json.load(response)
+          local_request = Request(url + '?local=true', headers={'User-Agent': 'NAPOLEON-Reference-Visual-Audit/1.0'})
+          with urlopen(local_request, timeout=90) as response:
+              local_info = json.load(response)
           if info.get('videoId') != video_id:
               raise RuntimeError('Invidious returned the wrong reference video')
           formats = info.get('adaptiveFormats') or []
+          local_formats = local_info.get('adaptiveFormats') or []
           if not any(str(row.get('itag')) == '136' for row in formats):
               raise RuntimeError('The original 720p AVC reference stream is unavailable')
+          def select(rows, itag):
+              return next(row for row in rows if str(row.get('itag')) == str(itag))['url']
+          def save_url(name, value):
+              Path(f'/tmp/reference_visual_audit/{name}.url').write_text(value)
+          save_url('direct_progressive', select(info['formatStreams'], 18))
+          save_url('local_progressive', select(local_info['formatStreams'], 18))
+          save_url('direct_video', select(formats, 136))
+          save_url('direct_audio', select(formats, 140))
+          save_url('local_video', select(local_formats, 136))
+          save_url('local_audio', select(local_formats, 140))
+          from urllib.parse import urlsplit, urlunsplit
+          for kind in ('progressive', 'video', 'audio'):
+              proxied = Path(f'/tmp/reference_visual_audit/local_{kind}.url').read_text()
+              parsed = urlsplit(proxied)
+              from urllib.parse import parse_qs
+              issuer = parse_qs(parsed.query).get('issuer', [''])[0]
+              if not issuer:
+                  raise RuntimeError('Missing Invidious companion issuer')
+              save_url(f'companion_{kind}', urlunsplit(parsed._replace(netloc=issuer)))
           Path('/tmp/reference_visual_audit/invidious.info.json').write_text(json.dumps(info))
           published = info.get('published')
           mapped = {
@@ -88,22 +111,40 @@ jobs:
           Path('/tmp/reference_visual_audit/source.info.json').write_text(json.dumps(mapped))
           print(json.dumps({'reference': mapped['title'], 'duration': mapped['duration'], 'source': 'Invidious 720p proxy'}))
           PY
-          if ! (
-            curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 900 \
-              --output /tmp/reference_visual_audit/reference_video.mp4 \
-              "${INVIDIOUS_BASE}/latest_version?id=${VIDEO_ID}&itag=136&local=true" &&
-            curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 900 \
-              --output /tmp/reference_visual_audit/reference_audio.m4a \
-              "${INVIDIOUS_BASE}/latest_version?id=${VIDEO_ID}&itag=140&local=true" &&
+          fetch_stream() {
+            local label="$1"
+            local url_file="$2"
+            local output="$3"
+            echo "Trying reference stream route: ${label}"
+            curl --fail --location --retry 1 --retry-all-errors --connect-timeout 20 --max-time 900 \
+              --user-agent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36' \
+              --referer 'https://www.youtube.com/' \
+              --output "$output" "$(cat "/tmp/reference_visual_audit/${url_file}.url")"
+          }
+          mux_streams() {
+            local prefix="$1"
+            fetch_stream "${prefix} 720p video" "${prefix}_video" /tmp/reference_visual_audit/reference_video.mp4 &&
+            fetch_stream "${prefix} audio" "${prefix}_audio" /tmp/reference_visual_audit/reference_audio.m4a &&
             ffmpeg -hide_banner -loglevel error \
               -i /tmp/reference_visual_audit/reference_video.mp4 \
               -i /tmp/reference_visual_audit/reference_audio.m4a \
               -c copy -y /tmp/reference_visual_audit/source.mp4
-          ); then
-            echo "720p proxy failed; using the original progressive 360p reference stream"
-            curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 900 \
-              --output /tmp/reference_visual_audit/source.mp4 \
-              "${INVIDIOUS_BASE}/latest_version?id=${VIDEO_ID}&itag=18&local=true"
+          }
+          if fetch_stream 'direct progressive' direct_progressive /tmp/reference_visual_audit/source.mp4; then
+            echo "Direct progressive stream succeeded"
+          elif fetch_stream 'Invidious local progressive' local_progressive /tmp/reference_visual_audit/source.mp4; then
+            echo "Invidious local progressive stream succeeded"
+          elif fetch_stream 'companion progressive' companion_progressive /tmp/reference_visual_audit/source.mp4; then
+            echo "Companion progressive stream succeeded"
+          elif mux_streams direct; then
+            echo "Direct 720p streams succeeded"
+          elif mux_streams local; then
+            echo "Invidious local 720p streams succeeded"
+          elif mux_streams companion; then
+            echo "Companion 720p streams succeeded"
+          else
+            echo "Every original-stream route failed" >&2
+            exit 1
           fi
           test -s /tmp/reference_visual_audit/source.mp4
           ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -show_entries format=duration /tmp/reference_visual_audit/source.mp4

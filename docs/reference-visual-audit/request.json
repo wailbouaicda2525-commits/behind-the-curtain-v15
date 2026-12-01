@@ -3,7 +3,7 @@
   "video_url": "https://www.youtube.com/watch?v=3LcZVcXQDxk",
   "interval_seconds": 5,
   "expected_duration_seconds": 1303,
-  "attempt": 4,
+  "attempt": 5,
   "requested_by": "Arena user",
   "purpose": "Chronological visual analysis of the exact Warnoctis reference; not a production publication run"
 }
