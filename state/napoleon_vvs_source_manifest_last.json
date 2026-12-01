@@ -1,0 +1,85 @@
+{
+  "production_system": "NAPOLEON VVS",
+  "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
+  "event_id": "btc:east_berlin",
+  "topic": "East Berlin",
+  "format": "story",
+  "fact_sources": [
+    "https://en.wikipedia.org/wiki/East_Berlin"
+  ],
+  "archival_images": [
+    {
+      "path": "/tmp/napoleon_vvs_us-0030/scout/images/arch_01.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Flag_of_East_Berlin_%281956%E2%80%931990%29.svg/1280px-Flag_of_East_Berlin_%281956%E2%80%931990%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 1280,
+      "height": 768
+    },
+    {
+      "path": "/tmp/napoleon_vvs_us-0030/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Allied_occupation_in_Berlin_%281945-1990%29.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1509,
+      "height": 1196
+    },
+    {
+      "path": "/tmp/napoleon_vvs_us-0030/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Berlin_Wilhelmstrasse.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1600,
+      "height": 1200
+    },
+    {
+      "path": "/tmp/napoleon_vvs_us-0030/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Berlinermauer.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1200,
+      "height": 913
+    },
+    {
+      "path": "/tmp/napoleon_vvs_us-0030/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Bundesarchiv_Bild_183-41736-0005%2C_Berlin%2C_Bodemuseum%2C_Monbijoubr%C3%BCcke.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 778,
+      "height": 632
+    }
+  ],
+  "ai_generated_visuals": false,
+  "custom_miniature": false,
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "aspect_ratio": "9:16"
+  },
+  "story_discovery": "curated sourced event/operation/place catalog",
+  "story_first": true,
+  "person_led": false,
+  "platforms": [
+    "tiktok",
+    "facebook_reels"
+  ],
+  "opening": "story begins at frame 0 with exact-story moving archival film; no miniature is rendered",
+  "moving_archive_required": true,
+  "archival_videos": [
+    {
+      "path": "/tmp/napoleon_vvs_us-0030/archive_video_try_3/v20_wikimedia_exact_FileBerlinDocumentaryweb_c01.mp4",
+      "source": "wikimedia_exact",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Berlin_Documentary.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 78.6,
+      "source_duration_sec": 1571.9940000000001,
+      "tag": "Berlin Documentary.webm [distinct cut 1/2 @ 78.6s]",
+      "is_archival": true,
+      "exact_story": true
+    }
+  ],
+  "output_qa": {
+    "duration_seconds": 72.0,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "frames": 2160,
+    "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
+    "custom_miniature": false,
+    "exact_archival_video_count": 1,
+    "moving_archive_seconds": 8.5,
+    "first_frame_mode": "exact-story moving archival film",
+    "first_frame_pixel_sha256": "2917d529a6e7d964f54b123e0f12572031cf7c20988deb622e892161a9fefa82",
+    "narration_starts_at_seconds": 0.0,
+    "thumbnail_offset_ms": null
+  }
+}
