@@ -2,13 +2,31 @@
   "system": "V41",
   "format": "NAPOLEON 16:9",
   "channel": "Behind The Curtain",
-  "subject": "East Berlin",
-  "duration_seconds": 1248.042,
+  "subject": "Communal apartment",
+  "duration_seconds": 1029.0,
+  "duration_policy_minutes": [
+    12,
+    60
+  ],
   "chapters": 7,
   "resolution": "1920x1080",
   "fps": 24,
   "archive_first": true,
+  "art_direction": "NAPOLEON_PREMIUM_EDITORIAL",
+  "narration_driven_visuals": true,
+  "visual_beats": 81,
+  "source_film_beats": 12,
+  "source_film_target_ratio": 0.3,
+  "visual_beat_policy_seconds": [
+    10,
+    15
+  ],
+  "dynamic_commons_visuals_enabled": true,
   "synchronized_english_captions": true,
+  "sound_profile": "napoleon_premium",
+  "thumbnail_style": "unique_ai_cinematic_key_art",
+  "ai_thumbnail_required": true,
+  "inside_video_ai_reconstruction": false,
   "v2_treatment_used": false,
   "qa": "pass"
 }
