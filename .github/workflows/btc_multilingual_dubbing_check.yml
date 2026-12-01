@@ -23,4 +23,14 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
       - name: Run offline SEO, subtitle, timing and dubbed-MP4 checks (no publication)
-        run: python tools/test_seo_dubbing_offline.py
+        run: |
+          set -o pipefail
+          python tools/test_seo_dubbing_offline.py 2>&1 | tee /tmp/btc-dub-check.log | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Preserve diagnostic output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: btc-dub-check-${{ github.run_id }}
+          path: /tmp/btc-dub-check.log
+          if-no-files-found: warn
+          retention-days: 7
