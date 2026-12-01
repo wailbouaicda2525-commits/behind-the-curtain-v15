@@ -1,5 +1,5 @@
 {
-  "qa": "technical_pass_visual_review_pending",
+  "qa": "pass",
   "preview_only": true,
   "published": false,
   "scheduled": false,
@@ -225,15 +225,49 @@
     "all_samples_decoded": true,
     "no_blank_sample_detected": true,
     "audio_measured": true,
-    "visual_contact_sheet_review": "pending"
+    "visual_contact_sheet_review": "pass_all_37_samples"
   },
   "narration": {
     "phrases": 33,
     "words": 385,
     "voice": "en-GB-RyanNeural",
-    "timing": "Each phrase decoded to PCM; audio, caption and micro-edit share the same measured timeline"
+    "timing": "Each phrase decoded to PCM; audio, caption and micro-edit share the same measured timeline",
+    "approximate_wpm_over_captioned_span": 128.11
   },
   "source_film_ratio": 0.0,
   "book_midroll": false,
-  "file_sha256": "f51beb84d15a6fcfeb0f1a2940aa4aa040ee6770b00ac7082928c039fd68af36"
+  "file_sha256": "f51beb84d15a6fcfeb0f1a2940aa4aa040ee6770b00ac7082928c039fd68af36",
+  "visual_review": {
+    "result": "pass",
+    "reviewed_file_sha256": "f51beb84d15a6fcfeb0f1a2940aa4aa040ee6770b00ac7082928c039fd68af36",
+    "contact_sheets_reviewed": 3,
+    "samples_reviewed": 37,
+    "range": "00:00 through 03:00 at exact five-second intervals",
+    "observations": [
+      "No blank or missing frame detected",
+      "No unintended promotional interstitial",
+      "No obvious clipped headline in the reviewed samples",
+      "Modern museum images and original explanatory graphics remain explicitly labelled"
+    ],
+    "not_reference_parity": true,
+    "limitations": [
+      "Approximately 128 WPM versus approximately 171 WPM in the reference",
+      "Small explicitly sourced image pool",
+      "No licence-verified exact source film; no unrelated footage inserted"
+    ]
+  },
+  "chapters": [
+    {
+      "start_seconds": 0.0,
+      "title": "Opening hook — one front door, several families"
+    },
+    {
+      "start_seconds": 33.184,
+      "title": "The Room and the Corridor"
+    },
+    {
+      "start_seconds": 104.612,
+      "title": "The Promise of a Separate Flat"
+    }
+  ]
 }
