@@ -1,0 +1,239 @@
+{
+  "qa": "technical_pass_visual_review_pending",
+  "preview_only": true,
+  "published": false,
+  "scheduled": false,
+  "duration_seconds": 181.708,
+  "video": {
+    "index": 0,
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 1920,
+    "height": 1080,
+    "r_frame_rate": "24/1"
+  },
+  "audio_stream": {
+    "index": 1,
+    "codec_name": "aac",
+    "codec_type": "audio",
+    "sample_rate": "48000",
+    "channels": 2,
+    "r_frame_rate": "0/0"
+  },
+  "audio_loudness": {
+    "integrated_lufs": -15.6,
+    "loudness_range_lu": 3.4,
+    "true_peak_dbfs": -6.2
+  },
+  "capture_interval_seconds": 5,
+  "decoded_sample_count": 37,
+  "contact_sheets": [
+    "QA_contact_sheet_01.jpg",
+    "QA_contact_sheet_02.jpg",
+    "QA_contact_sheet_03.jpg"
+  ],
+  "frame_statistics": [
+    {
+      "time": 0.0,
+      "mean_luma": 37.83,
+      "std_luma": 31.96
+    },
+    {
+      "time": 5.0,
+      "mean_luma": 41.62,
+      "std_luma": 40.68
+    },
+    {
+      "time": 10.0,
+      "mean_luma": 39.88,
+      "std_luma": 55.45
+    },
+    {
+      "time": 15.0,
+      "mean_luma": 34.05,
+      "std_luma": 36.97
+    },
+    {
+      "time": 20.0,
+      "mean_luma": 33.5,
+      "std_luma": 35.77
+    },
+    {
+      "time": 25.0,
+      "mean_luma": 34.49,
+      "std_luma": 38.5
+    },
+    {
+      "time": 30.0,
+      "mean_luma": 40.51,
+      "std_luma": 56.28
+    },
+    {
+      "time": 35.0,
+      "mean_luma": 27.03,
+      "std_luma": 45.73
+    },
+    {
+      "time": 40.0,
+      "mean_luma": 28.29,
+      "std_luma": 45.96
+    },
+    {
+      "time": 45.0,
+      "mean_luma": 41.88,
+      "std_luma": 43.92
+    },
+    {
+      "time": 50.0,
+      "mean_luma": 42.05,
+      "std_luma": 57.6
+    },
+    {
+      "time": 55.0,
+      "mean_luma": 50.52,
+      "std_luma": 52.18
+    },
+    {
+      "time": 60.0,
+      "mean_luma": 41.49,
+      "std_luma": 40.78
+    },
+    {
+      "time": 65.0,
+      "mean_luma": 34.3,
+      "std_luma": 36.84
+    },
+    {
+      "time": 70.0,
+      "mean_luma": 35.22,
+      "std_luma": 39.0
+    },
+    {
+      "time": 75.0,
+      "mean_luma": 41.69,
+      "std_luma": 43.27
+    },
+    {
+      "time": 80.0,
+      "mean_luma": 78.15,
+      "std_luma": 82.12
+    },
+    {
+      "time": 85.0,
+      "mean_luma": 79.15,
+      "std_luma": 82.71
+    },
+    {
+      "time": 90.0,
+      "mean_luma": 78.83,
+      "std_luma": 82.49
+    },
+    {
+      "time": 95.0,
+      "mean_luma": 79.93,
+      "std_luma": 83.04
+    },
+    {
+      "time": 100.0,
+      "mean_luma": 41.25,
+      "std_luma": 42.53
+    },
+    {
+      "time": 105.0,
+      "mean_luma": 62.39,
+      "std_luma": 45.73
+    },
+    {
+      "time": 110.0,
+      "mean_luma": 64.73,
+      "std_luma": 45.7
+    },
+    {
+      "time": 115.0,
+      "mean_luma": 108.14,
+      "std_luma": 66.79
+    },
+    {
+      "time": 120.0,
+      "mean_luma": 111.81,
+      "std_luma": 67.79
+    },
+    {
+      "time": 125.0,
+      "mean_luma": 110.24,
+      "std_luma": 69.32
+    },
+    {
+      "time": 130.0,
+      "mean_luma": 105.49,
+      "std_luma": 64.53
+    },
+    {
+      "time": 135.0,
+      "mean_luma": 31.82,
+      "std_luma": 34.57
+    },
+    {
+      "time": 140.0,
+      "mean_luma": 33.59,
+      "std_luma": 38.62
+    },
+    {
+      "time": 145.0,
+      "mean_luma": 40.47,
+      "std_luma": 56.64
+    },
+    {
+      "time": 150.0,
+      "mean_luma": 105.96,
+      "std_luma": 64.91
+    },
+    {
+      "time": 155.0,
+      "mean_luma": 18.09,
+      "std_luma": 28.94
+    },
+    {
+      "time": 160.0,
+      "mean_luma": 17.36,
+      "std_luma": 26.54
+    },
+    {
+      "time": 165.0,
+      "mean_luma": 40.51,
+      "std_luma": 41.15
+    },
+    {
+      "time": 170.0,
+      "mean_luma": 31.88,
+      "std_luma": 32.98
+    },
+    {
+      "time": 175.0,
+      "mean_luma": 33.33,
+      "std_luma": 37.93
+    },
+    {
+      "time": 180.0,
+      "mean_luma": 42.36,
+      "std_luma": 57.91
+    }
+  ],
+  "checks": {
+    "runtime_2_to_4_minutes": true,
+    "1080p_24fps": true,
+    "all_samples_decoded": true,
+    "no_blank_sample_detected": true,
+    "audio_measured": true,
+    "visual_contact_sheet_review": "pending"
+  },
+  "narration": {
+    "phrases": 33,
+    "words": 385,
+    "voice": "en-GB-RyanNeural",
+    "timing": "Each phrase decoded to PCM; audio, caption and micro-edit share the same measured timeline"
+  },
+  "source_film_ratio": 0.0,
+  "book_midroll": false,
+  "file_sha256": "f51beb84d15a6fcfeb0f1a2940aa4aa040ee6770b00ac7082928c039fd68af36"
+}
