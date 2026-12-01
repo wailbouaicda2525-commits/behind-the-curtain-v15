@@ -41,10 +41,27 @@ jobs:
         id: slot
         env:
           SCHEDULE_EXPR: ${{ github.event.schedule }}
-        run: python3 napoleon_channel2_schedule.py
+        run: python3 napoleon_channel2_schedule.py   # manual dispatch -> next anchor
+
+      - name: Require the second TikTok channel id (fail closed, skip cleanly)
+        id: channel
+        if: steps.slot.outputs.run == 'true'
+        env:
+          CHANNEL2_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_ID }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          if [ -z "$CHANNEL2_ID" ] || [ -z "$BUFFER_API_KEY" ]; then
+            echo "::warning title=CHANNEL 2 NOT CONFIGURED::Add the repository secrets BUFFER_BTC_TIKTOK_CHANNEL_2_ID (and BUFFER_API_KEY). Nothing was generated or published."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "## TikTok channel 2 — skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Add **BUFFER_BTC_TIKTOK_CHANNEL_2_ID** (Buffer id of the 2nd TikTok channel: Settings → Secrets and variables → Actions)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+          echo "[CHANNEL 2] second TikTok channel id present."
 
       - name: Announce second-channel slot
-        if: steps.slot.outputs.run == 'true'
+        if: steps.slot.outputs.run == 'true' && steps.channel.outputs.configured == 'true'
         run: |
           echo "::notice title=NAPOLEON VVS · TIKTOK CHANNEL 2::${{ steps.slot.outputs.slot }} — random publish ${{ steps.slot.outputs.target_utc }} (${{ steps.slot.outputs.target_eastern }})"
           {
@@ -59,7 +76,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Block a duplicate local-day slot
-        if: steps.slot.outputs.run == 'true'
+        if: steps.slot.outputs.run == 'true' && steps.channel.outputs.configured == 'true'
         env:
           SOCIAL_SLOT: ${{ steps.slot.outputs.slot }}
           PRODUCTION_LOCAL_DATE: ${{ steps.slot.outputs.local_date }}
@@ -89,21 +106,21 @@ jobs:
           PY
 
       - name: Set up Python 3.11
-        if: steps.slot.outputs.run == 'true'
+        if: steps.slot.outputs.run == 'true' && steps.channel.outputs.configured == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: pip
 
       - name: Install NAPOLEON VVS runtime
-        if: steps.slot.outputs.run == 'true'
+        if: steps.slot.outputs.run == 'true' && steps.channel.outputs.configured == 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
           pip install --disable-pip-version-check -r requirements.txt
 
       - name: Generate one new story that neither channel has used
-        if: steps.slot.outputs.run == 'true'
+        if: steps.slot.outputs.run == 'true' && steps.channel.outputs.configured == 'true'
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -123,7 +140,7 @@ jobs:
             --plan-out "$work/plan.json"
 
       - name: Wait until the random publish minute
-        if: steps.slot.outputs.run == 'true'
+        if: steps.slot.outputs.run == 'true' && steps.channel.outputs.configured == 'true'
         env:
           TARGET_UTC: ${{ steps.slot.outputs.target_utc }}
         shell: python3 {0}
@@ -139,7 +156,7 @@ jobs:
               time.sleep(delay)
 
       - name: Publish the story to the second TikTok channel only
-        if: steps.slot.outputs.run == 'true'
+        if: steps.slot.outputs.run == 'true' && steps.channel.outputs.configured == 'true'
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_BTC_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_ID }}
@@ -169,20 +186,20 @@ jobs:
           cp "$work/SOURCE_MANIFEST.json" state/napoleon_vvs_ch2_source_manifest_last.json
 
       - name: Persist channel-2 history and evidence
-        if: always() && steps.slot.outputs.run == 'true'
+        if: always() && steps.slot.outputs.run == 'true' && steps.channel.outputs.configured == 'true'
         run: |
           git config user.name 'NAPOLEON VVS Channel 2 Bot'
           git config user.email 'bot@behindthecurtain.local'
-          git add state/napoleon_vvs_history_ch2.json
-          [[ -f state/napoleon_vvs_ch2_receipt.json ]] && git add state/napoleon_vvs_ch2_receipt.json || true
-          [[ -f state/napoleon_vvs_ch2_source_manifest_last.json ]] && git add state/napoleon_vvs_ch2_source_manifest_last.json || true
+          for f in state/napoleon_vvs_history_ch2.json state/napoleon_vvs_ch2_receipt.json state/napoleon_vvs_ch2_source_manifest_last.json; do
+            [[ -f "$f" ]] && git add "$f" || true
+          done
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore(napoleon-vvs): persist channel-2 story [skip ci]'
           git pull --rebase origin main
           git push origin HEAD:main
 
       - name: Upload channel-2 production evidence
-        if: always() && steps.slot.outputs.run == 'true'
+        if: always() && steps.slot.outputs.run == 'true' && steps.channel.outputs.configured == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: napoleon-vvs-ch2-${{ steps.slot.outputs.local_date }}-${{ steps.slot.outputs.slot }}-${{ github.run_id }}

@@ -236,7 +236,18 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     # TikTok-only one-frame clean cover (frame 0 at 0.00 s = 1/30 s, thumbnailOffset = 0 ms).
     # The master story itself stays miniature-free; Facebook receives it untouched.
     oneframe_enabled = oneframe_cover_authorized()
-    tiktok_video, thumbnail_offset_ms, oneframe_report = build_tiktok_asset(item, video, oneframe_enabled)
+    oneframe_error = None
+    try:
+        tiktok_video, thumbnail_offset_ms, oneframe_report = build_tiktok_asset(item, video, oneframe_enabled)
+    except Exception as exc:
+        # Never lose the story slot over the cover: fall back to the master story without
+        # thumbnail metadata, say it loudly, and keep the trace in history + receipt.
+        print(f"::error title=ONE-FRAME COVER NOT APPLIED::{str(exc)[:300]}", flush=True)
+        print(f"[NAPOLEON TIKTOK COVER] FAILED -> publishing the master story without cover: {exc}", flush=True)
+        oneframe_error = str(exc)[:500]
+        tiktok_video, thumbnail_offset_ms, oneframe_report = video, None, None
+        oneframe_enabled = False
+    row_oneframe_requested = oneframe_cover_authorized()
     print(
         f"[NAPOLEON TIKTOK COVER] oneframe={oneframe_enabled} asset={tiktok_video.name} "
         f"thumbnail_offset_ms={thumbnail_offset_ms}", flush=True,
@@ -269,6 +280,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         "social_slot": os.environ.get("SOCIAL_SLOT", "").strip(),
         "accepted_at_utc": now.isoformat(),
         "tiktok_oneframe_cover": oneframe_enabled,
+        "tiktok_oneframe_cover_error": oneframe_error,
         "thumbnail_offset_ms": thumbnail_offset_ms,
     }
     if oneframe_report:
@@ -318,6 +330,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         "character_profile": False,
         "custom_miniature": False,
         "tiktok_oneframe_cover": oneframe_enabled,
+        "tiktok_oneframe_cover_requested": row_oneframe_requested,
+        "tiktok_oneframe_cover_error": oneframe_error,
         "tiktok_cover": ({
             "style": "Sunny Day clean cover: real image + thin frame + big name only",
             "cover_frames": oneframe_report.get("cover_frames"),

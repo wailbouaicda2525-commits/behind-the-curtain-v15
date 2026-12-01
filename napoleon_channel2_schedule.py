@@ -80,17 +80,30 @@ def recent_minutes(history: list[dict]) -> set[str]:
     return {stamp.strftime("%H:%M") for stamp in stamps[:RECENT_MINUTES_REMEMBERED]}
 
 
+def next_anchor_expression(now: dt.datetime) -> str:
+    """For manual dispatches (no cron): the slot whose build anchor comes up next."""
+    upcoming = []
+    for expression, slot in SLOTS.items():
+        anchor = now.replace(hour=slot.anchor_hour_utc, minute=0, second=0, microsecond=0)
+        if anchor <= now:
+            anchor += dt.timedelta(days=1)
+        upcoming.append((anchor, expression))
+    return min(upcoming)[1]
+
+
 def resolve_slot(schedule_expression: str, now_utc: dt.datetime | None = None,
                  history: list[dict] | None = None, rng: random.Random | None = None) -> dict:
     """Resolve one GitHub cron expression to the next anchor + a fresh random publish minute."""
-    if schedule_expression not in SLOTS:
-        raise ValueError(f"Unknown NAPOLEON channel-2 schedule expression: {schedule_expression!r}")
-    slot = SLOTS[schedule_expression]
     now = now_utc or dt.datetime.now(UTC)
     if now.tzinfo is None:
         now = now.replace(tzinfo=UTC)
     else:
         now = now.astimezone(UTC)
+    if not str(schedule_expression or "").strip():
+        schedule_expression = next_anchor_expression(now)
+    if schedule_expression not in SLOTS:
+        raise ValueError(f"Unknown NAPOLEON channel-2 schedule expression: {schedule_expression!r}")
+    slot = SLOTS[schedule_expression]
 
     candidates = [
         dt.datetime.combine(

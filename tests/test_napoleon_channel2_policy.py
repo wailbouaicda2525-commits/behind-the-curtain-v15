@@ -64,6 +64,15 @@ class Channel2ScheduleTests(unittest.TestCase):
         self.assertNotEqual(second["utc_minute"], collision)
         self.assertEqual(second["slot"], first["slot"])
 
+    def test_manual_dispatch_without_cron_takes_the_next_anchor(self):
+        now = dt.datetime(2026, 12, 2, 9, 30, tzinfo=UTC)          # between the 07:00 and 11:00 anchors
+        self.assertEqual(ch2.next_anchor_expression(now), "0 11 * * *")
+        result = ch2.resolve_slot("", now, rng=random.Random(5))
+        self.assertEqual(result["slot"], "us-morning")
+        anchor = dt.datetime.fromisoformat(result["anchor_utc"].replace("Z", "+00:00"))
+        self.assertGreater(anchor, now)
+        self.assertEqual(ch2.next_anchor_expression(dt.datetime(2026, 12, 2, 11, 0, tzinfo=UTC)), "0 15 * * *")
+
     def test_unknown_expression_and_dates_before_go_live(self):
         with self.assertRaises(ValueError):
             ch2.resolve_slot("15 16 * * *", dt.datetime(2026, 12, 2, tzinfo=UTC))
@@ -238,6 +247,11 @@ class Channel2WorkflowPolicyTests(unittest.TestCase):
         self.assertNotIn("FB_PAGE_ID", workflow)
         self.assertNotIn("upload_fb_reel", workflow)
         self.assertNotIn("*COVER*", workflow)
+        # nothing is generated or published until the second channel id secret exists
+        self.assertIn("id: channel", workflow)
+        self.assertIn("BUFFER_BTC_TIKTOK_CHANNEL_2_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_ID }}", workflow)
+        self.assertEqual(workflow.count("steps.channel.outputs.configured == 'true'"), 9)
+        self.assertIn("workflow_dispatch", workflow)
         # the primary channel never reuses a channel-2 story either
         vvs = VVS_WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("--exclude-history state/napoleon_vvs_history_ch2.json", vvs)
@@ -248,6 +262,7 @@ class Channel2WorkflowPolicyTests(unittest.TestCase):
         publisher = (ROOT / "v41_napoleon_story_publish.py").read_text(encoding="utf-8")
         self.assertIn('CHANNEL2_APPROVAL = "OWNER-APPROVED-SECOND-TIKTOK-CHANNEL-2026-12-01"', publisher)
         self.assertIn('"skipped_second_tiktok_channel"', publisher)
+        self.assertIn("ONE-FRAME COVER NOT APPLIED", publisher)   # cover failure never loses the slot
 
 
 if __name__ == "__main__":
