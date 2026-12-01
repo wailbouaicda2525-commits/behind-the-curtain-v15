@@ -130,10 +130,10 @@ jobs:
               -i /tmp/reference_visual_audit/reference_audio.m4a \
               -c copy -y /tmp/reference_visual_audit/source.mp4
           }
-          if fetch_stream 'direct progressive' direct_progressive /tmp/reference_visual_audit/source.mp4; then
-            echo "Direct progressive stream succeeded"
-          elif fetch_stream 'Invidious local progressive' local_progressive /tmp/reference_visual_audit/source.mp4; then
+          if fetch_stream 'Invidious local progressive' local_progressive /tmp/reference_visual_audit/source.mp4; then
             echo "Invidious local progressive stream succeeded"
+          elif fetch_stream 'direct progressive' direct_progressive /tmp/reference_visual_audit/source.mp4; then
+            echo "Direct progressive stream succeeded"
           elif fetch_stream 'companion progressive' companion_progressive /tmp/reference_visual_audit/source.mp4; then
             echo "Companion progressive stream succeeded"
           elif mux_streams direct; then
@@ -153,6 +153,16 @@ jobs:
             --output "$OUT" \
             --video-id "$VIDEO_ID" \
             --interval "$INTERVAL"
+          curl --fail --location --retry 3 --connect-timeout 20 --max-time 120 \
+            --output "$OUT/reference_en.vtt" \
+            "${INVIDIOUS_BASE}/api/v1/captions/${VIDEO_ID}?label=English+%28auto-generated%29"
+          ffmpeg -hide_banner -nostats -i /tmp/reference_visual_audit/source.mp4 \
+            -map 0:a:0 -af ebur128=peak=true -f null - 2> "$OUT/audio_ebur128.log"
+          python docs/reference-visual-audit/analyze_reference.py \
+            --vtt "$OUT/reference_en.vtt" \
+            --audio-log "$OUT/audio_ebur128.log" \
+            --visual-metrics "$OUT/audit_metrics.json" \
+            --output "$OUT"
           python - <<'PY'
           import json
           import os
