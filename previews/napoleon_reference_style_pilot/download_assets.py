@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Acquire the verified original uploads for the single-use pilot photographs.
+"""Acquire the verified pilot photographs from Wikimedia Commons.
 
-The sandbox used for editing cannot reliably reach upload.wikimedia.org, while
-the preview-only GitHub runner can. Every URL and its context disclosure live
-in build_pilot.py / SOURCES.md. No search thumbnail is accepted as an asset.
+Original uploads are throttled hard (HTTP 429), and Wikimedia's guidance for
+automated clients is to use the standard thumbnail sizes listed in
+https://w.wiki/GHai. The renderer's photo plate is 2200 px wide, so a 2560 px
+thumbnail is still downscaled — it is not an upscaled web-search image.
+
+Every anchor, credit, licence and context disclosure lives in build_pilot.py
+and SOURCES.md. Full-resolution dimensions are recorded from the imageinfo API
+so the run log documents exactly what the original is.
 """
 from __future__ import annotations
 
@@ -16,45 +21,95 @@ import requests
 
 from build_pilot import SOURCES
 
+API = "https://commons.wikimedia.org/w/api.php"
+THUMB_WIDTH = 2560
+USER_AGENT = (
+    "KommunalkaReferencePilot/2.0 "
+    "(educational preview-only video; source verification and attribution) "
+    "python-requests"
+)
+PAUSE_SECONDS = 3
+BACKOFF_SECONDS = (15, 30, 60)
+
+
+def commons_file_title(url: str) -> str:
+    """Turn a Commons description URL into the File: title used by the API."""
+    name = requests.utils.unquote(url.rsplit("/", 1)[-1])
+    return name if name.startswith("File:") else "File:" + name
+
+
+def fetch(session: requests.Session, params: dict) -> requests.Response:
+    last = None
+    for attempt, pause in enumerate((0, *BACKOFF_SECONDS), start=1):
+        if pause:
+            time.sleep(pause)
+        try:
+            response = session.get(API, params=params, timeout=(20, 120))
+            if response.status_code == 429:
+                retry_after = int(response.headers.get("Retry-After") or 0)
+                print(f"  throttled (429, attempt {attempt}); waiting {max(retry_after, pause or 10)}s", flush=True)
+                time.sleep(max(retry_after, pause or 10))
+                continue
+            response.raise_for_status()
+            return response
+        except Exception as exc:  # retried; recorded if every attempt fails
+            last = exc
+            print(f"  request failed (attempt {attempt}): {exc}", flush=True)
+    raise RuntimeError(f"Wikimedia API rejected every attempt: {params.get('titles')}") from last
+
 
 def main() -> None:
     session = requests.Session()
-    session.headers["User-Agent"] = "KommunalkaReferencePilot/2.0 (educational preview source acquisition)"
+    session.headers["User-Agent"] = USER_AGENT
     for index, (anchor, source) in enumerate(SOURCES.items(), 1):
-        url = source["original_url"]
+        title = commons_file_title(source["url"])
         destination = Path(source["path"])
         destination.parent.mkdir(parents=True, exist_ok=True)
-        error = None
-        for attempt in range(1, 4):
-            try:
-                response = session.get(url, timeout=(20, 120), allow_redirects=True)
-                response.raise_for_status()
-                content_type = response.headers.get("Content-Type", "")
-                if not content_type.startswith("image/"):
-                    raise RuntimeError(f"Expected an image, got {content_type}: {response.url}")
-                with Image.open(BytesIO(response.content)) as image:
-                    image.verify()
-                with Image.open(BytesIO(response.content)) as image:
-                    width, height = image.size
-                    image_format = image.format
-                if min(width, height) < 600:
-                    raise RuntimeError(f"Refusing low-resolution source: {width}x{height}")
-                temporary = destination.with_suffix(destination.suffix + ".download")
-                temporary.write_bytes(response.content)
-                temporary.replace(destination)
-                print(
-                    f"[{index:02d}/{len(SOURCES)}] {anchor}: {width}x{height} "
-                    f"{image_format}, {len(response.content):,} bytes <- {response.url}",
-                    flush=True,
-                )
-                break
-            except Exception as exc:  # retry transient Wikimedia failures with diagnostics
-                error = exc
-                print(f"Attempt {attempt}/3 failed for {anchor}: {exc}", flush=True)
-                if attempt < 3:
-                    time.sleep(attempt * 3)
-        else:
-            raise RuntimeError(f"Could not acquire original for {anchor}: {url}") from error
+        response = fetch(
+            session,
+            {
+                "action": "query",
+                "format": "json",
+                "formatversion": "2",
+                "prop": "imageinfo",
+                "iiprop": "url|size|mime|extmetadata",
+                "iiurlwidth": str(THUMB_WIDTH),
+                "titles": title,
+            },
+        )
+        pages = response.json()["query"]["pages"]
+        page = pages[0]
+        if page.get("missing") or "imageinfo" not in page:
+            raise RuntimeError(f"No Commons imageinfo for {title}")
+        info = page["imageinfo"][0]
+        meta = info.get("extmetadata", {})
+        licence = meta.get("LicenseShortName", {}).get("value", "unverified")
+        artist = meta.get("Artist", {}).get("value", "unverified")
+        thumb_url = info.get("thumburl")
+        if not thumb_url:
+            raise RuntimeError(f"Commons returned no {THUMB_WIDTH}px thumbnail for {title}")
+
+        image_response = session.get(thumb_url, timeout=(20, 180))
+        image_response.raise_for_status()
+        content = image_response.content
+        with Image.open(BytesIO(content)) as image:
+            image.verify()
+        with Image.open(BytesIO(content)) as image:
+            width, height = image.size
+            image_format = image.format
+        if width < THUMB_WIDTH * 0.9:
+            raise RuntimeError(f"Thumbnail is smaller than requested: {width}x{height}")
+        temporary = destination.with_suffix(destination.suffix + ".download")
+        temporary.write_bytes(content)
+        temporary.replace(destination)
+        print(
+            f"[{index:02d}/{len(SOURCES)}] {anchor}: plate source {width}x{height} {image_format}, "
+            f"{len(content):,} bytes | original {info['width']}x{info['height']} {info['mime']} | "
+            f"licence {licence} | artist {requests.utils.unquote(artist)[:90]}",
+            flush=True,
+        )
+        if index < len(SOURCES):
+            time.sleep(PAUSE_SECONDS)
 
 
 if __name__ == "__main__":
