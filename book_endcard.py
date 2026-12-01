@@ -1,20 +1,9 @@
 #!/usr/bin/env python3
-"""The owner's book, ONCE at the very end of every story, as a short narrated clip.
+"""Book promotion exclusively at the end of Facebook and YouTube stories.
 
-Owner, 2026-12-01: "add my book, only shown at the end so they buy it" (https://www.amazon.com/dp/B0HT8718HT) and
-"No — no buy link on TikTok, only on Facebook and YouTube; also add a short clip at the end of the video saying
-that a book exists and can be bought."
-
-So each story gets TWO endings, both after the last story frame, both a slow-zoom clip of the real cover of
-THE DECLASSIFIED VAULT on the stream's paper with the narrator's voice:
-
-* TikTok copy        — the card says THE BOOK / AVAILABLE NOW, **no address, no "Amazon"**; the caption has no link.
-* Facebook + YouTube — the card says AVAILABLE ON AMAZON + ``amazon.com/dp/B0HT8718HT``; the descriptions end
-                       with the clickable link (``book_footer``).
-
-The story itself is untouched (frame-0 cover trick, footage, narration).  ``verify_endcard`` proves each
-copy: same canvas / fps, exactly ``seconds`` more frames, the card only after the last story frame, frame 0
-unchanged, audio to the end, and the voice present in the tail (or silence when the TTS is down).
+Owner correction 2026-12-01: remove the book entirely from TikTok. TikTok gets
+only the original story (plus its one-frame story cover); no book clip or audio.
+Facebook and YouTube retain the narrated book ending and the buy link.
 """
 from __future__ import annotations
 
@@ -41,11 +30,8 @@ BOOK_SUBTITLE = ("25 SECRET COLD WAR, CIA & KGB FILES", "86 FULL-COLOR PAGES  �
 BOOK_COVER = ROOT / "assets" / "book1_cover.png"
 MIN_ENDCARD_SECONDS = 4.0
 ENDCARD_NAME = "book_endcard.png"
-ENDCARD_NO_LINK_NAME = "book_endcard_tiktok_no_link.png"
 # The narrator's own voice (same edge-tts voice / rate / pitch as the story) says the book exists.
 NARRATOR_VOICE = ("en-GB-RyanNeural", "+8%", "-2Hz")
-VOICE_LINE_TIKTOK = ("This story is one of twenty-five secret files in our book, The Declassified Vault. "
-                     "It is available now.")
 VOICE_LINE_LINKED = ("This story is one of twenty-five secret files in our book, The Declassified Vault. "
                      "Available now on Amazon. The link is in the description.")
 ZOOM = 0.06                                            # slow push-in on the cover, so the card reads as a clip
@@ -67,7 +53,7 @@ def _tracked(draw: ImageDraw.ImageDraw, cx: int, y: int, text: str, font: ImageF
 
 
 def render_endcard(out_path: Path | str, with_url: bool = True, cover_path: Path | str = BOOK_COVER) -> dict[str, Any]:
-    """1080x1920 end card in the stream's identity.  ``with_url=False`` (TikTok): no address, no 'Amazon'."""
+    """1080x1920 book end card in the stream's identity."""
     out_path = Path(out_path)
     canvas = _paper(CANVAS_W, CANVAS_H, seed=11)
     draw = ImageDraw.Draw(canvas)
@@ -309,7 +295,7 @@ def verify_endcard(video_in: Path | str, video_out: Path | str, endcard_png: Pat
 
 def _book_clip(video: Path, work_dir: Path, tag: str, with_url: bool, line: str) -> dict[str, Any]:
     """Render the card, speak the line (best effort), append, verify.  Raises when the clip itself cannot be built."""
-    card = render_endcard(work_dir / (ENDCARD_NAME if with_url else ENDCARD_NO_LINK_NAME), with_url=with_url)
+    card = render_endcard(work_dir / ENDCARD_NAME, with_url=with_url)
     voice_path, voice_seconds, voice_error = None, 0.0, None
     try:
         mp3 = synthesize_voice(line, work_dir / f"book_line_{tag}.mp3")
@@ -331,19 +317,17 @@ def _book_clip(video: Path, work_dir: Path, tag: str, with_url: bool, line: str)
 
 
 def prepare_book_endcards(video: Path | str, work_dir: Path | str, media_qa: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Both endings of one story: ``tiktok`` (no link) and ``facebook_youtube`` (with the address), plus the media QA
-    of the longer master.  Raises when neither clip can be built."""
+    """Build the Facebook/YouTube ending only. TikTok must use the original story."""
     from tiktok_oneframe_cover import probe_video
 
     video, work_dir = Path(video), Path(work_dir)
-    tiktok = _book_clip(video, work_dir, "tiktok", with_url=False, line=VOICE_LINE_TIKTOK)
     linked = _book_clip(video, work_dir, "fb_yt", with_url=True, line=VOICE_LINE_LINKED)
     probe = probe_video(linked["video"])
     qa = dict(media_qa or {})
     qa.update({"duration_seconds": round(float(probe["duration"]), 3), "frames": int(probe["frames"]), "fps": float(probe["fps"]),
                "width": int(probe["width"]), "height": int(probe["height"])})
-    return {"status": "appended", "tiktok": tiktok, "facebook_youtube": linked, "media_qa": qa,
-            "seconds": {"tiktok": tiktok["seconds"], "facebook_youtube": linked["seconds"]}}
+    return {"status": "appended", "tiktok": {"status": "not_shown"}, "facebook_youtube": linked, "media_qa": qa,
+            "seconds": {"facebook_youtube": linked["seconds"]}}
 
 
 def endcard_summary(prepared: dict[str, Any] | None) -> dict[str, Any]:
@@ -351,13 +335,13 @@ def endcard_summary(prepared: dict[str, Any] | None) -> dict[str, Any]:
     if not prepared:
         return {"status": "disabled"}
     summary = {"status": prepared.get("status"), "asin": BOOK_ASIN, "book": BOOK_TITLE}
-    for key in ("tiktok", "facebook_youtube"):
-        clip = prepared.get(key) or {}
-        summary[key] = {"seconds": clip.get("seconds"), "voice": clip.get("voice"), "with_url": clip.get("with_url"),
-                        "voice_error": clip.get("voice_error")}
+    summary["tiktok"] = {"status": "not_shown"}
+    clip = prepared.get("facebook_youtube") or {}
+    summary["facebook_youtube"] = {"seconds": clip.get("seconds"), "voice": clip.get("voice"),
+                                    "with_url": clip.get("with_url"), "voice_error": clip.get("voice_error")}
     return summary
 
 
 __all__ = ["BOOK_ASIN", "BOOK_URL", "BOOK_URL_SHORT", "BOOK_TITLE", "MIN_ENDCARD_SECONDS", "ENDCARD_NAME",
-           "ENDCARD_NO_LINK_NAME", "VOICE_LINE_TIKTOK", "VOICE_LINE_LINKED", "book_footer", "render_endcard",
+           "VOICE_LINE_LINKED", "book_footer", "render_endcard",
            "synthesize_voice", "voice_wav", "append_endcard", "verify_endcard", "prepare_book_endcards", "endcard_summary"]

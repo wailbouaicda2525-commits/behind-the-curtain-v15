@@ -5,9 +5,8 @@ name: NAPOLEON VVS — Endless Pulse (one story every 4–5 h, 24/7, TikTok + Fa
 # with its platform's official specs (platform_specs.py) — and the 16:9 long-form is disabled.
 # Owner policy (2026-12-01, later): the generated cover keeps its method (paper / red / hairline frame /
 # big Cinzel name) and may now use an AI-generated period photograph as its image (cover_ai_image.py).
-# Owner policy (2026-12-01, later): the owner's book (THE DECLASSIFIED VAULT) is shown ONCE at the very end
-# of every story as a short narrated clip (book_endcard.py) — NO buy link on TikTok; the address and the
-# buy line only on Facebook Reels + YouTube Shorts.
+# Owner correction (2026-12-01): no book on TikTok at all. Facebook Reels and YouTube Shorts retain
+# the narrated book clip at the end, with the buy link.
 # The clock is interval-based only: target = last publication + 240 min + deterministic
 # pseudo-random 0..60 min (napoleon_pulse_schedule.py).  This pulse fires every 30 min and
 # exits in seconds unless the target is within BUILD_LEAD (25 min) or already passed.
@@ -129,7 +128,7 @@ jobs:
           # AI images inside the generated cover (owner 2026-12-01: "add AI, keep the method").
           V41_NAPOLEON_COVER_AI_IMAGES_ENABLED: '1'
           V41_NAPOLEON_COVER_AI_IMAGES_APPROVAL_TOKEN: 'OWNER-APPROVED-COVER-AI-IMAGES-KEEP-STYLE-2026-12-01'
-          # The owner's book, ONCE at the very end of every story as a narrated clip (owner 2026-12-01: "add my book, only at the end").
+          # The owner's book at the end on Facebook / YouTube only; no book on TikTok.
           V41_NAPOLEON_BOOK_ENDCARD_ENABLED: '1'
           V41_NAPOLEON_BOOK_ENDCARD_APPROVAL_TOKEN: 'OWNER-APPROVED-BOOK-ENDCARD-END-ONLY-2026-12-01'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

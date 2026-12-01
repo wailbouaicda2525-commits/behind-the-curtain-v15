@@ -1,5 +1,4 @@
-"""The owner's book, ONCE at the very end of every story as a narrated clip — no buy link on TikTok, the link only
-on Facebook / YouTube (owner, 2026-12-01; https://www.amazon.com/dp/B0HT8718HT)."""
+"""The book appears only at the end on Facebook and YouTube, never on TikTok."""
 from __future__ import annotations
 
 import json
@@ -44,7 +43,7 @@ def _master(path: Path, seconds: float = 4.0) -> Path:
 
 
 class EndcardRenderTests(unittest.TestCase):
-    def test_two_cards_stream_identity_real_cover_and_the_address_only_where_allowed(self):
+    def test_card_has_stream_identity_real_cover_and_buy_address(self):
         with tempfile.TemporaryDirectory() as tmp:
             linked = be.render_endcard(Path(tmp) / "linked.png", with_url=True)
             plain = be.render_endcard(Path(tmp) / "plain.png", with_url=False)
@@ -55,7 +54,7 @@ class EndcardRenderTests(unittest.TestCase):
                 self.assertEqual(Path(card["cover"]), ROOT / "assets" / "book1_cover.png")
             self.assertEqual(linked["url"], "https://www.amazon.com/dp/B0HT8718HT")
             self.assertEqual(linked["button"], "AVAILABLE ON AMAZON")
-            self.assertIsNone(plain["url"])                                               # TikTok: no address, no "Amazon"
+            self.assertIsNone(plain["url"])                                               # alternate rendering
             self.assertEqual(plain["button"], "AVAILABLE NOW")
             self.assertIsNone(plain["url_bottom"])
             self.assertNotEqual(Path(linked["endcard_path"]).read_bytes(), Path(plain["endcard_path"]).read_bytes())
@@ -74,10 +73,6 @@ class EndcardRenderTests(unittest.TestCase):
             self.assertLessEqual(right, 1080)
             self.assertLess(bottom, linked["url_bottom"] - 100)
             self.assertLessEqual(plain["book_box"][3] + 300, tof.GRID_SAFE_BOTTOM)
-            # the narrator says the book exists; the TikTok line never names Amazon or an address
-            self.assertIn("book", be.VOICE_LINE_TIKTOK.lower())
-            self.assertNotIn("amazon", be.VOICE_LINE_TIKTOK.lower())
-            self.assertIn("available", be.VOICE_LINE_TIKTOK.lower())
             self.assertIn("amazon", be.VOICE_LINE_LINKED.lower())
             self.assertEqual(be.NARRATOR_VOICE[0], "en-GB-RyanNeural")
 
@@ -89,14 +84,16 @@ class EndcardRenderTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_FFMPEG, "ffmpeg required")
 class EndcardAppendTests(unittest.TestCase):
-    def test_both_endings_are_glued_after_the_last_frame_with_the_narrator_and_nothing_else_changes(self):
+    def test_facebook_youtube_ending_is_glued_after_the_last_frame_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             master = _master(root / "story.mp4", seconds=4.0)
             with mock.patch.object(be, "synthesize_voice", _fake_voice):
                 prepared = be.prepare_book_endcards(master, root, {"duration_seconds": 4.0, "width": 1080, "height": 1920, "fps": 30.0, "frames": 120})
             self.assertEqual(prepared["status"], "appended")
-            for key, with_url in (("tiktok", False), ("facebook_youtube", True)):
+            self.assertEqual(prepared["tiktok"], {"status": "not_shown"})
+            self.assertFalse((root / "book_line_tiktok.mp3").exists())
+            for key, with_url in (("facebook_youtube", True),):
                 clip = prepared[key]
                 verification = clip["verification"]
                 self.assertEqual(clip["with_url"], with_url)
@@ -107,15 +104,15 @@ class EndcardAppendTests(unittest.TestCase):
                 self.assertTrue(clip["voice"])
                 self.assertGreater(verification["tail_rms"], 0.005)                                # the line is spoken in the tail
                 self.assertTrue(Path(clip["video"]).exists())
-            self.assertNotEqual(prepared["tiktok"]["video"], prepared["facebook_youtube"]["video"])
+            self.assertNotEqual(str(master), prepared["facebook_youtube"]["video"])
             self.assertEqual(prepared["media_qa"]["frames"], 120 + int(round(prepared["facebook_youtube"]["seconds"] * 30)))
             self.assertEqual((prepared["media_qa"]["width"], prepared["media_qa"]["height"]), (1080, 1920))
             # the official specs still hold on the longer master
             import platform_specs as ps
 
-            ps.check_all(prepared["facebook_youtube"]["video"], ["tiktok", "facebook_reels", "youtube_shorts"])
+            ps.check_all(prepared["facebook_youtube"]["video"], ["facebook_reels", "youtube_shorts"])
             summary = be.endcard_summary(prepared)
-            self.assertEqual(summary["tiktok"]["with_url"], False)
+            self.assertEqual(summary["tiktok"], {"status": "not_shown"})
             self.assertEqual(summary["facebook_youtube"]["with_url"], True)
             self.assertNotIn("verification", json.dumps(summary))
 
@@ -125,7 +122,8 @@ class EndcardAppendTests(unittest.TestCase):
             master = _master(root / "story.mp4", seconds=4.0)
             with mock.patch.object(be, "synthesize_voice", side_effect=RuntimeError("edge-tts unreachable")):
                 prepared = be.prepare_book_endcards(master, root, {"duration_seconds": 4.0, "width": 1080, "height": 1920, "fps": 30.0, "frames": 120})
-            for key in ("tiktok", "facebook_youtube"):
+            self.assertEqual(prepared["tiktok"], {"status": "not_shown"})
+            for key in ("facebook_youtube",):
                 clip = prepared[key]
                 self.assertFalse(clip["voice"])
                 self.assertIn("edge-tts unreachable", clip["voice_error"])
@@ -206,7 +204,7 @@ class PublisherWiringTests(unittest.TestCase):
         return {"status": "appended", "tiktok": clip(tt, False, 6.4), "facebook_youtube": clip(fb, True, 6.4),
                 "media_qa": {**MEDIA_QA, "duration_seconds": 78.4, "frames": 2352}, "seconds": {"tiktok": 6.4, "facebook_youtube": 6.4}}
 
-    def test_tiktok_gets_the_copy_without_the_link_facebook_and_youtube_the_one_with_it(self):
+    def test_tiktok_gets_original_story_even_if_clip_result_contains_a_tiktok_video(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             video = root / "story.mp4"
@@ -214,18 +212,19 @@ class PublisherWiringTests(unittest.TestCase):
             self._plan(root, video)
             r = self._run(root, video, mock.Mock(side_effect=lambda *a, **k: self._prepared(root)), switch=True, youtube=True)
             self.assertEqual(r["code"], 0)
-            r["prepare_cards"].assert_called_once_with(video, root, MEDIA_QA)           # both endings built from the master
-            self.assertEqual(r["prepare"].call_args.args[1], root / "story-book-tiktok.mp4")   # TikTok: no-address copy + frame-0 cover
+            r["prepare_cards"].assert_called_once_with(video, root, MEDIA_QA)           # linked ending built from the master
+            self.assertEqual(r["prepare"].call_args.args[1], video)   # TikTok: original story + frame-0 cover
             self.assertEqual(r["fb"].call_args.args[0], root / "story-book-fb_yt.mp4")           # Facebook: the copy with the address
             self.assertEqual(r["publish_yt"].call_args.args[1], root / "story-book-fb_yt.mp4")  # YouTube: the same copy
             self.assertTrue(r["fb"].call_args.args[2].endswith(be.book_footer()))                 # the buy line ends the description
             self.assertNotIn("amazon", r["buffer"].call_args.args[2])                             # TikTok caption: no link at all
             self.assertEqual(r["buffer"].call_args.args[2], "In 1948 Stalin closed every road.")
-            self.assertEqual(r["row"]["book_endcard"]["tiktok"]["with_url"], False)
+            self.assertEqual(r["row"]["book_endcard"]["tiktok"], {"status": "not_shown"})
             self.assertEqual(r["row"]["book_endcard"]["facebook_youtube"]["with_url"], True)
             self.assertNotIn("verification", json.dumps(r["row"]["book_endcard"]))
             self.assertEqual(r["receipt"]["book_endcard"]["status"], "appended")
             self.assertIn("https://www.amazon.com/dp/B0HT8718HT", r["receipt"]["book_url"])
+            self.assertEqual(r["receipt"]["platform_specs"]["tiktok"]["duration_seconds"], 72.0)
             self.assertEqual(r["receipt"]["platform_specs"]["facebook_reels"]["duration_seconds"], 78.4)   # specs on the longer master
             self.assertEqual(r["receipt"]["duration_seconds"], 78.4)                               # the longer master is what was measured
 
