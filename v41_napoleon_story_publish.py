@@ -90,9 +90,16 @@ def used_cover_hashes(history: list[dict]) -> tuple[set[str], set[str]]:
     return photos, covers
 
 
+def recent_cover_ideas(history: list[dict], count: int = 3) -> list[dict]:
+    """The generated ideas of the last ``count`` covers: a new idea must never be close to them."""
+    ideas = [row.get("tiktok_cover_idea") for row in history or [] if isinstance(row.get("tiktok_cover_idea"), dict)]
+    return ideas[-count:]
+
+
 def build_tiktok_asset(item: dict, video: Path, enabled: bool,
                        exclude_photo_sha256: set[str] | None = None,
-                       exclude_cover_sha256: set[str] | None = None) -> tuple[Path, int | None, dict | None]:
+                       exclude_cover_sha256: set[str] | None = None,
+                       cover_seed: str = "", avoid_ideas: list[dict] | None = None) -> tuple[Path, int | None, dict | None]:
     """Return the TikTok upload path, its Buffer thumbnailOffset (ms) and the one-frame report.
 
     enabled=False keeps the legacy no-miniature behaviour: the master story with no
@@ -105,6 +112,7 @@ def build_tiktok_asset(item: dict, video: Path, enabled: bool,
     tiktok_video, report = prepare_tiktok_oneframe_asset(
         item, video, work_dir=video.parent / "tiktok_oneframe",
         exclude_photo_sha256=exclude_photo_sha256, exclude_cover_sha256=exclude_cover_sha256,
+        cover_seed=cover_seed, avoid_ideas=avoid_ideas,
     )
     return tiktok_video, ONEFRAME_THUMBNAIL_OFFSET_MS, report
 
@@ -311,7 +319,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     used_photos, used_covers = used_cover_hashes(history)
     try:
         tiktok_video, thumbnail_offset_ms, oneframe_report = build_tiktok_asset(
-            item, video, oneframe_enabled, used_photos, used_covers)
+            item, video, oneframe_enabled, used_photos, used_covers,
+            cover_seed=event_id, avoid_ideas=recent_cover_ideas(history))
     except Exception as exc:
         # Never lose the story slot over the cover: fall back to the master story without
         # thumbnail metadata, say it loudly, and keep the trace in history + receipt.
@@ -362,6 +371,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         row["tiktok_cover_name"] = cover_report.get("name")
         row["tiktok_cover_sha256"] = cover_report.get("cover_sha256")
         row["tiktok_cover_photo_sha256"] = oneframe_report.get("photo_sha256")
+        row["tiktok_cover_idea"] = cover_report.get("idea")          # the generated composition (continuous values)
         row["tiktok_cover_unique"] = bool(cover_report.get("cover_sha256")) and cover_report.get("cover_sha256") not in used_covers
         row["tiktok_asset_sha256"] = verification.get("tiktok_asset_sha256")
         row["tiktok_oneframe_verified"] = bool(verification.get("verified"))
@@ -414,6 +424,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
             "cover_frame_index": oneframe_report.get("cover_frame_index"),
             "name": cover_report.get("name"),
             "name_lines": cover_report.get("name_lines"),
+            "idea": cover_report.get("idea"),
+            "ornament": cover_report.get("ornament"),
             "photo_mode": oneframe_report.get("photo_mode"),
             "photo_source_url": oneframe_report.get("photo_source_url"),
             "cover_sha256": cover_report.get("cover_sha256"),
