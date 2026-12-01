@@ -124,19 +124,20 @@ jobs:
           git rm --ignore-unmatch \
             previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_1080p.mp4 \
             previews/napoleon_reference_style_pilot/QA_contact_sheet_03.jpg
+          git rm --ignore-unmatch -q previews/napoleon_reference_style_pilot/assets/*.jpg >/dev/null 2>&1 || true
           git add -f \
             previews/napoleon_reference_style_pilot/build_pilot.py \
             previews/napoleon_reference_style_pilot/download_assets.py \
             previews/napoleon_reference_style_pilot/pilot_content.json \
             previews/napoleon_reference_style_pilot/SOURCES.md \
-            previews/napoleon_reference_style_pilot/assets/*.jpg \
             previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_2min_1080p.mp4 \
             previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot.srt \
             previews/napoleon_reference_style_pilot/visual_plan.json \
             previews/napoleon_reference_style_pilot/qa_report.json \
             previews/napoleon_reference_style_pilot/asset_download.log \
             previews/napoleon_reference_style_pilot/ASSET_contact_sheet_15_single_use.jpg \
-            previews/napoleon_reference_style_pilot/QA_contact_sheet_*.jpg
+            previews/napoleon_reference_style_pilot/QA_contact_sheet_*.jpg \
+            previews/napoleon_reference_style_pilot/assets/*.jpg
           if git diff --cached --quiet; then
             echo "Preview outputs are unchanged."
             exit 0

@@ -122,15 +122,15 @@ SOURCES = {
         "period_status": "Thomas Hammond working in his Moscow State University dormitory room in 1964; explicitly not a home",
         "context_class": "Dormitory — not a kommunalka",
     },
-    "cat_room": {
-        "path": str(ASSETS / "communal_flat_room_2015.jpg"),
-        "label": "KOMMUNALKA INTERIOR / 2015 / NOT A PERIOD PHOTOGRAPH",
-        "credit": "Alexey Komarov / Wikimedia Commons",
+    "shared_kitchen": {
+        "path": str(ASSETS / "dzhalil_communal_kitchen.jpg"),
+        "label": "SHARED KITCHEN / MUSEUM RECONSTRUCTION / NOT A PERIOD PHOTOGRAPH",
+        "credit": "Engelberthumperdink / Wikimedia Commons",
         "license": "CC BY-SA 4.0",
-        "url": "https://commons.wikimedia.org/wiki/File:A_cat_in_communal_flat_in_Saint_Petersburg-2.jpg",
-        "original_url": COMMONS_FILE + "A_cat_in_communal_flat_in_Saint_Petersburg-2.jpg",
-        "period_status": "Cat inside a Saint Petersburg communal flat, photographed in 2015",
-        "context_class": "Kommunalka — modern interior",
+        "url": "https://commons.wikimedia.org/wiki/File:%D0%A1ommunal_kitchen,_Dzhalil_museum_apartment_(2021-05-18)_07.jpg",
+        "original_url": COMMONS_FILE + "%D0%A1ommunal_kitchen%2C_Dzhalil_museum_apartment_%282021-05-18%29_07.jpg",
+        "period_status": "Communal kitchen with stove in the Musa Dzhalil museum apartment, Kazan; furnished from family memories and photographed in 2021 — a reconstruction, not a period photograph",
+        "context_class": "Kommunalka — museum reconstruction",
     },
     "dorogomilovo": {
         "path": str(ASSETS / "dorogomilovo_housing_1958.jpg"),
