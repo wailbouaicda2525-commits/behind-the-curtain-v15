@@ -85,7 +85,9 @@ def next_target(history: list[dict]) -> tuple[dt.datetime | None, int, str]:
     return last + dt.timedelta(minutes=interval_minutes(seed)), interval_minutes(seed), seed
 
 
-def resolve_pulse(history: list[dict], now_utc: dt.datetime | None = None) -> dict:
+def resolve_pulse(history: list[dict], now_utc: dt.datetime | None = None, force: bool = False) -> dict:
+    """Decide this pulse.  ``force`` is the OWNER-authorized "publish now" (workflow_dispatch):
+    publish immediately and let this publication seed the next 4–5 h interval."""
     now = now_utc or dt.datetime.now(UTC)
     if now.tzinfo is None:
         now = now.replace(tzinfo=UTC)
@@ -93,21 +95,23 @@ def resolve_pulse(history: list[dict], now_utc: dt.datetime | None = None) -> di
         now = now.astimezone(UTC)
     target, interval, seed = next_target(history)
     last, last_id = latest_publish(history)
-    due = target is None or now >= target - dt.timedelta(minutes=BUILD_LEAD_MINUTES)
-    publish_at = now if target is None else target
-    local = publish_at.astimezone(ALGIERS)
+    if force or target is None:
+        target = now                                   # publish immediately; this post seeds the next interval
+    due = force or now >= target - dt.timedelta(minutes=BUILD_LEAD_MINUTES)
+    local = target.astimezone(ALGIERS)
     return {
         "due": str(due).lower(),
+        "forced": str(bool(force)).lower(),
         "last_publish_utc": last.isoformat().replace("+00:00", "Z") if last else "",
         "last_story_id": last_id,
         "interval_minutes": interval,
         "target_utc": target.isoformat().replace("+00:00", "Z") if target else now.isoformat().replace("+00:00", "Z"),
         "wait_seconds": max(0, int((target - now).total_seconds())) if target else 0,
         "target_local": local.isoformat(),
-        "target_eastern": publish_at.astimezone(EASTERN).strftime("%Y-%m-%d %H:%M %Z"),
+        "target_eastern": target.astimezone(EASTERN).strftime("%Y-%m-%d %H:%M %Z"),
         "local_date": local.date().isoformat(),
         "local_time": local.strftime("%H:%M"),
-        "slot": f"pulse-{local.strftime('%Y%m%d-%H%M')}",
+        "slot": f"pulse{'-now' if force else ''}-{local.strftime('%Y%m%d-%H%M')}",
         "seed": seed,
         "production_system": PRODUCTION_SYSTEM,
     }
@@ -132,11 +136,14 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--history", default=str(HISTORY_PATH))
     parser.add_argument("--github-output", default=os.environ.get("GITHUB_OUTPUT", ""))
+    parser.add_argument("--force", action="store_true",
+                        help="owner-authorized immediate publish (workflow_dispatch publish_now=true)")
     args = parser.parse_args()
     history = json.loads(Path(args.history).read_text(encoding="utf-8")) if Path(args.history).exists() else []
-    result = resolve_pulse(history)
+    force = bool(args.force or os.environ.get("PULSE_FORCE", "").strip().lower() in {"1", "true", "yes"})
+    result = resolve_pulse(history, force=force)
     print(
-        f"[{PRODUCTION_SYSTEM}] due={result['due']} last={result['last_publish_utc'] or 'never'} "
+        f"[{PRODUCTION_SYSTEM}] due={result['due']} forced={result['forced']} last={result['last_publish_utc'] or 'never'} "
         f"interval={result['interval_minutes']}min target={result['target_utc']} "
         f"({result['target_eastern']} | {result['local_time']} Algiers)"
     )

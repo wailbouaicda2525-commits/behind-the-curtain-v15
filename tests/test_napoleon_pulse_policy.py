@@ -38,6 +38,18 @@ class PulseClockTests(unittest.TestCase):
         self.assertEqual(min(spread), 0)
         self.assertEqual(max(spread), 60)
 
+    def test_owner_publish_now_is_due_immediately_and_reseeds_the_interval(self):
+        now = dt.datetime(2026, 12, 1, 13, 12, tzinfo=UTC)
+        history = [{"id": "btc:east_berlin", "accepted_at_utc": "2026-12-01T10:56:03+00:00"}]
+        self.assertEqual(pulse.resolve_pulse(history, now)["due"], "false")        # 2.3 h after the last story
+        forced = pulse.resolve_pulse(history, now, force=True)
+        self.assertEqual(forced["due"], "true")
+        self.assertEqual(forced["forced"], "true")
+        self.assertEqual(forced["wait_seconds"], 0)
+        self.assertEqual(forced["target_utc"], now.isoformat().replace("+00:00", "Z"))
+        self.assertEqual(forced["slot"], "pulse-now-20261201-1412")
+        self.assertEqual(pulse.resolve_pulse(history, now)["slot"], "pulse-20261201-1622")  # scheduled run: slot = target
+
     def test_due_only_inside_the_build_lead(self):
         history = [{"id": "btc:east_berlin", "accepted_at_utc": "2026-12-01T10:00:00+00:00"}]
         target, minutes, _seed = pulse.next_target(history)
@@ -129,7 +141,9 @@ class PulseWorkflowPolicyTests(unittest.TestCase):
         self.assertEqual(workflow.count("steps.pulse.outputs.due == 'true'"), 8)
         self.assertIn("--history state/napoleon_vvs_history.json", workflow)
         self.assertIn("--exclude-history state/napoleon_vvs_history_ch2.json", workflow)
-        self.assertIn("NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: '3.9'", workflow)   # just under the shortest 4 h interval
+        self.assertIn("NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '3.9' }}", workflow)
+        self.assertIn("publish_now:", workflow)                                   # owner-authorized immediate publish
+        self.assertIn("PULSE_FORCE: ${{ inputs.publish_now }}", workflow)
         self.assertIn("V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_ENABLED: '1'", workflow)
         self.assertNotIn("*COVER*", workflow)
         # the superseded 4-slot workflow carries the same guard and says it is superseded
