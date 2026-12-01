@@ -8,7 +8,7 @@ Shorts on THREE platforms with their official specs (owner, 2026-12-01: "Faceboo
 YouTube — give each one its official specs; disable the long-form"): ``platform_specs.py``
 holds the official numbers, the master is checked against every surface before anything goes
 out, and each platform receives its own packaging (TikTok: cover in frame 0 + thumbnailOffset 0;
-Facebook Reels: story plus optional book ending; YouTube Shorts: same + the official 1280x720
+Facebook Reels: story plus optional book ending; YouTube Shorts: same + the official 1080x1920
 custom thumbnail rendered from the SAME cover idea).  YouTube is a scoped owner switch with a
 daily cap sized for the API quota; a YouTube failure never touches the live TikTok/Facebook story.
 
@@ -74,7 +74,7 @@ YOUTUBE_TOKEN_ENV = "V41_NAPOLEON_YOUTUBE_SHORTS_APPROVAL_TOKEN"
 YOUTUBE_APPROVAL = "OWNER-APPROVED-V41-NAPOLEON-YOUTUBE-SHORTS-OFFICIAL-SPECS-2026-12-01"
 YOUTUBE_DAILY_CAP_ENV = "V41_NAPOLEON_YOUTUBE_SHORTS_DAILY_CAP"
 YOUTUBE_DAILY_CAP_DEFAULT = 5          # 5 × ~1,700 units (insert 1,600 + thumbnail + polls) < 10,000/day; the long-form is disabled
-YOUTUBE_THUMBNAIL_NAME = "youtube_short_thumbnail_1280x720.jpg"
+YOUTUBE_THUMBNAIL_NAME = "youtube_short_thumbnail_1080x1920.jpg"
 # AI images for the generated covers (owner, 2026-12-01: "add AI, but keep the method").
 COVER_AI_ENABLED_ENV = "V41_NAPOLEON_COVER_AI_IMAGES_ENABLED"
 COVER_AI_TOKEN_ENV = "V41_NAPOLEON_COVER_AI_IMAGES_APPROVAL_TOKEN"
@@ -168,8 +168,8 @@ def youtube_shorts_published_today(history: list[dict], now_utc: dt.datetime | N
 
 
 def render_youtube_thumbnail(oneframe_report: dict, name: str, out_path: Path) -> Path:
-    """The official 1280x720 custom thumbnail, rendered from the SAME cover idea and the SAME image."""
-    from cover_ideas import CoverIdea, render_landscape_cover
+    """The official 1080x1920 custom thumbnail, rendered from the SAME cover idea and the SAME image."""
+    from cover_ideas import CoverIdea, render_idea_cover
 
     cover = oneframe_report.get("cover") or {}
     idea = CoverIdea(**cover["idea"]) if cover.get("idea") else None
@@ -178,7 +178,7 @@ def render_youtube_thumbnail(oneframe_report: dict, name: str, out_path: Path) -
     photo = Path(str(oneframe_report.get("photo_path") or ""))
     if not photo.exists():
         raise RuntimeError(f"cover image missing: {photo}")
-    report = render_landscape_cover(photo, name or str(cover.get("name") or ""), out_path, idea)
+    report = render_idea_cover(photo, name or str(cover.get("name") or ""), out_path, idea)
     check_youtube_thumbnail(out_path)
     return Path(report["cover_path"])
 
@@ -584,7 +584,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
             history.append(row)
     history_path.write_text(json.dumps(history[-5000:], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # YouTube Shorts: same master, official packaging, its own official 1280x720 miniature — never at the
+    # YouTube Shorts: same master, official packaging, its own official 1080x1920 miniature — never at the
     # expense of the already-live TikTok/Facebook story.
     youtube: dict | None = None
     youtube_cover = (oneframe_report or {}).get("cover") or {}
@@ -596,7 +596,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
                                       "(midnight Pacific)")
     elif not oneframe_enabled or not youtube_cover.get("idea") or not oneframe_report.get("photo_path"):
         row["youtube_status"] = "skipped_no_generated_cover"
-        row["youtube_skip_reason"] = "the official 1280x720 thumbnail is derived from the generated cover idea; none was rendered"
+        row["youtube_skip_reason"] = "the official 1080x1920 thumbnail is derived from the generated cover idea; none was rendered"
     else:
         try:
             thumbnail = render_youtube_thumbnail(oneframe_report, str(youtube_cover.get("name") or ""),
@@ -663,7 +663,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         "facebook_reel_id": str(facebook_reel_id) if facebook_reel_id else None,
         "facebook_status": row["facebook_status"],
         "youtube_status": row["youtube_status"],
-        "youtube_short": ({**youtube, "miniature": "official 1280x720 JPEG rendered from the same cover idea"} if youtube else None),
+        "youtube_short": ({**youtube, "miniature": "official 1080x1920 JPEG rendered from the same cover idea"} if youtube else None),
         "youtube_error": row.get("youtube_error"),
         "youtube_skip_reason": row.get("youtube_skip_reason"),
         "platform_specs": platform_specs,

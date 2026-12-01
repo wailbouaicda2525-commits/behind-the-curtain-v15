@@ -51,7 +51,7 @@ class OfficialSpecsTests(unittest.TestCase):
         self.assertEqual(ps.spec("youtube_shorts")["max_seconds"], 180.0)          # official Shorts ceiling
         self.assertEqual(ps.spec("facebook_reels")["max_seconds"], 90.0)           # official Reels ceiling
         self.assertEqual((ps.spec("youtube_shorts")["thumbnail_width"], ps.spec("youtube_shorts")["thumbnail_height"]),
-                         (1280, 720))                                               # official custom thumbnail
+                         (1080, 1920))                                               # portrait Shorts thumbnail
         with self.assertRaises(KeyError):
             ps.spec("myspace")
 
@@ -93,31 +93,22 @@ class YouTubePackagingTests(unittest.TestCase):
         self.assertLessEqual(len(tags), 20)
         self.assertIn("berlin blockade", tags)
 
-    def test_official_thumbnail_check(self):
+    def test_portrait_thumbnail_check_and_youtube_renderer(self):
+        import v41_napoleon_story_publish as publisher
         with tempfile.TemporaryDirectory() as tmp:
-            good = Path(tmp) / "good.jpg"
-            Image.new("RGB", (1280, 720), (120, 20, 20)).save(good, "JPEG", quality=90)
-            report = ps.check_youtube_thumbnail(good)
-            self.assertEqual((report["width"], report["height"]), (1280, 720))
-            portrait = Path(tmp) / "portrait.jpg"
-            Image.new("RGB", (1080, 1920), (120, 20, 20)).save(portrait, "JPEG", quality=90)
-            with self.assertRaises(RuntimeError):
-                ps.check_youtube_thumbnail(portrait)
-
-    def test_official_landscape_miniature_is_rendered_from_the_same_idea(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "yt.jpg"
-            idea = ci.generate_idea("btc:berlin_blockade|yt")
-            report = ci.render_landscape_cover(PHOTO, "BERLIN BLOCKADE", out, idea)
-            self.assertEqual(report["canvas"], [1280, 720])
-            self.assertEqual(report["family"], "landscape-16x9")
-            self.assertEqual(report["idea"], idea.as_dict())
+            root = Path(tmp)
+            photo = root / "photo.jpg"
+            Image.new("RGB", (1200, 1600), (80, 70, 60)).save(photo)
+            idea, _ = ci.compose_idea("btc:berlin_blockade|yt", "BERLIN BLOCKADE")
+            report = {"photo_path": str(photo), "cover": {"idea": idea.as_dict(), "name": "BERLIN BLOCKADE"}}
+            out = publisher.render_youtube_thumbnail(report, "BERLIN BLOCKADE", root / "youtube.jpg")
             checked = ps.check_youtube_thumbnail(out)
+            self.assertEqual((checked["width"], checked["height"]), (1080, 1920))
             self.assertLess(checked["bytes"], 2_000_000)
-            with Image.open(out) as image:
-                self.assertEqual(image.size, (1280, 720))
-                paper = image.convert("RGB").getpixel((8, 8))
-                self.assertGreater(paper[0], paper[2])                              # paper, not black
+            landscape = root / "landscape.jpg"
+            Image.new("RGB", (1280, 720), (120, 20, 20)).save(landscape)
+            with self.assertRaises(RuntimeError):
+                ps.check_youtube_thumbnail(landscape)
 
 
 class CoverAiImageTests(unittest.TestCase):

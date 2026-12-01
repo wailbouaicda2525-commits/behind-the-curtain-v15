@@ -8,7 +8,7 @@ Shorts surfaces; each platform then receives its OWN packaging:
 * Facebook Reels  — the untouched master (no cover card in the story), Reels endpoint, description <= 2200 chars.
 * YouTube Shorts  — the untouched master as a public Short (<= 180 s), title <= 100 chars ending in
                     "#Shorts", description <= 5000 chars, <= 20 tags, category 27 (Education), and the
-                    official custom thumbnail: 1280x720 JPEG (< 2 MB) rendered from the SAME cover idea.
+                    custom Shorts thumbnail: portrait 1080x1920 JPEG (< 2 MB) rendered from the SAME cover idea.
 
 ``check_video`` fails closed before anything is published when the master violates a spec.
 """
@@ -31,9 +31,9 @@ PLATFORM_SPECS: dict[str, dict[str, Any]] = {
     "youtube_shorts": {
         "surface": "YouTube Short", "aspect": "9:16", "width": 1080, "height": 1920,
         "min_seconds": 1.0, "max_seconds": 180.0, "video_codec": "h264", "audio_codec": "aac",
-        "cover": "official custom thumbnail 1280x720 JPEG < 2 MB, rendered from the same cover idea",
+        "cover": "portrait 1080x1920 JPEG < 2 MB, rendered from the same cover idea",
         "title_max_chars": 100, "description_max_chars": 5000, "tags_max": 20, "category_id": "27",
-        "thumbnail_width": 1280, "thumbnail_height": 720, "thumbnail_max_bytes": 2_000_000,
+        "thumbnail_width": 1080, "thumbnail_height": 1920, "thumbnail_max_bytes": 2_000_000,
     },
 }
 
@@ -102,7 +102,7 @@ def youtube_tags(topic: str, base: tuple[str, ...] = ("behind the curtain", "his
 
 
 def check_youtube_thumbnail(path: Path | str) -> dict[str, Any]:
-    """Official custom-thumbnail spec: 1280x720, JPEG/PNG, < 2 MB."""
+    """Portrait Shorts thumbnail (9:16), JPEG/PNG, < 2 MB."""
     from PIL import Image
 
     rules = spec("youtube_shorts")
@@ -112,7 +112,7 @@ def check_youtube_thumbnail(path: Path | str) -> dict[str, Any]:
         width, height, fmt = image.size[0], image.size[1], image.format
     problems = []
     if (width, height) != (rules["thumbnail_width"], rules["thumbnail_height"]):
-        problems.append(f"thumbnail {width}x{height} != official 1280x720")
+        problems.append(f"thumbnail {width}x{height} != expected Shorts portrait 1080x1920")
     if size >= rules["thumbnail_max_bytes"]:
         problems.append(f"thumbnail {size} bytes >= 2 MB")
     if fmt not in {"JPEG", "PNG"}:
