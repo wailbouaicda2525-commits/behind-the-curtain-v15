@@ -1,0 +1,52 @@
+Content QA: 33 measured phrases, 385 words, 2 chapters, no promotion
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 7.18s | 13 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 4.97s | 14 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 4.56s | 10 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 2.90s | 7 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.45s | 13 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.33s | 12 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 7.37s | 16 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.47s | 13 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 3.96s | 8 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.64s | 14 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 3.89s | 7 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 4.25s | 8 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 4.20s | 9 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 6.77s | 15 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 3.41s | 8 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.33s | 12 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.06s | 11 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.40s | 10 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 4.94s | 13 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.21s | 14 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.14s | 13 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 6.26s | 12 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.35s | 11 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.78s | 14 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 3.77s | 6 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 3.96s | 12 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.14s | 11 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 4.27s | 13 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.59s | 11 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 4.39s | 10 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.30s | 13 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 5.23s | 15 ms-aligned words
+[VOICE V15.2 SYNC OK] en-GB-RyanNeural | 4.85s | 16 ms-aligned words
+[PILOT TIMELINE] 181.708s | 33 phrases | 385 words
+[ WARN:0@28.565] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_communal_apartment_trailer/assets/corridor.jpg'): can't open/read file: check file path/integrity
+[ WARN:0@28.565] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_communal_apartment_trailer/assets/room.jpg'): can't open/read file: check file path/integrity
+[ WARN:0@28.566] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_communal_apartment_trailer/assets/stove.jpg'): can't open/read file: check file path/integrity
+[ WARN:0@28.566] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_communal_apartment_trailer/assets/housing_1975.jpg'): can't open/read file: check file path/integrity
+[ WARN:0@28.566] global loadsave.cpp:279 findDecoder imread_('/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_communal_apartment_trailer/assets/leninsky_prospekt.jpg'): can't open/read file: check file path/integrity
+Traceback (most recent call last):
+  File "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/build_pilot.py", line 681, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/build_pilot.py", line 664, in main
+    render(timeline, total_dur, mix_path, output)
+  File "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/build_pilot.py", line 515, in render
+    renderer = PilotRenderer(timeline)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/build_pilot.py", line 191, in __init__
+    raise RuntimeError(f"Missing source images: {missing}")
+RuntimeError: Missing source images: ['corridor', 'room', 'stove', 'housing', 'leninsky']
