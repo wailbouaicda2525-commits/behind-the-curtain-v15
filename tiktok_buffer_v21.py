@@ -10,7 +10,9 @@ Key publication controls:
   - 10 unique human-style declassified thriller captions + rotating topic-matched <=5 hashtags
     (zero Copy-Paste template spam!).
   - Clean MP4 hosted via GitHub Releases (`tiktok-media-buffer`, auto-cleaned >48h).
-    Legacy videos may select frame 0 as a cover; NAPOLEON stories omit thumbnail metadata.
+    Legacy videos may select frame 0 as a cover; NAPOLEON stories omit thumbnail metadata
+    unless the owner-approved TikTok one-frame clean cover is enabled
+    (`tiktok_oneframe_cover.py`: clean cover in frame 0 only = 1/30 s, thumbnailOffset = 0 ms).
 """
 import os
 import json
