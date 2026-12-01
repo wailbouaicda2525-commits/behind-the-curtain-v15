@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:east_berlin",
-  "topic": "East Berlin",
+  "event_id": "btc:berlin_blockade",
+  "topic": "Berlin Blockade",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/East_Berlin"
+    "https://en.wikipedia.org/wiki/Berlin_Blockade"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_us-0030/scout/images/arch_01.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Flag_of_East_Berlin_%281956%E2%80%931990%29.svg/1280px-Flag_of_East_Berlin_%281956%E2%80%931990%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "width": 1280,
+      "path": "/tmp/napoleon_vvs_pulse-now-20261201-1418/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/92/C-54_landing_at_Tempelhof.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 766,
+      "height": 729
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-now-20261201-1418/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Avro_Tudor_-_The_Berlin_Airlift_1948_-_1949_HU98410.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1294,
+      "height": 727
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-now-20261201-1418/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Avro_York_Mk_1_ExCC.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1024,
       "height": 768
     },
     {
-      "path": "/tmp/napoleon_vvs_us-0030/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Allied_occupation_in_Berlin_%281945-1990%29.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1509,
-      "height": 1196
+      "path": "/tmp/napoleon_vvs_pulse-now-20261201-1418/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/67/BerlinerBlockadeLuftwege.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 977,
+      "height": 1024
     },
     {
-      "path": "/tmp/napoleon_vvs_us-0030/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Berlin_Wilhelmstrasse.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1600,
-      "height": 1200
-    },
-    {
-      "path": "/tmp/napoleon_vvs_us-0030/scout/images/arch_04.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Berlinermauer.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1200,
-      "height": 913
-    },
-    {
-      "path": "/tmp/napoleon_vvs_us-0030/scout/images/arch_05.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Bundesarchiv_Bild_183-41736-0005%2C_Berlin%2C_Bodemuseum%2C_Monbijoubr%C3%BCcke.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 778,
-      "height": 632
+      "path": "/tmp/napoleon_vvs_pulse-now-20261201-1418/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Bristol_Freighter%2C_Palmerston_North%2C_New_Zealand%2C_1974_-_Flickr_-_PhillipC.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1608,
+      "height": 870
     }
   ],
   "ai_generated_visuals": false,
@@ -57,12 +57,22 @@
   "moving_archive_required": true,
   "archival_videos": [
     {
-      "path": "/tmp/napoleon_vvs_us-0030/archive_video_try_3/v20_wikimedia_exact_FileBerlinDocumentaryweb_c01.mp4",
+      "path": "/tmp/napoleon_vvs_pulse-now-20261201-1418/archive_video_try_3/v20_wikimedia_exact_FileBerlinAirlift40thAnn_c01.mp4",
       "source": "wikimedia_exact",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Berlin_Documentary.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "source_start_sec": 78.6,
-      "source_duration_sec": 1571.9940000000001,
-      "tag": "Berlin Documentary.webm [distinct cut 1/2 @ 78.6s]",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Berlin_Airlift_40th_Anniversary_Airforce_Now_1983.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 33.71,
+      "source_duration_sec": 674.2,
+      "tag": "Berlin Airlift 40th Anniversary Airforce Now 1983.webm [distinct cut 1/2 @ 33.7s]",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-now-20261201-1418/archive_video_try_3/v20_wikimedia_exact_FileBerlinairliftogv_c01.mp4",
+      "source": "wikimedia_exact",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Berlin_airlift.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 30.65,
+      "source_duration_sec": 613.0996825396826,
+      "tag": "Berlin airlift.ogv [distinct cut 1/2 @ 30.7s]",
       "is_archival": true,
       "exact_story": true
     }
@@ -75,10 +85,10 @@
     "frames": 2160,
     "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
     "custom_miniature": false,
-    "exact_archival_video_count": 1,
-    "moving_archive_seconds": 8.5,
+    "exact_archival_video_count": 2,
+    "moving_archive_seconds": 16.967,
     "first_frame_mode": "exact-story moving archival film",
-    "first_frame_pixel_sha256": "2917d529a6e7d964f54b123e0f12572031cf7c20988deb622e892161a9fefa82",
+    "first_frame_pixel_sha256": "307c66788ab0f9eff6fe9d3ebfbb2d6a63391df40620cb430a2ddabf1778a2ae",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }

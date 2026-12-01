@@ -64,5 +64,56 @@
     "facebook_reel_id": "1186413297402769",
     "facebook_status": "published",
     "crossposted_same_asset": true
+  },
+  {
+    "id": "btc:communal_apartment",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T13:25:56.216704+00:00"
+  },
+  {
+    "id": "btc:trabant",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-01T13:25:56.216704+00:00"
+  },
+  {
+    "id": "btc:berlin_blockade",
+    "title": "How One Plane Every Minute Saved West Berlin from Soviet Blockade",
+    "release_at_utc": "2026-12-01T13:18:05Z",
+    "duration_seconds": 72.0,
+    "source_only_visuals": true,
+    "custom_miniature": false,
+    "production_system": "NAPOLEON VVS",
+    "story_topic": "Berlin Blockade",
+    "story_first": true,
+    "person_led": false,
+    "platforms": [
+      "tiktok",
+      "facebook_reels"
+    ],
+    "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
+    "exact_archival_video_count": 2,
+    "moving_archive_seconds": 16.967,
+    "production_local_date": "2026-12-01",
+    "tiktok_channel": "primary",
+    "tiktok_channel_id": "6b0a87778541f09ecbcfe393",
+    "buffer_post_id": "6b0ecb52e16998ff8f26e9b7",
+    "tiktok_status": "sent",
+    "tiktok_external_link": "https://tiktok.com/@behind.the.curtai840/video/7714326832106999073",
+    "social_slot": "pulse-now-20261201-1418",
+    "accepted_at_utc": "2026-12-01T13:29:37.764037+00:00",
+    "tiktok_oneframe_cover": true,
+    "tiktok_oneframe_cover_error": null,
+    "thumbnail_offset_ms": 0,
+    "tiktok_cover_name": "BERLIN BLOCKADE",
+    "tiktok_cover_sha256": "f6fc2cc8c743deadffb7d1667c714862a30b320937d2b69c0d96e08a5ff77b29",
+    "tiktok_cover_photo_sha256": "7817addd357a7152c702068eb45ca63c33d750af5425952f5a0652305260d38f",
+    "tiktok_cover_unique": true,
+    "tiktok_asset_sha256": "a188971cb5023383c68c9d762cd437d73af8a90f44377d82bd321f588b6b9084",
+    "tiktok_oneframe_verified": true,
+    "facebook_reel_id": "1124261216909927",
+    "facebook_status": "published",
+    "crossposted_same_asset": false
   }
 ]
