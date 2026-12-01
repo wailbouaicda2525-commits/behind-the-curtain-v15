@@ -34,17 +34,17 @@
   "frame_statistics": [
     {
       "time": 0.0,
-      "mean_luma": 37.83,
+      "mean_luma": 37.82,
       "std_luma": 31.96
     },
     {
       "time": 5.0,
       "mean_luma": 41.52,
-      "std_luma": 40.68
+      "std_luma": 40.69
     },
     {
       "time": 10.0,
-      "mean_luma": 38.91,
+      "mean_luma": 38.9,
       "std_luma": 54.7
     },
     {
@@ -59,8 +59,8 @@
     },
     {
       "time": 25.0,
-      "mean_luma": 67.16,
-      "std_luma": 58.12
+      "mean_luma": 67.15,
+      "std_luma": 58.13
     },
     {
       "time": 30.0,
@@ -79,13 +79,13 @@
     },
     {
       "time": 45.0,
-      "mean_luma": 91.58,
+      "mean_luma": 91.59,
       "std_luma": 71.05
     },
     {
       "time": 50.0,
-      "mean_luma": 101.09,
-      "std_luma": 73.55
+      "mean_luma": 101.1,
+      "std_luma": 73.54
     },
     {
       "time": 55.0,
@@ -99,33 +99,33 @@
     },
     {
       "time": 65.0,
-      "mean_luma": 77.27,
-      "std_luma": 70.83
+      "mean_luma": 52.14,
+      "std_luma": 59.29
     },
     {
       "time": 70.0,
-      "mean_luma": 51.13,
+      "mean_luma": 51.14,
       "std_luma": 45.41
     },
     {
       "time": 75.0,
-      "mean_luma": 100.62,
-      "std_luma": 66.22
+      "mean_luma": 100.64,
+      "std_luma": 66.23
     },
     {
       "time": 80.0,
-      "mean_luma": 104.94,
-      "std_luma": 64.83
+      "mean_luma": 104.95,
+      "std_luma": 64.84
     },
     {
       "time": 85.0,
-      "mean_luma": 69.72,
-      "std_luma": 54.57
+      "mean_luma": 69.73,
+      "std_luma": 54.58
     },
     {
       "time": 90.0,
       "mean_luma": 80.97,
-      "std_luma": 62.11
+      "std_luma": 62.12
     },
     {
       "time": 95.0,
@@ -144,13 +144,13 @@
     },
     {
       "time": 110.0,
-      "mean_luma": 101.56,
-      "std_luma": 80.26
+      "mean_luma": 101.57,
+      "std_luma": 80.25
     },
     {
       "time": 115.0,
-      "mean_luma": 65.73,
-      "std_luma": 60.59
+      "mean_luma": 65.74,
+      "std_luma": 60.6
     }
   ],
   "checks": {
@@ -186,7 +186,7 @@
       "salamatinykh",
       "dorm_group",
       "dorm_work",
-      "cat_room",
+      "shared_kitchen",
       "dorogomilovo",
       "leninsky",
       "central_asia_housing",
@@ -232,9 +232,9 @@
         "sha256": "ab6ba81af1925a4e5d1dee68a76a1400a7c9103c356ab9c2a9b197ee2728768c"
       },
       {
-        "anchor": "cat_room",
-        "file": "communal_flat_room_2015.jpg",
-        "sha256": "82ab3b74cccea6a92a094d84102d9f8864fa78337902960965f03cc3cfc037f7"
+        "anchor": "shared_kitchen",
+        "file": "dzhalil_communal_kitchen.jpg",
+        "sha256": "69eee09c9bfdf5570934ad59d65e92f097b93ad6f106d93b8c694417e578b8d9"
       },
       {
         "anchor": "dorogomilovo",
@@ -283,5 +283,5 @@
   },
   "source_film_ratio": 0.0,
   "book_midroll": false,
-  "file_sha256": "0f06b853ac71dc7c8bccc5bbf3bd84bcd770e9334e3dac80c2feeea660d0c9fc"
+  "file_sha256": "f3963f63e5f6f571b52be4c11f08cd2b8ef7f2b8ca7611085e73996c5d3be3f3"
 }
