@@ -124,7 +124,23 @@ jobs:
           git rm --ignore-unmatch \
             previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_1080p.mp4 \
             previews/napoleon_reference_style_pilot/QA_contact_sheet_03.jpg
-          git rm --ignore-unmatch -q previews/napoleon_reference_style_pilot/assets/*.jpg >/dev/null 2>&1 || true
+          python - <<'PY'
+          import subprocess
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'previews/napoleon_reference_style_pilot')
+          from build_pilot import SOURCES
+
+          keep = {Path(row['path']).name for row in SOURCES.values()}
+          assets = Path('previews/napoleon_reference_style_pilot/assets')
+          tracked = subprocess.run(
+              ['git', 'ls-files', str(assets)], capture_output=True, text=True, check=True
+          ).stdout.split()
+          stale = [path for path in tracked if Path(path).name not in keep]
+          if stale:
+              subprocess.run(['git', 'rm', '--quiet', *stale], check=True)
+              print('Removed retired assets:', ', '.join(Path(p).name for p in stale))
+          PY
           git add -f \
             previews/napoleon_reference_style_pilot/build_pilot.py \
             previews/napoleon_reference_style_pilot/download_assets.py \
