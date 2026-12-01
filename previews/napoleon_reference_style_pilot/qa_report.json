@@ -1,9 +1,9 @@
 {
-  "qa": "pass",
+  "qa": "technical_pass_visual_review_pending",
   "preview_only": true,
   "published": false,
   "scheduled": false,
-  "duration_seconds": 181.708,
+  "duration_seconds": 120.0,
   "video": {
     "index": 0,
     "codec_name": "h264",
@@ -22,15 +22,14 @@
   },
   "audio_loudness": {
     "integrated_lufs": -15.6,
-    "loudness_range_lu": 3.4,
+    "loudness_range_lu": 3.7,
     "true_peak_dbfs": -6.2
   },
   "capture_interval_seconds": 5,
-  "decoded_sample_count": 37,
+  "decoded_sample_count": 24,
   "contact_sheets": [
     "QA_contact_sheet_01.jpg",
-    "QA_contact_sheet_02.jpg",
-    "QA_contact_sheet_03.jpg"
+    "QA_contact_sheet_02.jpg"
   ],
   "frame_statistics": [
     {
@@ -40,234 +39,144 @@
     },
     {
       "time": 5.0,
-      "mean_luma": 41.62,
-      "std_luma": 40.68
+      "mean_luma": 41.54,
+      "std_luma": 40.7
     },
     {
       "time": 10.0,
-      "mean_luma": 39.88,
-      "std_luma": 55.45
+      "mean_luma": 39.66,
+      "std_luma": 55.28
     },
     {
       "time": 15.0,
-      "mean_luma": 34.05,
-      "std_luma": 36.97
+      "mean_luma": 34.56,
+      "std_luma": 38.62
     },
     {
       "time": 20.0,
-      "mean_luma": 33.5,
-      "std_luma": 35.77
+      "mean_luma": 34.56,
+      "std_luma": 38.62
     },
     {
       "time": 25.0,
-      "mean_luma": 34.49,
-      "std_luma": 38.5
+      "mean_luma": 40.74,
+      "std_luma": 56.45
     },
     {
       "time": 30.0,
-      "mean_luma": 40.51,
-      "std_luma": 56.28
+      "mean_luma": 27.15,
+      "std_luma": 45.75
     },
     {
       "time": 35.0,
-      "mean_luma": 27.03,
-      "std_luma": 45.73
+      "mean_luma": 28.32,
+      "std_luma": 45.97
     },
     {
       "time": 40.0,
-      "mean_luma": 28.29,
-      "std_luma": 45.96
+      "mean_luma": 41.97,
+      "std_luma": 43.97
     },
     {
       "time": 45.0,
-      "mean_luma": 41.88,
-      "std_luma": 43.92
+      "mean_luma": 50.02,
+      "std_luma": 52.07
     },
     {
       "time": 50.0,
-      "mean_luma": 42.05,
-      "std_luma": 57.6
+      "mean_luma": 41.27,
+      "std_luma": 40.84
     },
     {
       "time": 55.0,
-      "mean_luma": 50.52,
-      "std_luma": 52.18
+      "mean_luma": 34.3,
+      "std_luma": 36.85
     },
     {
       "time": 60.0,
-      "mean_luma": 41.49,
-      "std_luma": 40.78
-    },
-    {
-      "time": 65.0,
-      "mean_luma": 34.3,
-      "std_luma": 36.84
-    },
-    {
-      "time": 70.0,
-      "mean_luma": 35.22,
-      "std_luma": 39.0
-    },
-    {
-      "time": 75.0,
-      "mean_luma": 41.69,
-      "std_luma": 43.27
-    },
-    {
-      "time": 80.0,
       "mean_luma": 78.15,
       "std_luma": 82.12
     },
     {
+      "time": 65.0,
+      "mean_luma": 41.99,
+      "std_luma": 42.37
+    },
+    {
+      "time": 70.0,
+      "mean_luma": 63.06,
+      "std_luma": 45.92
+    },
+    {
+      "time": 75.0,
+      "mean_luma": 108.6,
+      "std_luma": 68.74
+    },
+    {
+      "time": 80.0,
+      "mean_luma": 113.23,
+      "std_luma": 67.26
+    },
+    {
       "time": 85.0,
-      "mean_luma": 79.15,
-      "std_luma": 82.71
+      "mean_luma": 111.78,
+      "std_luma": 68.85
     },
     {
       "time": 90.0,
-      "mean_luma": 78.83,
-      "std_luma": 82.49
+      "mean_luma": 106.24,
+      "std_luma": 64.49
     },
     {
       "time": 95.0,
-      "mean_luma": 79.93,
-      "std_luma": 83.04
+      "mean_luma": 31.82,
+      "std_luma": 34.56
     },
     {
       "time": 100.0,
-      "mean_luma": 41.25,
-      "std_luma": 42.53
-    },
-    {
-      "time": 105.0,
-      "mean_luma": 62.39,
-      "std_luma": 45.73
-    },
-    {
-      "time": 110.0,
-      "mean_luma": 64.73,
-      "std_luma": 45.7
-    },
-    {
-      "time": 115.0,
-      "mean_luma": 108.14,
-      "std_luma": 66.79
-    },
-    {
-      "time": 120.0,
-      "mean_luma": 111.81,
-      "std_luma": 67.79
-    },
-    {
-      "time": 125.0,
-      "mean_luma": 110.24,
-      "std_luma": 69.32
-    },
-    {
-      "time": 130.0,
-      "mean_luma": 105.49,
-      "std_luma": 64.53
-    },
-    {
-      "time": 135.0,
-      "mean_luma": 31.82,
-      "std_luma": 34.57
-    },
-    {
-      "time": 140.0,
       "mean_luma": 33.59,
       "std_luma": 38.62
     },
     {
-      "time": 145.0,
-      "mean_luma": 40.47,
-      "std_luma": 56.64
+      "time": 105.0,
+      "mean_luma": 107.19,
+      "std_luma": 64.85
     },
     {
-      "time": 150.0,
-      "mean_luma": 105.96,
-      "std_luma": 64.91
+      "time": 110.0,
+      "mean_luma": 41.17,
+      "std_luma": 41.09
     },
     {
-      "time": 155.0,
-      "mean_luma": 18.09,
-      "std_luma": 28.94
-    },
-    {
-      "time": 160.0,
-      "mean_luma": 17.36,
-      "std_luma": 26.54
-    },
-    {
-      "time": 165.0,
-      "mean_luma": 40.51,
-      "std_luma": 41.15
-    },
-    {
-      "time": 170.0,
-      "mean_luma": 31.88,
-      "std_luma": 32.98
-    },
-    {
-      "time": 175.0,
-      "mean_luma": 33.33,
-      "std_luma": 37.93
-    },
-    {
-      "time": 180.0,
-      "mean_luma": 42.36,
-      "std_luma": 57.91
+      "time": 115.0,
+      "mean_luma": 40.91,
+      "std_luma": 57.24
     }
   ],
   "checks": {
-    "runtime_2_to_4_minutes": true,
+    "runtime_exactly_120_seconds_within_0_1s": true,
     "1080p_24fps": true,
     "all_samples_decoded": true,
     "no_blank_sample_detected": true,
     "audio_measured": true,
-    "visual_contact_sheet_review": "pass_all_37_samples"
+    "visual_contact_sheet_review": "pending"
+  },
+  "target_duration_seconds": 120.0,
+  "runtime_conformance": {
+    "raw_duration_seconds": 114.0,
+    "target_duration_seconds": 120.0,
+    "tempo_ratio": 0.95,
+    "actual_time_scale": 1.0524258040935672,
+    "conformed_duration_before_exact_padding": 119.97654166666666,
+    "maximum_allowed_tempo_adjustment": 0.06
   },
   "narration": {
-    "phrases": 33,
-    "words": 385,
+    "phrases": 20,
+    "words": 246,
     "voice": "en-GB-RyanNeural",
-    "timing": "Each phrase decoded to PCM; audio, caption and micro-edit share the same measured timeline",
-    "approximate_wpm_over_captioned_span": 128.11
+    "timing": "Each phrase decoded to PCM; audio, caption and micro-edit share the same measured timeline"
   },
   "source_film_ratio": 0.0,
   "book_midroll": false,
-  "file_sha256": "f51beb84d15a6fcfeb0f1a2940aa4aa040ee6770b00ac7082928c039fd68af36",
-  "visual_review": {
-    "result": "pass",
-    "reviewed_file_sha256": "f51beb84d15a6fcfeb0f1a2940aa4aa040ee6770b00ac7082928c039fd68af36",
-    "contact_sheets_reviewed": 3,
-    "samples_reviewed": 37,
-    "range": "00:00 through 03:00 at exact five-second intervals",
-    "observations": [
-      "No blank or missing frame detected",
-      "No unintended promotional interstitial",
-      "No obvious clipped headline in the reviewed samples",
-      "Modern museum images and original explanatory graphics remain explicitly labelled"
-    ],
-    "not_reference_parity": true,
-    "limitations": [
-      "Approximately 128 WPM versus approximately 171 WPM in the reference",
-      "Small explicitly sourced image pool",
-      "No licence-verified exact source film; no unrelated footage inserted"
-    ]
-  },
-  "chapters": [
-    {
-      "start_seconds": 0.0,
-      "title": "Opening hook — one front door, several families"
-    },
-    {
-      "start_seconds": 33.184,
-      "title": "The Room and the Corridor"
-    },
-    {
-      "start_seconds": 104.612,
-      "title": "The Promise of a Separate Flat"
-    }
-  ]
+  "file_sha256": "794d65053997dc8a575ea63c799d83d35c3148e81706259c1db1a2b05b9c33f7"
 }
