@@ -1,19 +1,9 @@
 {"reference": "They Were Told to Expect Gangsters. Then the Americans Arrived (Germany 1945)", "duration": 1303, "source": "Invidious 720p proxy"}
-Trying reference stream route: direct progressive
-  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
-                                 Dload  Upload  Total   Spent   Left   Speed
-  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0
-curl: (22) The requested URL returned error: 403
-Warning: Problem (retrying all errors). Will retry in 1 second. 1 retry left.
-  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
-  0      0   0      0   0      0      0      0                              0
-curl: (22) The requested URL returned error: 403
 Trying reference stream route: Invidious local progressive
   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
                                  Dload  Upload  Total   Spent   Left   Speed
-  0      0   0      0   0      0      0      0                              0100    164 100    164   0      0    993      0                              0100    164 100    164   0      0    993      0                              0
-  0      0   0      0   0      0      0      0                              0  0 52.33M   0 175.4k   0      0 150.6k      0   05:55   00:01   05:54 175.4k 11 52.33M  11  6.15M   0      0  2.84M      0   00:18   00:02   00:16  3.07M 23 52.33M  23 12.12M   0      0  3.83M      0   00:13   00:03   00:10  4.04M 34 52.33M  34 18.13M   0      0  4.35M      0   00:12   00:04   00:08  4.53M 45 52.33M  45 23.79M   0      0  4.60M      0   00:11   00:05   00:06  4.75M 56 52.33M  56 29.63M   0      0  4.80M      0   00:10   00:06   00:04  5.88M 69 52.33M  69 36.17M   0      0  5.03M      0   00:10   00:07   00:03  5.98M 80 52.33M  80 42.22M   0      0  5.16M      0   00:10   00:08   00:02  6.00M 91 52.33M  91 48.01M   0      0  5.23M      0   00:10   00:09   00:01  5.96M100 52.33M 100 52.33M   0      0  5.25M      0   00:09   00:09          5.96M100 52.33M 100 52.33M   0      0  5.25M      0   00:09   00:09          5.96M100 52.33M 100 52.33M   0      0  5.25M      0   00:09   00:09          5.96M
+  0      0   0      0   0      0      0      0                              0100    164 100    164   0      0   1039      0                              0100    164 100    164   0      0   1039      0                              0
+  0      0   0      0   0      0      0      0                              0  0 52.33M   0 255.4k   0      0 220.7k      0   04:02   00:01   04:01 255.4k 13 52.33M  13  6.89M   0      0  3.19M      0   00:16   00:02   00:14  3.44M 24 52.33M  24 12.88M   0      0  4.07M      0   00:12   00:03   00:09  4.29M 36 52.33M  36 18.92M   0      0  4.54M      0   00:11   00:04   00:07  4.72M 47 52.33M  47 24.93M   0      0  4.83M      0   00:10   00:05   00:05  4.98M 59 52.33M  59 30.92M   0      0  5.01M      0   00:10   00:06   00:04  6.13M 70 52.33M  70 36.95M   0      0  5.15M      0   00:10   00:07   00:03  6.00M 82 52.33M  82 43.06M   0      0  5.27M      0   00:09   00:08   00:01  6.02M 92 52.33M  92 48.63M   0      0  5.30M      0   00:09   00:09          5.93M100 52.33M 100 52.33M   0      0  5.38M      0   00:09   00:09          5.93M100 52.33M 100 52.33M   0      0  5.38M      0   00:09   00:09          5.93M100 52.33M 100 52.33M   0      0  5.38M      0   00:09   00:09          5.93M
 Invidious local progressive stream succeeded
 [STREAM]
 codec_name=h264
@@ -31,3 +21,7 @@ r_frame_rate=0/0
 duration=1303.336054
 [/FORMAT]
 {"contact_sheet_count": 17, "duration_seconds": 1303.336054, "output": "docs/reference-visual-audit/3LcZVcXQDxk", "sample_count": 261}
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100 168.2k 100 168.2k   0      0 491.4k      0                              0100 168.2k 100 168.2k   0      0 491.3k      0                              0100 168.2k 100 168.2k   0      0 491.2k      0                              0
+{"average_words_per_minute_over_caption_span": 147.41, "ebur128_summary": "Integrated loudness:\n    I:         -15.7 LUFS\n    Threshold: -26.2 LUFS\n\n  Loudness range:\n    LRA:         3.1 LU\n    Threshold: -36.2 LUFS\n    LRA low:   -17.8 LUFS\n    LRA high:  -14.7 LUFS\n\n  True peak:\n    Peak:       -2.3 dBFS\n[out#0/null @ 0x5c7c66be8180] video:0KiB audio:224520KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown\nsize=N/A time=00:21:43.33 bitrate=N/A speed= 276x elapsed=0:00:04.71", "first_word_seconds": 0.9, "five_second_window_word_count": {"maximum": 19, "mean": 12.23, "median": 12, "minimum": 0, "silent_caption_windows": 1}, "integrated_lufs": -15.7, "last_word_seconds": 1299.705, "loudness_range_lu": 3.1, "measurement_note": "Audio measurements describe the published narration-plus-music mix, not isolated stems.", "timed_word_count": 3191, "true_peak_dbfs": -2.3}
