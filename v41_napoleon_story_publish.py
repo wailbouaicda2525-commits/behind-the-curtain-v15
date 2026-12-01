@@ -44,6 +44,7 @@ CHANNEL2_ENABLED_ENV = "V41_NAPOLEON_TIKTOK_CHANNEL2_ENABLED"
 CHANNEL2_APPROVAL_TOKEN_ENV = "V41_NAPOLEON_TIKTOK_CHANNEL2_APPROVAL_TOKEN"
 CHANNEL2_APPROVAL = "OWNER-APPROVED-SECOND-TIKTOK-CHANNEL-2026-12-01"
 CHANNEL2_ID_ENV = "BUFFER_BTC_TIKTOK_CHANNEL_2_ID"
+CHANNEL2_NAME_ENV = "BUFFER_BTC_TIKTOK_CHANNEL_2_NAME"   # alternative: the @handle / display name
 EXCLUDED_TIKTOK_IDS = {"6b09cf518541f09ecbc5d3b2"}  # never @lastmapstanding
 
 
@@ -169,8 +170,9 @@ def channel2_authorized() -> bool:
     )
 
 
-def _verify_buffer_tiktok_channel(channel_id: str) -> str:
-    """Confirm through Buffer that the id is a connected TikTok channel; return its display name."""
+def _buffer_tiktok_channels() -> list[dict]:
+    """Every TikTok channel visible to the Buffer token (across organizations)."""
+    rows: list[dict] = []
     org_data = _buffer_gql("query { account { organizations { id name } } }")
     for org in ((org_data.get("account") or {}).get("organizations")) or []:
         channels = _buffer_gql(
@@ -181,13 +183,41 @@ def _verify_buffer_tiktok_channel(channel_id: str) -> str:
             """,
             {"orgId": org["id"]},
         ).get("channels") or []
-        for channel in channels:
-            if str(channel.get("id")) != str(channel_id):
-                continue
-            if str(channel.get("service", "")).lower() != "tiktok" or channel.get("isDisconnected"):
-                raise RuntimeError(f"Configured second TikTok channel {channel_id} is not a connected TikTok channel")
-            return str(channel.get("displayName") or channel.get("name") or "Behind The Curtain 2")
+        rows.extend(channel for channel in channels if str(channel.get("service", "")).lower() == "tiktok")
+    return rows
+
+
+def _normalize_handle(value: str) -> str:
+    return str(value or "").strip().lstrip("@").lower()
+
+
+def _verify_buffer_tiktok_channel(channel_id: str) -> str:
+    """Confirm through Buffer that the id is a connected TikTok channel; return its display name."""
+    for channel in _buffer_tiktok_channels():
+        if str(channel.get("id")) != str(channel_id):
+            continue
+        if channel.get("isDisconnected"):
+            raise RuntimeError(f"Configured second TikTok channel {channel_id} is not a connected TikTok channel")
+        return str(channel.get("displayName") or channel.get("name") or "Behind The Curtain 2")
     raise RuntimeError(f"Configured second TikTok channel {channel_id} was not found in Buffer")
+
+
+def _buffer_tiktok_channel_id_by_name(handle: str) -> tuple[str, str]:
+    """Resolve the second channel from its @handle (or display name) instead of the Buffer id."""
+    wanted = _normalize_handle(handle)
+    if not wanted:
+        raise RuntimeError("Second TikTok channel handle is empty")
+    matches = [
+        channel for channel in _buffer_tiktok_channels()
+        if not channel.get("isDisconnected")
+        and wanted in {_normalize_handle(channel.get("name")), _normalize_handle(channel.get("displayName"))}
+    ]
+    if not matches:
+        raise RuntimeError(f"No connected TikTok channel named @{wanted} was found in Buffer")
+    if len({str(channel.get("id")) for channel in matches}) != 1:
+        raise RuntimeError(f"Several TikTok channels are named @{wanted}; use the Buffer channel id instead")
+    channel = matches[0]
+    return str(channel["id"]), str(channel.get("displayName") or channel.get("name") or wanted)
 
 
 def resolve_tiktok_channel(which: str = "primary") -> tuple[str, str]:
@@ -203,14 +233,25 @@ def resolve_tiktok_channel(which: str = "primary") -> tuple[str, str]:
     if not channel2_authorized():
         raise RuntimeError("Second TikTok channel publication approval is missing or invalid")
     channel_id = os.environ.get(CHANNEL2_ID_ENV, "").strip()
-    if not channel_id:
-        raise RuntimeError(f"{CHANNEL2_ID_ENV} is not configured; the second TikTok channel stays blocked")
+    handle = os.environ.get(CHANNEL2_NAME_ENV, "").strip()
+    if not channel_id and not handle:
+        raise RuntimeError(
+            f"Neither {CHANNEL2_ID_ENV} nor {CHANNEL2_NAME_ENV} is configured; the second TikTok channel stays blocked"
+        )
     if channel_id in EXCLUDED_TIKTOK_IDS:
         raise RuntimeError("Second TikTok channel id is on the permanent exclusion list")
-    primary_id, _primary_name = find_btc_tiktok_channel()
-    if primary_id and str(primary_id) == str(channel_id):
-        raise RuntimeError("Second TikTok channel must be a different channel than the primary one")
-    return channel_id, _verify_buffer_tiktok_channel(channel_id)
+    primary_id, primary_name = find_btc_tiktok_channel()
+    if channel_id:
+        if primary_id and str(primary_id) == str(channel_id):
+            raise RuntimeError("Second TikTok channel must be a different channel than the primary one")
+        return channel_id, _verify_buffer_tiktok_channel(channel_id)
+    resolved_id, resolved_name = _buffer_tiktok_channel_id_by_name(handle)
+    if primary_id and str(primary_id) == str(resolved_id):
+        raise RuntimeError(
+            f"@{_normalize_handle(handle)} is the PRIMARY Behind The Curtain TikTok channel ({primary_name}); "
+            "connect a different TikTok account in Buffer and use its handle"
+        )
+    return resolved_id, resolved_name
 
 
 def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path: Path, receipt_path: Path,

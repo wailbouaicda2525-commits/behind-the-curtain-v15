@@ -160,7 +160,47 @@ class Channel2RoutingTests(unittest.TestCase):
             mock.patch.dict(os.environ, self._env("fb-1"), clear=False),
             mock.patch.object(story_publisher, "find_btc_tiktok_channel", return_value=("primary-1", "BTC")),
             mock.patch.object(story_publisher, "_buffer_gql", side_effect=self._buffer_channels(channels)),
-            self.assertRaisesRegex(RuntimeError, "not a connected TikTok channel"),
+            self.assertRaisesRegex(RuntimeError, "not a connected TikTok channel|was not found in Buffer"),
+        ):
+            story_publisher.resolve_tiktok_channel("secondary")
+
+    def test_secondary_channel_can_be_given_by_handle_but_never_the_primary_handle(self):
+        channels = [
+            {"id": "primary-1", "name": "behind.the.curtai840", "displayName": "Behind The Curtain", "service": "tiktok"},
+            {"id": SECOND_ID, "name": "btc.archive2", "displayName": "@BTC Archive 2", "service": "tiktok"},
+            {"id": "old-1", "name": "btc.archive2", "displayName": "disconnected dupe", "service": "tiktok", "isDisconnected": True},
+        ]
+        env = {story_publisher.CHANNEL2_ENABLED_ENV: "1",
+               story_publisher.CHANNEL2_APPROVAL_TOKEN_ENV: story_publisher.CHANNEL2_APPROVAL,
+               story_publisher.CHANNEL2_NAME_ENV: "@BTC Archive 2"}
+        with (
+            mock.patch.dict(os.environ, env, clear=False),
+            mock.patch.object(story_publisher, "find_btc_tiktok_channel", return_value=("primary-1", "BTC")),
+            mock.patch.object(story_publisher, "_buffer_gql", side_effect=self._buffer_channels(channels)),
+        ):
+            os.environ.pop(story_publisher.CHANNEL2_ID_ENV, None)
+            self.assertEqual(story_publisher.resolve_tiktok_channel("secondary"), (SECOND_ID, "@BTC Archive 2"))
+        # the handle the owner sent is channel 1 -> refused with an explicit message
+        with (
+            mock.patch.dict(os.environ, {**env, story_publisher.CHANNEL2_NAME_ENV: "behind.the.curtai840"}, clear=False),
+            mock.patch.object(story_publisher, "find_btc_tiktok_channel", return_value=("primary-1", "BTC")),
+            mock.patch.object(story_publisher, "_buffer_gql", side_effect=self._buffer_channels(channels)),
+            self.assertRaisesRegex(RuntimeError, "PRIMARY"),
+        ):
+            story_publisher.resolve_tiktok_channel("secondary")
+        with (
+            mock.patch.dict(os.environ, {**env, story_publisher.CHANNEL2_NAME_ENV: "does.not.exist"}, clear=False),
+            mock.patch.object(story_publisher, "find_btc_tiktok_channel", return_value=("primary-1", "BTC")),
+            mock.patch.object(story_publisher, "_buffer_gql", side_effect=self._buffer_channels(channels)),
+            self.assertRaisesRegex(RuntimeError, "No connected TikTok channel named"),
+        ):
+            story_publisher.resolve_tiktok_channel("secondary")
+        ambiguous = channels + [{"id": "dup-1", "name": "btc.archive2", "displayName": "BTC Archive 2", "service": "tiktok"}]
+        with (
+            mock.patch.dict(os.environ, env, clear=False),
+            mock.patch.object(story_publisher, "find_btc_tiktok_channel", return_value=("primary-1", "BTC")),
+            mock.patch.object(story_publisher, "_buffer_gql", side_effect=self._buffer_channels(ambiguous)),
+            self.assertRaisesRegex(RuntimeError, "Several TikTok channels"),
         ):
             story_publisher.resolve_tiktok_channel("secondary")
 
@@ -241,6 +281,8 @@ class Channel2WorkflowPolicyTests(unittest.TestCase):
         self.assertIn("--history state/napoleon_vvs_history_ch2.json", workflow)
         self.assertIn("--exclude-history state/napoleon_vvs_history.json", workflow)
         self.assertIn("BUFFER_BTC_TIKTOK_CHANNEL_2_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_ID }}", workflow)
+        self.assertIn("BUFFER_BTC_TIKTOK_CHANNEL_2_NAME: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_NAME }}", workflow)
+        self.assertIn("@behind.the.curtai840", workflow)   # channel 1 handle spelled out in the skip notice
         self.assertIn("V41_NAPOLEON_TIKTOK_CHANNEL2_ENABLED: '1'", workflow)
         self.assertIn("V41_NAPOLEON_TIKTOK_CHANNEL2_APPROVAL_TOKEN: 'OWNER-APPROVED-SECOND-TIKTOK-CHANNEL-2026-12-01'", workflow)
         self.assertIn("V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_ENABLED: '1'", workflow)
@@ -250,7 +292,10 @@ class Channel2WorkflowPolicyTests(unittest.TestCase):
         # nothing is generated or published until the second channel id secret exists
         self.assertIn("id: channel", workflow)
         self.assertIn("BUFFER_BTC_TIKTOK_CHANNEL_2_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_ID }}", workflow)
+        self.assertIn("BUFFER_BTC_TIKTOK_CHANNEL_2_NAME: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_NAME }}", workflow)
+        self.assertIn("@behind.the.curtai840", workflow)   # channel 1 handle spelled out in the skip notice
         self.assertEqual(workflow.count("steps.channel.outputs.configured == 'true'"), 9)
+        self.assertIn('CHANNEL2_NAME: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_NAME }}', workflow)
         self.assertIn("workflow_dispatch", workflow)
         # the primary channel never reuses a channel-2 story either
         vvs = VVS_WORKFLOW.read_text(encoding="utf-8")

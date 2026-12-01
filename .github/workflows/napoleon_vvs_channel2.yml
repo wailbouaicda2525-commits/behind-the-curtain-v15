@@ -48,17 +48,19 @@ jobs:
         if: steps.slot.outputs.run == 'true'
         env:
           CHANNEL2_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_ID }}
+          CHANNEL2_NAME: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_NAME }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: |
-          if [ -z "$CHANNEL2_ID" ] || [ -z "$BUFFER_API_KEY" ]; then
-            echo "::warning title=CHANNEL 2 NOT CONFIGURED::Add the repository secrets BUFFER_BTC_TIKTOK_CHANNEL_2_ID (and BUFFER_API_KEY). Nothing was generated or published."
+          if { [ -z "$CHANNEL2_ID" ] && [ -z "$CHANNEL2_NAME" ]; } || [ -z "$BUFFER_API_KEY" ]; then
+            echo "::warning title=CHANNEL 2 NOT CONFIGURED::Add the repository secret BUFFER_BTC_TIKTOK_CHANNEL_2_NAME = @handle of the 2nd TikTok account (or BUFFER_BTC_TIKTOK_CHANNEL_2_ID). Nothing was generated or published."
             echo "configured=false" >> "$GITHUB_OUTPUT"
             echo "## TikTok channel 2 — skipped" >> "$GITHUB_STEP_SUMMARY"
-            echo "- Add **BUFFER_BTC_TIKTOK_CHANNEL_2_ID** (Buffer id of the 2nd TikTok channel: Settings → Secrets and variables → Actions)." >> "$GITHUB_STEP_SUMMARY"
+            echo "- Add **BUFFER_BTC_TIKTOK_CHANNEL_2_NAME** = the @handle of the SECOND TikTok account connected in Buffer (Settings → Secrets and variables → Actions)." >> "$GITHUB_STEP_SUMMARY"
+            echo "- It must be a different account than channel 1 (@behind.the.curtai840)." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           echo "configured=true" >> "$GITHUB_OUTPUT"
-          echo "[CHANNEL 2] second TikTok channel id present."
+          echo "[CHANNEL 2] second TikTok channel secret present."
 
       - name: Announce second-channel slot
         if: steps.slot.outputs.run == 'true' && steps.channel.outputs.configured == 'true'
@@ -161,6 +163,7 @@ jobs:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_BTC_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_ID }}
           BUFFER_BTC_TIKTOK_CHANNEL_2_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_ID }}
+          BUFFER_BTC_TIKTOK_CHANNEL_2_NAME: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_NAME }}
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           V41_NAPOLEON_STORY_PUBLISH_ENABLED: '1'
