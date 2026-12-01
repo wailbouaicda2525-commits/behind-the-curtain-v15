@@ -1,33 +1,77 @@
-name: BTC Shorts thumbnail inventory
+name: BTC Shorts thumbnail repair
 on:
   workflow_dispatch:
+    inputs:
+      verify:
+        description: 'Compare the live Shorts images to the uploaded covers (no writes)'
+        type: boolean
+        default: false
+      apply:
+        description: 'Apply approved portrait covers to the verified BTC Shorts'
+        type: boolean
+        default: false
+      only_ids:
+        description: 'Optional comma-separated video IDs (restricted to reviewed BTC Shorts)'
+        type: string
+        default: ''
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: btc-shorts-thumbnail-inventory
   cancel-in-progress: false
 jobs:
   inventory:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
-      - name: Inventory verified BTC channel (read only)
+      - name: Download previous covers to verify
+        if: inputs.verify == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/btc_shorts_covers
+          gh run download 46705857164 -n btc-shorts-covers-46705857164 -D /tmp/btc_shorts_covers/first
+          gh run download 46706081452 -n btc-shorts-covers-46706081452 -D /tmp/btc_shorts_covers/remaining
+      - name: Inventory or repair verified BTC channel
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: python3 youtube_shorts_retrofit.py --report state/btc_shorts_thumbnail_inventory.json
-      - name: Save inventory on this branch
+          VERIFY: ${{ inputs.verify }}
+          APPLY: ${{ inputs.apply }}
+          ONLY_IDS: ${{ inputs.only_ids }}
+        run: |
+          set -euo pipefail
+          if [[ "$VERIFY" == 'true' ]]; then
+            python3 youtube_shorts_retrofit.py --verify --report state/btc_shorts_thumbnail_visibility.json
+          elif [[ "$APPLY" == 'true' ]]; then
+            python3 youtube_shorts_retrofit.py --apply --only-ids "$ONLY_IDS" --report state/btc_shorts_thumbnail_repair.json
+          else
+            python3 youtube_shorts_retrofit.py --report state/btc_shorts_thumbnail_inventory.json
+          fi
+      - name: Upload backups and new covers
+        if: always() && inputs.apply == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: btc-shorts-covers-${{ github.run_id }}
+          path: /tmp/btc_shorts_covers/*.jpg
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Save results on this branch
+        if: always()
         run: |
           set -euo pipefail
           git config user.name 'BTC thumbnail bot'
           git config user.email 'bot@behindthecurtain.local'
-          git add state/btc_shorts_thumbnail_inventory.json
+          for f in state/btc_shorts_thumbnail_inventory.json state/btc_shorts_thumbnail_repair.json state/btc_shorts_thumbnail_visibility.json; do
+            [[ ! -f "$f" ]] || git add "$f"
+          done
           if ! git diff --cached --quiet; then
             git commit -m 'chore: record BTC Shorts inventory [skip ci]'
             git push origin "HEAD:${GITHUB_REF_NAME}"
