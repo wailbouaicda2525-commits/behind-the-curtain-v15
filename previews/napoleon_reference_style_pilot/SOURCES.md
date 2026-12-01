@@ -2,7 +2,7 @@
 
 ## Status
 
-This is a **preview-only, 2–4 minute pilot**. It is not uploaded, scheduled or added to release history. It contains no book banner, midroll or closing advertisement. Its purpose is to review the reference-derived editing grammar before resuming publication.
+This is a **preview-only, exact 120.000-second pilot**. It is not uploaded, scheduled or added to release history. It contains no book banner, midroll or closing advertisement. Its purpose is to review the reference-derived editing grammar before resuming publication.
 
 ## Editorial treatment
 

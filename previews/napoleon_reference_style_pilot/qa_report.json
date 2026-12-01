@@ -1,5 +1,5 @@
 {
-  "qa": "technical_pass_visual_review_pending",
+  "qa": "pass",
   "preview_only": true,
   "published": false,
   "scheduled": false,
@@ -159,7 +159,7 @@
     "all_samples_decoded": true,
     "no_blank_sample_detected": true,
     "audio_measured": true,
-    "visual_contact_sheet_review": "pending"
+    "visual_contact_sheet_review": "pass_all_24_samples"
   },
   "target_duration_seconds": 120.0,
   "runtime_conformance": {
@@ -174,9 +174,43 @@
     "phrases": 20,
     "words": 246,
     "voice": "en-GB-RyanNeural",
-    "timing": "Each phrase decoded to PCM; audio, caption and micro-edit share the same measured timeline"
+    "timing": "Each phrase decoded to PCM; audio, caption and micro-edit share the same measured timeline",
+    "approximate_wpm_over_captioned_span": 124.52
   },
   "source_film_ratio": 0.0,
   "book_midroll": false,
-  "file_sha256": "794d65053997dc8a575ea63c799d83d35c3148e81706259c1db1a2b05b9c33f7"
+  "file_sha256": "794d65053997dc8a575ea63c799d83d35c3148e81706259c1db1a2b05b9c33f7",
+  "visual_review": {
+    "result": "pass",
+    "reviewed_file_sha256": "794d65053997dc8a575ea63c799d83d35c3148e81706259c1db1a2b05b9c33f7",
+    "contact_sheets_reviewed": 2,
+    "samples_reviewed": 24,
+    "range": "00:00 through 01:55 at exact five-second intervals",
+    "observations": [
+      "No blank or missing frame detected",
+      "No unintended promotional interstitial",
+      "No obvious clipped headline in the reviewed samples",
+      "Modern museum images and original explanatory graphics remain explicitly labelled"
+    ],
+    "not_reference_pacing_parity": true,
+    "limitations": [
+      "Approximately 124.52 WPM versus approximately 171 WPM in the reference",
+      "Small explicitly sourced image pool",
+      "No licence-verified exact source film; no unrelated footage inserted"
+    ]
+  },
+  "chapters": [
+    {
+      "start_seconds": 0.0,
+      "title": "Opening hook — one front door, several families"
+    },
+    {
+      "start_seconds": 27.69984716374269,
+      "title": "The Room and the Corridor"
+    },
+    {
+      "start_seconds": 67.88988377046786,
+      "title": "The Promise of a Separate Flat"
+    }
+  ]
 }
