@@ -591,13 +591,35 @@ def oneframe_policy() -> dict[str, Any]:
     }
 
 
+def choose_image(idea: Any, item: dict[str, Any], video: Path | str, work_dir: Path, mode: str,
+                 photo_override: Path | str, excluded_photos: set[str], ai_images: bool) -> tuple[Path, dict[str, Any]]:
+    """The real image of the cover: sourced archival photo or, when the idea says so, an AI-generated period
+    photograph (owner: "add AI, but keep the method").  Falls back to the archival photo when no engine answers."""
+    if ai_images and idea.image_source_name() == "ai" and not photo_override:
+        from cover_ai_image import generate_cover_image
+
+        qa = item.get("qa") or {}
+        result = generate_cover_image(str(qa.get("story_topic") or ""), str(item.get("title") or ""),
+                                      Path(work_dir) / "ai" / "cover_ai.jpg")
+        if result:
+            path = Path(result["path"])
+            digest = sha256_file(path)
+            if digest not in excluded_photos:
+                return path, {"photo_mode": "ai", "photo_source_url": None, "photo_path": str(path),
+                              "photo_sha256": digest, "ai_engine": result["engine"]}
+            print("[NAPOLEON COVER AI] image already used before -> sourced archival photo", flush=True)
+    return choose_photo(item, video, Path(work_dir) / "photo", mode=mode, photo_override=photo_override,
+                        exclude_photo_sha256=excluded_photos)
+
+
 def prepare_tiktok_oneframe_asset(item: dict[str, Any], video: Path | str, work_dir: Path | str,
                                   name: str = "", photo_mode: str = "auto", tone: str = "duotone",
                                   kicker: str = "", signature: str = "", frames: int = ONEFRAME_FRAMES,
                                   verify: bool = True, photo: Path | str = "",
                                   exclude_photo_sha256: set[str] | None = None,
                                   exclude_cover_sha256: set[str] | None = None,
-                                  cover_seed: str = "", avoid_ideas: list[dict] | None = None) -> tuple[Path, dict[str, Any]]:
+                                  cover_seed: str = "", avoid_ideas: list[dict] | None = None,
+                                  ai_images: bool = False) -> tuple[Path, dict[str, Any]]:
     """Render the clean cover, bake it into frame 0 of a TikTok-only copy, and verify the trick.
 
     One NEW miniature per NEW video: photos already used by older covers are skipped, and
@@ -609,6 +631,10 @@ def prepare_tiktok_oneframe_asset(item: dict[str, Any], video: Path | str, work_
     position, alignment, coloured rule, red, zoom, frame, letter size, ornaments — seeded by
     the story and its real photo, and never close to the ``avoid_ideas`` of recent covers.
     The classic fixed poster is only the fallback if no valid idea can be composed.
+
+    Image source (owner, 2026-12-01: "add AI, but keep the method"): the idea decides continuously
+    between the sourced archival photo and an AI-generated period photograph (``ai_images``);
+    both go through the identical treatment, paper, frame and big name.
     """
     video = Path(video)
     work_dir = Path(work_dir)
@@ -617,22 +643,25 @@ def prepare_tiktok_oneframe_asset(item: dict[str, Any], video: Path | str, work_
     avoid = [x for x in (avoid_ideas or []) if isinstance(x, dict) and x]
     used_ideas: list[dict] = []
     for _attempt in range(8):
-        chosen, photo_report = choose_photo(item, video, work_dir / "photo", mode=photo_mode, photo_override=photo,
-                                            exclude_photo_sha256=excluded_photos)
         cover_path = work_dir / "tiktok_oneframe_cover.png"
         big = big_name(item, name)
         classic_kwargs = dict(tone=tone, kicker=kicker, signature=signature)
         if cover_seed:
             from cover_ideas import compose_idea
 
-            seed = f"{cover_seed}|{photo_report.get('photo_sha256')}|{_attempt}"
             try:
-                idea, idea_layout = compose_idea(seed, big, avoid=avoid + used_ideas)
-                cover_report = render_clean_cover(chosen, big, cover_path, idea=idea, layout=idea_layout)
+                idea, idea_layout = compose_idea(f"{cover_seed}|{_attempt}", big, avoid=avoid + used_ideas)
             except (ValueError, RuntimeError) as exc:
                 print(f"[NAPOLEON COVER IDEA] generated idea failed ({exc}); using the classic poster", flush=True)
+                chosen, photo_report = choose_photo(item, video, work_dir / "photo", mode=photo_mode, photo_override=photo,
+                                                    exclude_photo_sha256=excluded_photos)
                 cover_report = render_clean_cover(chosen, big, cover_path, **classic_kwargs)
+            else:
+                chosen, photo_report = choose_image(idea, item, video, work_dir, photo_mode, photo, excluded_photos, ai_images)
+                cover_report = render_clean_cover(chosen, big, cover_path, idea=idea, layout=idea_layout)
         else:
+            chosen, photo_report = choose_photo(item, video, work_dir / "photo", mode=photo_mode, photo_override=photo,
+                                                exclude_photo_sha256=excluded_photos)
             cover_report = render_clean_cover(chosen, big, cover_path, **classic_kwargs)
         if cover_report.get("idea"):
             used_ideas.append(cover_report["idea"])

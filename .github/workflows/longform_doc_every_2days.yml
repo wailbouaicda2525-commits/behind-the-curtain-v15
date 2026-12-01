@@ -1,11 +1,10 @@
 name: V41 — Behind The Curtain NAPOLEON PREMIUM 16:9 Daily Long-form
 
+# DISABLED by the owner on 2026-12-01 ("disable the long-form"): the Behind The Curtain stream is now
+# Shorts only (TikTok + Facebook Reels + YouTube Shorts, official specs per platform — see
+# napoleon_vvs_pulse.yml).  The daily 16:9 schedule is removed here AND the workflow is disabled on
+# GitHub, so it cannot fire; the manual dispatch is kept only for an explicit owner run.
 on:
-  schedule:
-    # Legacy filename only: this is ONE new NAPOLEON PREMIUM episode EVERY DAY.
-    # Starts early enough to render up to 60 minutes and upload privately before
-    # the platform-native 20:00 America/New_York release slot.
-    - cron: "0 8 * * *"
   workflow_dispatch:
     inputs:
       topic:

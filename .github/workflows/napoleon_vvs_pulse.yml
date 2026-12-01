@@ -1,6 +1,10 @@
-name: NAPOLEON VVS — Endless Pulse (one story every 4–5 h, 24/7, TikTok + Facebook)
+name: NAPOLEON VVS — Endless Pulse (one story every 4–5 h, 24/7, TikTok + Facebook + YouTube Shorts)
 
 # Owner policy (2026-12-01): one new story every 4 to 5 hours, no days off, endlessly.
+# Owner policy (2026-12-01, later): the same story is a SHORT on TikTok, Facebook Reels and YouTube — each
+# with its platform's official specs (platform_specs.py) — and the 16:9 long-form is disabled.
+# Owner policy (2026-12-01, later): the generated cover keeps its method (paper / red / hairline frame /
+# big Cinzel name) and may now use an AI-generated period photograph as its image (cover_ai_image.py).
 # The clock is interval-based only: target = last publication + 240 min + deterministic
 # pseudo-random 0..60 min (napoleon_pulse_schedule.py).  This pulse fires every 30 min and
 # exits in seconds unless the target is within BUILD_LEAD (25 min) or already passed.
@@ -101,7 +105,7 @@ jobs:
           if delay:
               time.sleep(delay + 5)                     # never publish a heartbeat before the 4 h mark
 
-      - name: Publish the story to TikTok and Facebook
+      - name: Publish the story as Shorts to TikTok, Facebook Reels and YouTube (official specs per platform)
         if: steps.pulse.outputs.due == 'true'
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
@@ -119,6 +123,17 @@ jobs:
           BTC_TIKTOK_APPROVAL_TOKEN: 'OWNER-APPROVED-BTC-TIKTOK-SOURCED-60S-WARMUP-2026-11-30'
           V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_ENABLED: '1'
           V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_APPROVAL_TOKEN: 'OWNER-APPROVED-TIKTOK-ONEFRAME-CLEAN-COVER-2026-12-01'
+          # AI images inside the generated cover (owner 2026-12-01: "add AI, keep the method").
+          V41_NAPOLEON_COVER_AI_IMAGES_ENABLED: '1'
+          V41_NAPOLEON_COVER_AI_IMAGES_APPROVAL_TOKEN: 'OWNER-APPROVED-COVER-AI-IMAGES-KEEP-STYLE-2026-12-01'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # YouTube Shorts (owner 2026-12-01: "shorts on Facebook, TikTok, YouTube; official specs; long-form off").
+          V41_NAPOLEON_YOUTUBE_SHORTS_ENABLED: '1'
+          V41_NAPOLEON_YOUTUBE_SHORTS_APPROVAL_TOKEN: 'OWNER-APPROVED-V41-NAPOLEON-YOUTUBE-SHORTS-OFFICIAL-SPECS-2026-12-01'
+          V41_EXPECTED_YOUTUBE_CHANNEL_TITLE: 'Behind The Curtain'
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           # 3.9 h = just under the shortest pulse interval, so a 4 h 00 min pulse never trips its own guard,
           # while any accidental double-fire (< 4 h) is still refused.  An owner-authorized "publish now"
           # dispatch lifts the guard for that single run only; the interval restarts from this publication.

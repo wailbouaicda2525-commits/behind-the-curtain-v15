@@ -236,7 +236,8 @@ class Channel2RoutingTests(unittest.TestCase):
                 mock.patch.dict(os.environ, env, clear=False),
                 mock.patch.object(story_publisher, "assert_authorized"),
                 mock.patch.object(story_publisher, "validate_plan",
-                                  return_value=(json.loads((root / "plan.json").read_text())["item"], root / "story.mp4", {"frames": 2160})),
+                                  return_value=(json.loads((root / "plan.json").read_text())["item"], root / "story.mp4",
+                                  {"duration_seconds": 58.0, "width": 1080, "height": 1920, "fps": 30.0, "frames": 1740})),
                 mock.patch.object(story_publisher, "find_btc_tiktok_channel", return_value=("primary-1", "BTC")),
                 mock.patch.object(story_publisher, "_buffer_gql", side_effect=self._buffer_channels([
                     {"id": SECOND_ID, "name": "btc2", "displayName": "Behind The Curtain 2", "service": "tiktok"}])),
