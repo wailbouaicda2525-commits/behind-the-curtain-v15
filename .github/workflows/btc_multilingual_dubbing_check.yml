@@ -1,0 +1,26 @@
+name: BTC — Eight-language dubbing integration check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: btc-multilingual-dubbing-check
+  cancel-in-progress: false
+jobs:
+  offline-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install media tooling
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Run offline SEO, subtitle, timing and dubbed-MP4 checks (no publication)
+        run: python tools/test_seo_dubbing_offline.py

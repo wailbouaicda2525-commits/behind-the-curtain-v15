@@ -213,7 +213,10 @@ def publish_youtube_short(item: dict, video: Path, thumbnail: Path) -> dict:
     multilingual = {"status": "skipped", "reason": "not_attempted"}
     try:
         from youtube_multilingual_delivery import prepare_language_assets
-        multilingual = prepare_language_assets(item, video.parent / "multilingual_assets" / video_id, video_id, yt)
+        item_for_multilang = dict(item)
+        item_for_multilang["asset_local_path"] = str(video)
+        item_for_multilang["youtube_description"] = description
+        multilingual = prepare_language_assets(item_for_multilang, video.parent / "multilingual_assets" / video_id, video_id, yt)
         print(f"[YOUTUBE LANGUAGES] {multilingual.get('status')} langs={multilingual.get('languages', [])} "
               f"caption_tracks={len(multilingual.get('caption_tracks', []))} dubbed_tracks_attached={multilingual.get('dub_tracks_attached', False)}", flush=True)
     except Exception as exc:

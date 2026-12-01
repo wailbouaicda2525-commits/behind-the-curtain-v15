@@ -189,7 +189,8 @@ jobs:
             /tmp/napoleon_vvs_pulse-*/SOURCE_MANIFEST.json
             /tmp/napoleon_vvs_pulse-*/plan.json
             /tmp/napoleon_vvs_pulse-*/tiktok_oneframe/*
-            /tmp/napoleon_vvs_pulse-*/multilingual_assets/*/*
+            /tmp/napoleon_vvs_pulse-*/multilingual_assets/*/dubbing/**
+            /tmp/napoleon_vvs_pulse-*/multilingual_assets/*/dubbing_8_languages.zip
             state/napoleon_vvs_receipt.json
           if-no-files-found: warn
           retention-days: 14
