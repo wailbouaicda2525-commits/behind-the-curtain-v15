@@ -1,8 +1,9 @@
-name: V41 — Behind The Curtain NAPOLEON 16:9 Daily Long-form
+name: V41 — Behind The Curtain NAPOLEON PREMIUM 16:9 Daily Long-form
 
 on:
   schedule:
-    # Starts early enough to render up to 45 minutes and upload privately before
+    # Legacy filename only: this is ONE new NAPOLEON PREMIUM episode EVERY DAY.
+    # Starts early enough to render up to 60 minutes and upload privately before
     # the platform-native 20:00 America/New_York release slot.
     - cron: "0 8 * * *"
   workflow_dispatch:
@@ -13,7 +14,7 @@ on:
         default: ""
         type: string
       chapters:
-        description: "0 = adaptive 12–45 min; otherwise 7–16 chapters"
+        description: "0 = adaptive 12–60 min; otherwise 7–21 chapters"
         required: false
         default: "0"
         type: string
@@ -38,6 +39,9 @@ env:
   GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
   PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
   GITHUB_EVENT_NAME: ${{ github.event_name }}
+  V41_NAPOLEON_DYNAMIC_MEDIA: "1"
+  V41_NAPOLEON_X264_PRESET: "fast"
+  V41_NAPOLEON_CRF: "17"
 
 concurrency:
   group: v41-behind-the-curtain-daily-longform
@@ -45,7 +49,7 @@ concurrency:
 
 jobs:
   build-and-schedule:
-    name: Build 12–45 min documentary and schedule YouTube
+    name: Build 12–60 min documentary and schedule YouTube at 20:00 US Eastern
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -72,7 +76,7 @@ jobs:
         run: |
           python v41_youtube_longform_uploader.py --verify-route --print-next-slot
 
-      - name: Build V41 NAPOLEON 16:9 documentary
+      - name: Build V41 NAPOLEON PREMIUM narration-led documentary
         env:
           DRY_RUN: ${{ inputs.dry_run || false }}
           TARGET_CHAPTERS: ${{ inputs.chapters || '0' }}
@@ -115,6 +119,9 @@ jobs:
             state/v41_longform_qa_last.json
             state/v41_longform_source_ledger_last.json
             /tmp/v41_napoleon_longform/v41_napoleon_16x9_thumb_1280x720.jpg
+            /tmp/v41_napoleon_longform/v41_napoleon_16x9_ai_keyart.jpg
+            /tmp/v41_napoleon_longform/v41_napoleon_16x9_ai_thumbnail.json
             /tmp/v41_napoleon_longform/ch_*/v41_napoleon_16x9_qa.jpg
+            /tmp/v41_napoleon_longform/ch_*/visual_beats/visual_plan.json
           retention-days: 30
           if-no-files-found: warn

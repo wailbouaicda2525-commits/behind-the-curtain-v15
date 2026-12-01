@@ -8,3 +8,5 @@ token*.json
 *.m4a
 /tmp/
 .venv/
+/image-search/
+/previews/
