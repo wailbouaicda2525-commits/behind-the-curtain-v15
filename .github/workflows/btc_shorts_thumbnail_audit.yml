@@ -1,6 +1,15 @@
-name: BTC Shorts thumbnail inventory
+name: BTC Shorts thumbnail repair
 on:
   workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Apply approved portrait covers to the verified BTC Shorts'
+        type: boolean
+        default: false
+      only_ids:
+        description: 'Optional comma-separated video IDs (restricted to reviewed BTC Shorts)'
+        type: string
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -9,25 +18,44 @@ concurrency:
 jobs:
   inventory:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
-      - name: Inventory verified BTC channel (read only)
+      - name: Inventory or repair verified BTC channel
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: python3 youtube_shorts_retrofit.py --report state/btc_shorts_thumbnail_inventory.json
-      - name: Save inventory on this branch
+          APPLY: ${{ inputs.apply }}
+          ONLY_IDS: ${{ inputs.only_ids }}
+        run: |
+          set -euo pipefail
+          if [[ "$APPLY" == 'true' ]]; then
+            python3 youtube_shorts_retrofit.py --apply --only-ids "$ONLY_IDS" --report state/btc_shorts_thumbnail_repair.json
+          else
+            python3 youtube_shorts_retrofit.py --report state/btc_shorts_thumbnail_inventory.json
+          fi
+      - name: Upload backups and new covers
+        if: always() && inputs.apply == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: btc-shorts-covers-${{ github.run_id }}
+          path: /tmp/btc_shorts_covers/*.jpg
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Save results on this branch
+        if: always()
         run: |
           set -euo pipefail
           git config user.name 'BTC thumbnail bot'
           git config user.email 'bot@behindthecurtain.local'
-          git add state/btc_shorts_thumbnail_inventory.json
+          for f in state/btc_shorts_thumbnail_inventory.json state/btc_shorts_thumbnail_repair.json; do
+            [[ ! -f "$f" ]] || git add "$f"
+          done
           if ! git diff --cached --quiet; then
             git commit -m 'chore: record BTC Shorts inventory [skip ci]'
             git push origin "HEAD:${GITHUB_REF_NAME}"

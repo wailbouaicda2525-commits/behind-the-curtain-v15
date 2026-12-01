@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from pathlib import Path
 
-from retrofit_thumbnails_v21 import CURATED_VIDEO_SPECS, _parse_iso_duration_sec
+from retrofit_thumbnails_v21 import CURATED_VIDEO_SPECS, _parse_iso_duration_sec, fetch_archival_photos_for_video
 from v41_youtube_longform_uploader import verify_btc_channel, youtube_service
+from cover_ideas import compose_idea, render_idea_cover
+from platform_specs import check_youtube_thumbnail
 
 # Verified from the owner's last published Short; never rely on the title alone.
 CHANNEL_ID = "UCL-K8JsZ68sjxMLB_bPmqGw"
@@ -49,16 +52,93 @@ def inventory(yt):
     return {"channel": channel, "videos": videos}
 
 
+# Exact video IDs from the verified BTC channel inventory, with event-focused names and source queries.
+EVENTS = {
+    "n5wUHhtxdVI": ("STARFISH PRIME", "Starfish Prime"),
+    "PS9Zd0n1Lqo": ("SECRET CITY", "Closed city"),
+    "A8AY73deNuo": ("CHEYENNE MOUNTAIN", "Cheyenne Mountain Complex"),
+    "wR3ly59f5aE": ("OPERATION MINCEMEAT", "Operation Mincemeat"),
+    "W8Uecs5wYRo": ("U-2 INCIDENT", "1960 U-2 incident"),
+    "6zraBvsR92g": ("CAMP CENTURY", "Camp Century"),
+    "47W1xfzILTo": ("GOLDSBORO BOMBS", "1961 Goldsboro B-52 crash"),
+    "slZHuN2oS1M": ("OPERATION PAPERCLIP", "Operation Paperclip"),
+    "UFASu1GdEXU": ("ALCATRAZ ESCAPE", "June 1962 Alcatraz escape"),
+    "GVDungL64vA": ("D. B. COOPER", "D. B. Cooper"),
+    "kXm0hXh7UlQ": ("NUCLEAR FALSE ALARM", "1983 Soviet nuclear false alarm incident"),
+    "ThjCOZuwY9Q": ("BERLIN SPY TUNNEL", "Operation Gold"),
+    "DosLi1gUL24": ("PROJECT AZORIAN", "Project Azorian"),
+}
+
+
+def retrofit(yt, videos, work_dir, report_path, only_ids=None):
+    """Modify only inventoried public BTC Shorts. Back up the previous image before each write."""
+    import requests
+    from googleapiclient.http import MediaFileUpload
+
+    root = Path(work_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    selected = set(only_ids or EVENTS)
+    if selected - EVENTS.keys():
+        raise ValueError("Unknown video ID; refusing to modify an unreviewed video")
+    results = []
+    for v in videos:
+        vid = v["id"]
+        if vid not in selected:
+            continue
+        row = {"id": vid, "title": v["title"], "status": "pending"}
+        results.append(row)
+        try:
+            if v["visibility"] != "public" or not v["short_indicators"] or not 0 < v["duration_seconds"] <= 180:
+                raise ValueError("Not a verified public Short")
+            info = yt.videos().list(part="snippet", id=vid).execute()["items"][0]
+            if info["snippet"]["channelId"] != CHANNEL_ID:
+                raise ValueError("Unexpected channel")
+            thumbs = info["snippet"].get("thumbnails") or {}
+            old = thumbs.get("shortsAspectRatio") or thumbs.get("high") or {}
+            response = requests.get(old.get("url", ""), timeout=30)
+            response.raise_for_status()
+            (root / f"before_{vid}.jpg").write_bytes(response.content)
+            name, wiki = EVENTS[vid]
+            photos = fetch_archival_photos_for_video(vid, v["title"], {"wiki": [wiki]}, str(root / "photos"))
+            if not photos:
+                raise ValueError("No matching archival image; original thumbnail retained")
+            idea, layout = compose_idea("youtube:" + vid, name)
+            out = root / f"after_{vid}.jpg"
+            render_idea_cover(photos[0], name, out, idea, layout)
+            check_youtube_thumbnail(out)
+            yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(out), mimetype="image/jpeg")).execute()
+            row.update(status="accepted", name=name, thumbnail_size="1080x1920", short_url=f"https://www.youtube.com/shorts/{vid}")
+            # A returned shortsAspectRatio alone is not proof that the new image propagated.
+            time.sleep(3)
+            new_info = yt.videos().list(part="snippet", id=vid).execute()["items"][0]
+            row["shorts_aspect_available"] = "shortsAspectRatio" in (new_info["snippet"].get("thumbnails") or {})
+        except Exception as exc:
+            row.update(status="failed", error=str(exc)[:400])
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps({"channel_id": CHANNEL_ID, "results": results}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", required=True)
+    parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--only-ids", default="")
+    parser.add_argument("--work-dir", default="/tmp/btc_shorts_covers")
     args = parser.parse_args()
-    result = inventory(youtube_service())
+    yt = youtube_service()
+    result = inventory(yt)
     path = Path(args.report)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"::notice title=SHORTS INVENTORY::{len(result['videos'])} channel videos; "
-          f"{sum(bool(v['short_indicators']) for v in result['videos'])} identified as Shorts", flush=True)
+    if args.apply:
+        selected = [x.strip() for x in args.only_ids.split(",") if x.strip()]
+        rows = retrofit(yt, result["videos"], args.work_dir, path, selected or None)
+        print(f"::notice title=SHORTS COVERS::{sum(x['status'] == 'accepted' for x in rows)} accepted; "
+              f"{sum(x['status'] == 'failed' for x in rows)} failed; propagation not verified", flush=True)
+    else:
+        path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"::notice title=SHORTS INVENTORY::{len(result['videos'])} channel videos; "
+              f"{sum(bool(v['short_indicators']) for v in result['videos'])} identified as Shorts", flush=True)
 
 
 if __name__ == "__main__":
