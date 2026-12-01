@@ -1,0 +1,98 @@
+name: NAPOLEON reference-style pilot — preview only
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: napoleon-reference-style-pilot
+  cancel-in-progress: false
+
+jobs:
+  build-preview:
+    name: Render 2–4 minute pilot without publishing
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout this branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install renderer and FFprobe
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Validate fixed preview content
+        run: python previews/napoleon_reference_style_pilot/build_pilot.py --validate-only
+
+      - name: Render narration, picture and five-second QA
+        env:
+          PILOT_X264_PRESET: fast
+          PILOT_CRF: "18"
+        run: |
+          python previews/napoleon_reference_style_pilot/build_pilot.py \
+            --work-dir /tmp/napoleon_reference_style_pilot
+
+      - name: Verify no publication side effects
+        run: |
+          set -euo pipefail
+          test -f previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_1080p.mp4
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('previews/napoleon_reference_style_pilot')
+          report = json.loads((root / 'qa_report.json').read_text())
+          assert report['preview_only'] is True
+          assert report['published'] is False
+          assert report['scheduled'] is False
+          assert report['book_midroll'] is False
+          assert report['qa'] == 'technical_pass_visual_review_pending'
+          print('Preview-only guard and technical QA passed; visual review remains pending.')
+          PY
+
+      - name: Upload preview artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: napoleon-reference-style-pilot-${{ github.run_id }}
+          path: |
+            previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_1080p.mp4
+            previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot.srt
+            previews/napoleon_reference_style_pilot/QA_contact_sheet_*.jpg
+            previews/napoleon_reference_style_pilot/visual_plan.json
+            previews/napoleon_reference_style_pilot/qa_report.json
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Save preview on this branch
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f \
+            previews/napoleon_reference_style_pilot/build_pilot.py \
+            previews/napoleon_reference_style_pilot/pilot_content.json \
+            previews/napoleon_reference_style_pilot/SOURCES.md \
+            previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_1080p.mp4 \
+            previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot.srt \
+            previews/napoleon_reference_style_pilot/visual_plan.json \
+            previews/napoleon_reference_style_pilot/qa_report.json \
+            previews/napoleon_reference_style_pilot/QA_contact_sheet_*.jpg
+          if git diff --cached --quiet; then
+            echo "Preview outputs are unchanged."
+            exit 0
+          fi
+          git commit -m "preview: render reference-style kommunalka pilot [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
