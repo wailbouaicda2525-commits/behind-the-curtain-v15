@@ -7,7 +7,12 @@ name: NAPOLEON VVS — Endless Pulse (one story every 4–5 h, 24/7, TikTok + Fa
 on:
   schedule:
     - cron: '*/30 * * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      publish_now:
+        description: "Owner-authorized immediate publish (ignores the 4–5 h target and the interval guard for this run only)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,14 +31,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Resolve the pulse (due only when the next 4–5 h target is near)
+      - name: Resolve the pulse (due only when the next 4–5 h target is near, or owner says publish now)
         id: pulse
+        env:
+          PULSE_FORCE: ${{ inputs.publish_now }}
         run: python3 napoleon_pulse_schedule.py
 
       - name: Announce pulse
         if: steps.pulse.outputs.due == 'true'
         run: |
-          echo "::notice title=NAPOLEON VVS PULSE::due — publish at ${{ steps.pulse.outputs.target_utc }} (${{ steps.pulse.outputs.target_eastern }}, ${{ steps.pulse.outputs.local_time }} Africa/Algiers), interval ${{ steps.pulse.outputs.interval_minutes }} min after the last story"
+          echo "::notice title=NAPOLEON VVS PULSE::${{ steps.pulse.outputs.forced == 'true' && 'OWNER PUBLISH NOW' || 'due' }} — publish at ${{ steps.pulse.outputs.target_utc }} (${{ steps.pulse.outputs.target_eastern }}, ${{ steps.pulse.outputs.local_time }} Africa/Algiers), interval ${{ steps.pulse.outputs.interval_minutes }} min after the last story"
           {
             echo "## NAPOLEON VVS · endless pulse"
             echo "- Policy: **one NEW story every 4–5 hours, 24/7, endlessly** (TikTok + Facebook Reels)"
@@ -113,8 +120,9 @@ jobs:
           V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_ENABLED: '1'
           V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_APPROVAL_TOKEN: 'OWNER-APPROVED-TIKTOK-ONEFRAME-CLEAN-COVER-2026-12-01'
           # 3.9 h = just under the shortest pulse interval, so a 4 h 00 min pulse never trips its own guard,
-          # while any accidental double-fire (< 4 h) is still refused.
-          NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: '3.9'
+          # while any accidental double-fire (< 4 h) is still refused.  An owner-authorized "publish now"
+          # dispatch lifts the guard for that single run only; the interval restarts from this publication.
+          NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '3.9' }}
           SOCIAL_SLOT: ${{ steps.pulse.outputs.slot }}
           NAPOLEON_VVS_LOCAL_DATE: ${{ steps.pulse.outputs.local_date }}
         run: |
