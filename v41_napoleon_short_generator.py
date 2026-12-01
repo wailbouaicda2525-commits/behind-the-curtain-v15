@@ -815,6 +815,7 @@ def main() -> int:
         "synchronized_captions": True,
         "caption_cues": cue_count,
         "english_cinematic_narration": True,
+        "narration": script["narration"],
         "voice_tempo_ratio": round(tempo, 6),
         "voice_first_nonzero_seconds": first_pcm(voice),
         "rejected_v2_used": False,

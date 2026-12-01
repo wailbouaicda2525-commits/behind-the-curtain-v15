@@ -7,7 +7,7 @@ in 7 high-RPM / high-volume global languages + locks `defaultLanguage="en"` and
 `defaultAudioLanguage="en"` so YouTube Auto-Dubbing pairs with native localized
 titles worldwide:
   fr (French), es (Spanish), de (German), pt (Portuguese),
-  it (Italian), ar (Arabic), ja (Japanese)
+  it (Italian), ar (Arabic), ru (Russian)
 
 Guarantees 7/7 languages even on long descriptions by compacting description
 translation (~700 chars SEO summary + auto-preserved URLs) + automatic retry
@@ -25,7 +25,8 @@ from typing import Dict, List, Optional, Tuple
 
 import requests
 
-TARGET_LANGS: Tuple[str, ...] = ("fr", "es", "de", "pt", "it", "ar", "ja")
+# English is the master language; these seven localized metadata languages make eight total.
+TARGET_LANGS: Tuple[str, ...] = ("fr", "es", "de", "pt", "it", "ar", "ru")
 LANG_NAMES = {
     "fr": "French (natural engaging YouTube CTR title + concise description)",
     "es": "Spanish (natural engaging YouTube CTR title + concise description)",
@@ -33,7 +34,7 @@ LANG_NAMES = {
     "pt": "Portuguese (Brazilian/global natural engaging YouTube CTR title + concise description)",
     "it": "Italian (natural engaging YouTube CTR title + concise description)",
     "ar": "Arabic (crisp engaging YouTube CTR title + concise description)",
-    "ja": "Japanese (natural engaging YouTube CTR title + concise description)",
+    "ru": "Russian (natural engaging YouTube CTR title + concise description)",
 }
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -393,7 +394,7 @@ def run_retroactive_channel_localization(max_videos: int = 50, force: bool = Fal
 
 
 def main():
-    ap = argparse.ArgumentParser(description="YouTube 7-Language Auto-Localization SEO Engine")
+    ap = argparse.ArgumentParser(description="YouTube localized SEO metadata engine (English + seven languages)")
     ap.add_argument("--retroactive", action="store_true", help="Localize all existing videos on the channel")
     ap.add_argument("--video-id", default="", help="Localize one specific video ID")
     ap.add_argument("--max-videos", type=int, default=50)

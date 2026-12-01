@@ -210,6 +210,15 @@ def publish_youtube_short(item: dict, video: Path, thumbnail: Path) -> dict:
     video_id = str(response["id"])
     thumbnail_set = _set_thumbnail_with_shorts_guarantee(yt, video_id, str(thumbnail), is_short=True)
     print(f"[YOUTUBE SHORT LIVE] https://www.youtube.com/shorts/{video_id} thumbnail_set={thumbnail_set}", flush=True)
+    multilingual = {"status": "skipped", "reason": "not_attempted"}
+    try:
+        from youtube_multilingual_delivery import prepare_language_assets
+        multilingual = prepare_language_assets(item, video.parent / "multilingual_assets" / video_id, video_id, yt)
+        print(f"[YOUTUBE LANGUAGES] {multilingual.get('status')} langs={multilingual.get('languages', [])} "
+              f"caption_tracks={len(multilingual.get('caption_tracks', []))} dubbed_tracks_attached={multilingual.get('dub_tracks_attached', False)}", flush=True)
+    except Exception as exc:
+        multilingual = {"status": "partial_or_failed", "error": str(exc)[:400]}
+        print(f"::warning title=YOUTUBE MULTILINGUAL ASSETS::{str(exc)[:250]}", flush=True)
     return {
         "youtube_video_id": video_id,
         "youtube_url": f"https://www.youtube.com/shorts/{video_id}",
@@ -218,6 +227,7 @@ def publish_youtube_short(item: dict, video: Path, thumbnail: Path) -> dict:
         "youtube_title": title,
         "youtube_thumbnail": str(thumbnail),
         "youtube_thumbnail_set": bool(thumbnail_set),
+        "youtube_multilingual": multilingual,
     }
 
 

@@ -136,6 +136,7 @@ jobs:
           V41_NAPOLEON_BOOK_ENDCARD_ENABLED: '1'
           V41_NAPOLEON_BOOK_ENDCARD_APPROVAL_TOKEN: 'OWNER-APPROVED-BOOK-ENDCARD-END-ONLY-2026-12-01'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           # YouTube Shorts (owner 2026-12-01: "shorts on Facebook, TikTok, YouTube; official specs; long-form off").
           V41_NAPOLEON_YOUTUBE_SHORTS_ENABLED: '1'
           V41_NAPOLEON_YOUTUBE_SHORTS_APPROVAL_TOKEN: 'OWNER-APPROVED-V41-NAPOLEON-YOUTUBE-SHORTS-OFFICIAL-SPECS-2026-12-01'
@@ -188,6 +189,7 @@ jobs:
             /tmp/napoleon_vvs_pulse-*/SOURCE_MANIFEST.json
             /tmp/napoleon_vvs_pulse-*/plan.json
             /tmp/napoleon_vvs_pulse-*/tiktok_oneframe/*
+            /tmp/napoleon_vvs_pulse-*/multilingual_assets/*/*
             state/napoleon_vvs_receipt.json
           if-no-files-found: warn
           retention-days: 14
