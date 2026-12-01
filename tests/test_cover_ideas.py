@@ -16,9 +16,10 @@ import v41_napoleon_story_publish as story_publisher
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = ("BERLIN BLOCKADE", "OPERATION GOLD", "CLOSED CITY", "PROJECT AZORIAN", "EAST BERLIN",
          "THE HOLLOW DOKEN", "S VALINDA", "STASI ARCHIVE")
-CONTINUOUS_01 = ("order", "anchor", "photo_share", "align", "name_scale", "rule", "rule_len", "rule_thick",
-                 "rule_color", "red", "tone_kind", "tone_strength", "name_color", "zoom", "focus_x", "focus_y",
-                 "frame_inset", "frame_thick", "frame_color", "plate", "margin_x", "ornament", "ornament_size")
+CONTINUOUS_01 = ("family", "order", "anchor", "photo_share", "split", "gap", "shape", "band", "align", "name_scale",
+                 "rule", "rule_len", "rule_thick", "rule_color", "bar", "red", "tone_kind", "tone_strength", "name_color",
+                 "zoom", "focus_x", "focus_y", "zoom2", "focus2_x", "focus2_y", "frame_inset", "frame_thick", "frame_color",
+                 "plate", "margin_x", "ornament", "ornament_size")
 
 
 def _photo(path: Path, seed: int = 5) -> Path:
@@ -61,21 +62,33 @@ class IdeaGeneratorTests(unittest.TestCase):
         self.assertFalse(ci.too_close(ci.generate_idea("btc:other"), [idea.as_dict()], threshold=0.05))
 
     def test_every_generated_idea_respects_the_hard_geometry_rules(self):
+        families = set()
         for index, name in enumerate(NAMES * 4):
             seed = f"btc:story-{index}"
             idea, layout = ci.compose_idea(seed, name)
             self.assertEqual(idea.seed, seed)
-            for box in (layout.name_box, layout.photo):
+            self.assertEqual(layout.family, idea.family_name())
+            families.add(layout.family)
+            ci.validate_idea_layout(layout, idea)                      # idempotent: a returned layout is always valid
+            for box in layout.key_boxes():                             # name + every photo piece
                 left, top, right, bottom = box
-                self.assertGreaterEqual(top, oneframe.GRID_SAFE_TOP, (seed, name, box))
-                self.assertLessEqual(bottom, oneframe.GRID_SAFE_BOTTOM, (seed, name, box))
+                self.assertGreaterEqual(top, oneframe.GRID_SAFE_TOP, (seed, name, layout.family, box))
+                self.assertLessEqual(bottom, oneframe.GRID_SAFE_BOTTOM, (seed, name, layout.family, box))
                 self.assertGreaterEqual(left, 0)
                 self.assertLessEqual(right, oneframe.CANVAS_W)
-            self.assertGreaterEqual(layout.photo[2] - layout.photo[0], ci.PHOTO_MIN_W)
-            self.assertGreaterEqual(layout.photo[3] - layout.photo[1], ci.PHOTO_MIN_H)
-            self.assertTrue(layout.name_box[3] <= layout.photo[1] or layout.photo[3] <= layout.name_box[1], "name overlaps photo")
+            for piece in layout.pieces:
+                self.assertGreaterEqual(piece.box[2] - piece.box[0], piece.min_w, (seed, layout.family))
+                self.assertGreaterEqual(piece.box[3] - piece.box[1], piece.min_h, (seed, layout.family))
+                self.assertIn(piece.tone, {"duotone", "red-wash", "halftone"})
+                self.assertIn(piece.shape, {"rect", "arch", "circle"})
+            if not layout.allow_overlap:
+                n = layout.name_box
+                for piece in layout.pieces:
+                    p = piece.box
+                    self.assertFalse(n[2] > p[0] and p[2] > n[0] and n[3] > p[1] and p[3] > n[1], "name overlaps photo")
             self.assertLessEqual(len(layout.name_lines), oneframe.TITLE_MAX_LINES)
-            self.assertIn(layout.ornament, {"none", "corner-ticks", "double-rule", "diamond", "second-plate"})
+            self.assertIn(layout.ornament, set(ci.ORNAMENTS))
+        self.assertGreaterEqual(len(families), 6, families)          # the vocabulary is really used, not one family
 
     def test_compose_never_returns_an_idea_close_to_the_recent_ones(self):
         used: list[dict] = []
@@ -84,6 +97,45 @@ class IdeaGeneratorTests(unittest.TestCase):
             for previous in used:
                 self.assertGreaterEqual(ci.idea_distance(idea, previous), 0.22)
             used.append(idea.as_dict())
+
+    def test_every_family_renders_with_its_own_vocabulary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            photo = _photo(root / "p.jpg")
+            seen = set()
+            for index, family in enumerate(ci.FAMILIES):
+                rendered = False
+                for attempt in range(80):
+                    idea = ci.CoverIdea(**{**ci.generate_idea(f"btc:{family}|{attempt}").as_dict(),
+                                           "family": (index + 0.01) / len(ci.FAMILIES)})
+                    try:
+                        layout = ci.compute_idea_layout(idea, "BERLIN BLOCKADE")
+                    except ValueError:
+                        continue
+                    report = ci.render_idea_cover(photo, "BERLIN BLOCKADE", root / f"{family}.png", idea, layout)
+                    self.assertEqual(report["family"], family)
+                    self.assertEqual(report["canvas"], [1080, 1920])
+                    with Image.open(root / f"{family}.png") as image:
+                        self.assertEqual(image.size, (1080, 1920))
+                    rendered = True
+                    break
+                self.assertTrue(rendered, family)
+                seen.add(family)
+            self.assertEqual(seen, set(ci.FAMILIES))
+            self.assertEqual(set(ci.ORNAMENTS), {"none", "corner-ticks", "double-rule", "diamond", "second-plate", "stamp"})
+
+    def test_diptych_uses_two_different_treatments_of_the_same_red(self):
+        idea = ci.generate_idea("btc:diptych|tone")
+        self.assertIn(idea.second_tone(), {"duotone", "red-wash", "halftone"})
+        self.assertNotEqual(idea.second_tone(), idea.tone())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            small = Image.new("RGB", (64, 64), (90, 90, 90))
+            dots = ci._halftone(small, ci.red_color(0.0), 0.5)
+            self.assertEqual(dots.size, (64, 64))
+            colors = dots.getcolors(maxcolors=4096)
+            self.assertTrue(any(c[1] == ci.PAPER for c in colors))              # paper shows between the dots
+            self.assertTrue(any(c[1] == ci.red_color(0.0) for c in colors))     # and the red dots exist
 
     def test_compose_fails_loudly_when_every_attempt_is_excluded(self):
         blocker = ci.generate_idea("btc:blocker")
@@ -103,7 +155,7 @@ class IdeaRenderingTests(unittest.TestCase):
             self.assertEqual(report["name"], "BERLIN BLOCKADE")
             self.assertEqual(report["canvas"], [1080, 1920])
             self.assertEqual(report["idea"], idea.as_dict())
-            self.assertIn(report["tone"], {"duotone", "red-wash"})
+            self.assertIn(report["tone"], {"duotone", "red-wash", "halftone"})
             self.assertEqual(len(report["cover_sha256"]), 64)
             with Image.open(root / "cover.png") as image:
                 self.assertEqual(image.size, (1080, 1920))
