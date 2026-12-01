@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build-preview:
-    name: Render 2–4 minute pilot without publishing
+    name: Render exact two-minute pilot without publishing
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -53,7 +53,7 @@ jobs:
       - name: Verify no publication side effects
         run: |
           set -euo pipefail
-          test -f previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_1080p.mp4
+          test -f previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_2min_1080p.mp4
           python - <<'PY'
           import json
           from pathlib import Path
@@ -63,6 +63,8 @@ jobs:
           assert report['published'] is False
           assert report['scheduled'] is False
           assert report['book_midroll'] is False
+          assert abs(report['duration_seconds'] - 120.0) < 0.10
+          assert report['checks']['runtime_exactly_120_seconds_within_0_1s'] is True
           assert report['qa'] == 'technical_pass_visual_review_pending'
           print('Preview-only guard and technical QA passed; visual review remains pending.')
           PY
@@ -73,7 +75,7 @@ jobs:
         with:
           name: napoleon-reference-style-pilot-${{ github.run_id }}
           path: |
-            previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_1080p.mp4
+            previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_2min_1080p.mp4
             previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot.srt
             previews/napoleon_reference_style_pilot/QA_contact_sheet_*.jpg
             previews/napoleon_reference_style_pilot/visual_plan.json
@@ -102,12 +104,15 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm --ignore-unmatch \
+            previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_1080p.mp4 \
+            previews/napoleon_reference_style_pilot/QA_contact_sheet_03.jpg
           git add -f \
             previews/napoleon_reference_style_pilot/build_pilot.py \
             previews/napoleon_reference_style_pilot/pilot_content.json \
             previews/napoleon_reference_style_pilot/SOURCES.md \
             previews/napoleon_reference_style_pilot/assets/*.jpg \
-            previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_1080p.mp4 \
+            previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot_2min_1080p.mp4 \
             previews/napoleon_reference_style_pilot/NAPOLEON_Reference_Style_Pilot.srt \
             previews/napoleon_reference_style_pilot/visual_plan.json \
             previews/napoleon_reference_style_pilot/qa_report.json \

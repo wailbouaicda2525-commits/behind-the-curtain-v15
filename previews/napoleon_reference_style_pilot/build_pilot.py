@@ -28,6 +28,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from voice_engine_v15 import mix_cinema_audio_v15, synthesize_voice_v15  # noqa: E402
+from v41_napoleon_runtime import conform_audio_to_wav, require_safe_tempo  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE / "assets"
@@ -429,7 +430,8 @@ def write_wav(path: Path, samples: np.ndarray) -> None:
 
 def validate_content(content: dict) -> None:
     rows = content["segments"]
-    assert 30 <= len(rows) <= 40
+    assert content.get("target_duration_seconds") == 120.0
+    assert 18 <= len(rows) <= 24
     assert {row["chapter"] for row in rows} == {0, 1, 2}
     assert sum(row.get("chapter_title") is not None for row in rows) == 2
     for row in rows:
@@ -443,7 +445,7 @@ def validate_content(content: dict) -> None:
     print(f"Content QA: {len(rows)} measured phrases, {sum(len(r['text'].split()) for r in rows)} words, 2 chapters, no promotion")
 
 
-def prepare_audio(content: dict, work: Path) -> tuple[list[dict], float, Path]:
+def prepare_audio(content: dict, work: Path) -> tuple[list[dict], float, Path, dict]:
     audio_dir = work / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
     segments = []
@@ -480,21 +482,55 @@ def prepare_audio(content: dict, work: Path) -> tuple[list[dict], float, Path]:
         timeline.append(row)
         cursor = row["scene_end"]
         previous_chapter = row["chapter"]
-    total_dur = math.ceil((cursor + 1.15) * FPS) / FPS
+    raw_total = math.ceil((cursor + 1.15) * FPS) / FPS
     for index, row in enumerate(timeline[:-1]):
         row["scene_end"] = timeline[index + 1]["scene_start"]
-    timeline[-1]["scene_end"] = total_dur
+    timeline[-1]["scene_end"] = raw_total
 
-    voice = np.zeros(int(round(total_dur * SR)), dtype=np.float32)
+    voice = np.zeros(int(round(raw_total * SR)), dtype=np.float32)
     for row in timeline:
         offset = int(round(row["cue_start"] * SR))
         samples = row["samples"]
         voice[offset:offset + len(samples)] = samples
-    voice_wav = audio_dir / "voice_exact_timeline.wav"
-    write_wav(voice_wav, voice)
+    raw_voice_wav = audio_dir / "voice_raw_timeline.wav"
+    write_wav(raw_voice_wav, voice)
+
+    # The script is authored close to two minutes. Only a bounded, pitch-
+    # preserving adjustment is allowed; a large mismatch fails instead of
+    # producing another over-length preview or an unnaturally fast narrator.
+    total_dur = float(content["target_duration_seconds"])
+    tempo = raw_total / total_dur
+    require_safe_tempo(tempo, "two-minute pilot")
+    conformed_wav = audio_dir / "voice_conformed.wav"
+    conformed_duration = conform_audio_to_wav(FFMPEG, raw_voice_wav, conformed_wav, tempo)
+    if abs(conformed_duration - total_dur) > 0.25:
+        raise RuntimeError(f"Narration conformance missed 120 seconds: {conformed_duration:.4f}")
+    time_scale = conformed_duration / raw_total
+    for row in timeline:
+        for key in ("scene_start", "scene_end", "cue_start", "speech_end", "audio_duration"):
+            row[key] *= time_scale
+    timeline[-1]["scene_end"] = total_dur
+
+    # PCM padding/trimming makes the container exactly 120.000 seconds without
+    # changing speech pitch or accumulating per-chapter timestamp drift.
+    conformed_samples = decode_mono(conformed_wav)
+    exact_voice = np.zeros(int(round(total_dur * SR)), dtype=np.float32)
+    copy_count = min(len(conformed_samples), len(exact_voice))
+    exact_voice[:copy_count] = conformed_samples[:copy_count]
+    exact_voice_wav = audio_dir / "voice_exact_120s.wav"
+    write_wav(exact_voice_wav, exact_voice)
+    conformance = {
+        "raw_duration_seconds": raw_total,
+        "target_duration_seconds": total_dur,
+        "tempo_ratio": tempo,
+        "actual_time_scale": time_scale,
+        "conformed_duration_before_exact_padding": conformed_duration,
+        "maximum_allowed_tempo_adjustment": 0.06,
+    }
+    print(f"[EXACT RUNTIME] raw={raw_total:.3f}s target={total_dur:.3f}s tempo={tempo:.5f}", flush=True)
     mix_path = audio_dir / "pilot_mix.m4a"
-    mix_cinema_audio_v15(str(voice_wav), total_dur, 0.0, str(mix_path), seed=1953, sfx_plan=[], sound_profile="napoleon_premium")
-    return timeline, total_dur, mix_path
+    mix_cinema_audio_v15(str(exact_voice_wav), total_dur, 0.0, str(mix_path), seed=1953, sfx_plan=[], sound_profile="napoleon_premium")
+    return timeline, total_dur, mix_path, conformance
 
 
 def srt_timestamp(seconds: float) -> str:
@@ -569,8 +605,8 @@ def qa_video(output: Path, total_dur: float, work: Path, out_dir: Path) -> dict:
     duration = float(probe["format"]["duration"])
     assert video["width"] == W and video["height"] == H
     assert video["r_frame_rate"] == f"{FPS}/1"
-    assert abs(duration - total_dur) < 0.20, (duration, total_dur)
-    assert 120 <= duration <= 240
+    assert abs(duration - total_dur) < 0.10, (duration, total_dur)
+    assert total_dur == 120.0
 
     frame_dir = work / "qa_frames"
     frame_dir.mkdir(parents=True, exist_ok=True)
@@ -616,7 +652,7 @@ def qa_video(output: Path, total_dur: float, work: Path, out_dir: Path) -> dict:
         "contact_sheets": sheets,
         "frame_statistics": stats,
         "checks": {
-            "runtime_2_to_4_minutes": True,
+            "runtime_exactly_120_seconds_within_0_1s": True,
             "1080p_24fps": True,
             "all_samples_decoded": True,
             "no_blank_sample_detected": True,
@@ -638,7 +674,9 @@ def main() -> int:
         return 0
     args.work_dir.mkdir(parents=True, exist_ok=True)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    timeline, total_dur, mix_path = prepare_audio(content, args.work_dir)
+    for stale_sheet in args.output_dir.glob("QA_contact_sheet_*.jpg"):
+        stale_sheet.unlink()
+    timeline, total_dur, mix_path, conformance = prepare_audio(content, args.work_dir)
     print(f"[PILOT TIMELINE] {total_dur:.3f}s | {len(timeline)} phrases | {sum(len(r['text'].split()) for r in timeline)} words", flush=True)
     plan = {
         "system": "NAPOLEON reference-style pilot",
@@ -646,6 +684,7 @@ def main() -> int:
         "published": False,
         "scheduled": False,
         "duration_seconds": total_dur,
+        "runtime_conformance": conformance,
         "chapters": 2,
         "anchor_policy": "Hold coherent imagery; advance meaning with measured 3–7 second micro-edits",
         "source_film_ratio": 0.0,
@@ -659,9 +698,11 @@ def main() -> int:
     for index, row in enumerate(timeline, 1):
         srt.extend([str(index), f"{srt_timestamp(row['cue_start'])} --> {srt_timestamp(row['speech_end'] + 0.06)}", row["text"], ""])
     (args.output_dir / "NAPOLEON_Reference_Style_Pilot.srt").write_text("\n".join(srt))
-    output = args.output_dir / "NAPOLEON_Reference_Style_Pilot_1080p.mp4"
+    output = args.output_dir / "NAPOLEON_Reference_Style_Pilot_2min_1080p.mp4"
     render(timeline, total_dur, mix_path, output)
     report = qa_video(output, total_dur, args.work_dir, args.output_dir)
+    report["target_duration_seconds"] = 120.0
+    report["runtime_conformance"] = conformance
     report["narration"] = {
         "phrases": len(timeline),
         "words": sum(len(row["text"].split()) for row in timeline),
