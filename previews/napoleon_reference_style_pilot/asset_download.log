@@ -1,6 +1,18 @@
+[01/15] corridor: plate source 1645x2193 JPEG, 708,715 bytes | original 1645x2193 image/jpeg | licence CC BY-SA 4.0 | artist <a href="//commons.wikimedia.org/w/index.php?title=User:Kommunalka1912&amp;action=edit&amp
+[02/15] room: plate source 3840x2880 JPEG, 1,660,496 bytes | original 4032x3024 image/jpeg | licence CC BY-SA 4.0 | artist <a href="//commons.wikimedia.org/w/index.php?title=User:Kommunalka1912&amp;action=edit&amp
+[03/15] cat_window: plate source 3258x4887 JPEG, 3,658,227 bytes | original 3258x4887 image/jpeg | licence CC BY-SA 4.0 | artist <a href="//commons.wikimedia.org/wiki/User:Alexkom000" title="User:Alexkom000">Alexey Koma
+[04/15] syro_stairs: plate source 1200x1600 JPEG, 222,718 bytes | original 1200x1600 image/jpeg | licence CC BY-SA 3.0 | artist <a href="//commons.wikimedia.org/wiki/User:NVO" title="User:NVO">NVO</a>
+[05/15] salamatinykh: plate source 3840x2560 JPEG, 1,415,667 bytes | original 5184x3456 image/jpeg | licence CC BY-SA 3.0 | artist <a href="//commons.wikimedia.org/w/index.php?title=User:Tohanet&amp;action=edit&amp;redlin
+[06/15] dorm_group: plate source 3840x2485 JPEG, 853,227 bytes | original 10200x6600 image/jpeg | licence CC BY-SA 4.0 | artist <a href="//commons.wikimedia.org/wiki/Category:Thomas_Taylor_Hammond" title="Category:Thom
+[07/15] dorm_work: plate source 3840x2485 JPEG, 1,308,398 bytes | original 10200x6600 image/jpeg | licence CC BY-SA 4.0 | artist <a href="//commons.wikimedia.org/wiki/Category:Thomas_Taylor_Hammond" title="Category:Thom
+[08/15] cat_room: plate source 3840x2481 JPEG, 2,067,448 bytes | original 4422x2857 image/jpeg | licence CC BY-SA 4.0 | artist <a href="//commons.wikimedia.org/wiki/User:Alexkom000" title="User:Alexkom000">Alexey Koma
+[09/15] dorogomilovo: plate source 3600x2415 JPEG, 949,460 bytes | original 3600x2415 image/jpeg | licence CC BY-SA 4.0 | artist <a href="//commons.wikimedia.org/wiki/Category:Thomas_Taylor_Hammond" title="Category:Thom
+[10/15] leninsky: plate source 3599x2440 JPEG, 647,491 bytes | original 3599x2440 image/jpeg | licence CC BY-SA 4.0 | artist <a href="//commons.wikimedia.org/wiki/Category:Thomas_Taylor_Hammond" title="Category:Thom
 Traceback (most recent call last):
-  File "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/download_assets.py", line 116, in <module>
+  File "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/download_assets.py", line 122, in <module>
     main()
-  File "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/download_assets.py", line 101, in main
-    raise RuntimeError(f"Thumbnail is smaller than requested: {width}x{height}")
-RuntimeError: Thumbnail is smaller than requested: 1645x2193
+  File "/home/runner/work/behind-the-curtain-v15/behind-the-curtain-v15/previews/napoleon_reference_style_pilot/download_assets.py", line 93, in main
+    image_response.raise_for_status()
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too many requests (f061ab2) for url: https://upload.wikimedia.org/wikipedia/commons/e/eb/Hammond_Slides_Central_Asia_Unlabeled_42.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
