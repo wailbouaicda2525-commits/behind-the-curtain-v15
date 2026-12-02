@@ -1,35 +1,43 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-11-30T19:36:45Z",
+  "updated_utc": "2026-12-02T03:19:02Z",
   "outliers": [
     {
       "channel": "The Infographics Show",
       "video_id": "JnP0pahxRt8",
       "title": "Karma Just Hit HP Printers. Hard.",
-      "views": 1365084,
-      "median": 387704,
-      "multiplier": 3.52
+      "views": 1391674,
+      "median": 230283,
+      "multiplier": 6.04
     },
     {
-      "channel": "History Matters",
-      "video_id": "rxV9Jx7fx3c",
-      "title": "Why didn't Napoleon just stop? (Short Animated Documentary)",
-      "views": 1625401,
-      "median": 715787,
-      "multiplier": 2.27
+      "channel": "The Infographics Show",
+      "video_id": "IaXKgPdoZwQ",
+      "title": "People are reporting Ozempic babies now...",
+      "views": 858072,
+      "median": 230283,
+      "multiplier": 3.73
     },
     {
       "channel": "The Infographics Show",
       "video_id": "IgWZXOQV7Ys",
       "title": "Cosmologists are rethinking the Big Bang now...",
-      "views": 852326,
-      "median": 387704,
-      "multiplier": 2.2
+      "views": 860100,
+      "median": 230283,
+      "multiplier": 3.73
+    },
+    {
+      "channel": "The Infographics Show",
+      "video_id": "mYfm059EHHU",
+      "title": "Boeing and Airbus Are Facing a Windowless Challenger",
+      "views": 837205,
+      "median": 230283,
+      "multiplier": 3.64
     }
   ],
   "top_outlier_patterns": [
-    "(3.52x) Karma Just Hit HP Printers. Hard.",
-    "(2.27x) Why didn't Napoleon just stop? (Short Animated Documentary)",
-    "(2.2x) Cosmologists are rethinking the Big Bang now..."
+    "(6.04x) Karma Just Hit HP Printers. Hard.",
+    "(3.73x) People are reporting Ozempic babies now...",
+    "(3.73x) Cosmologists are rethinking the Big Bang now..."
   ]
 }
