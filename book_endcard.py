@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Book promotion exclusively at the end of Facebook and YouTube stories.
+"""Professional YouTube-only book promotion at the end of each Short.
 
-Owner correction 2026-12-01: remove the book entirely from TikTok. TikTok gets
-only the original story (plus its one-frame story cover); no book clip or audio.
-Facebook and YouTube retain the narrated book ending and the buy link.
+The YouTube copy receives a branded image card, a short narrator line, and an Amazon URL.
+TikTok and Facebook always receive the untouched story with no book promotion.
 """
 from __future__ import annotations
 
@@ -38,7 +37,7 @@ ZOOM = 0.06                                            # slow push-in on the cov
 
 
 def book_footer() -> str:
-    """The buy line appended at the END of the Facebook / YouTube descriptions only (clickable there)."""
+    """The buy line appended at the END of the YouTube description only (clickable there)."""
     return f"\n\n📚 THE DECLASSIFIED VAULT — the official illustrated book: {BOOK_URL}"
 
 
@@ -317,28 +316,29 @@ def _book_clip(video: Path, work_dir: Path, tag: str, with_url: bool, line: str)
 
 
 def prepare_book_endcards(video: Path | str, work_dir: Path | str, media_qa: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Build the Facebook/YouTube ending only. TikTok must use the original story."""
+    """Build the promotional ending for YouTube only; TikTok and Facebook remain untouched."""
     from tiktok_oneframe_cover import probe_video
 
     video, work_dir = Path(video), Path(work_dir)
-    linked = _book_clip(video, work_dir, "fb_yt", with_url=True, line=VOICE_LINE_LINKED)
-    probe = probe_video(linked["video"])
+    youtube = _book_clip(video, work_dir, "youtube", with_url=True, line=VOICE_LINE_LINKED)
+    probe = probe_video(youtube["video"])
     qa = dict(media_qa or {})
     qa.update({"duration_seconds": round(float(probe["duration"]), 3), "frames": int(probe["frames"]), "fps": float(probe["fps"]),
                "width": int(probe["width"]), "height": int(probe["height"])})
-    return {"status": "appended", "tiktok": {"status": "not_shown"}, "facebook_youtube": linked, "media_qa": qa,
-            "seconds": {"facebook_youtube": linked["seconds"]}}
+    return {"status": "appended", "tiktok": {"status": "not_shown"},
+            "facebook": {"status": "not_shown"}, "youtube": youtube, "youtube_media_qa": qa,
+            "seconds": {"youtube": youtube["seconds"]}}
 
 
 def endcard_summary(prepared: dict[str, Any] | None) -> dict[str, Any]:
     """Compact record for the history row / receipt (no verification blobs)."""
     if not prepared:
         return {"status": "disabled"}
-    summary = {"status": prepared.get("status"), "asin": BOOK_ASIN, "book": BOOK_TITLE}
-    summary["tiktok"] = {"status": "not_shown"}
-    clip = prepared.get("facebook_youtube") or {}
-    summary["facebook_youtube"] = {"seconds": clip.get("seconds"), "voice": clip.get("voice"),
-                                    "with_url": clip.get("with_url"), "voice_error": clip.get("voice_error")}
+    summary = {"status": prepared.get("status"), "asin": BOOK_ASIN, "book": BOOK_TITLE,
+               "tiktok": {"status": "not_shown"}, "facebook": {"status": "not_shown"}}
+    clip = prepared.get("youtube") or {}
+    summary["youtube"] = {"seconds": clip.get("seconds"), "voice": clip.get("voice"),
+                          "with_url": clip.get("with_url"), "voice_error": clip.get("voice_error")}
     return summary
 
 

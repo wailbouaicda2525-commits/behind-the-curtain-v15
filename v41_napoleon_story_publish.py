@@ -17,15 +17,15 @@ AI-generated period photograph instead of the sourced archival photo; it goes th
 red treatment, paper, frame and big name, so the miniature keeps its identity.
 
 Owner correction (2026-12-01): no book at all on TikTok. TikTok receives the original
-story and unchanged caption; Facebook Reels and YouTube Shorts receive the narrated book
-clip after the story and the purchase link in their descriptions. If clip rendering fails,
-the story still ships without it and the run reports the failure.
+story and unchanged caption; YouTube Shorts alone receive the narrated book
+card after the story and the purchase link in the description. TikTok and Facebook stay
+untouched. If card rendering fails, the story still ships without it and the run reports the failure.
 
 TikTok ONE-FRAME clean cover (owner-approved 2026-12-01): the TikTok copy may carry
 the "Sunny Day" clean cover (real image + thin frame + big name only) in exactly ONE
 frame at 0.00 s and is posted with Buffer ``thumbnailOffset = 0`` (ms), so the
 profile grid shows the cover while viewers go straight into the live story and
-sound from second 0.  Facebook Reels receives the original story with the optional book ending.
+sound from second 0.  Facebook Reels receives the original story without the book ending.
 
 Second TikTok channel (owner, 2026-12-01): ``--tiktok-channel secondary`` publishes a NEW story
 (never a topic already used by the primary channel) to the second TikTok channel only, every
@@ -184,7 +184,7 @@ def render_youtube_thumbnail(oneframe_report: dict, name: str, out_path: Path) -
 
 
 def publish_youtube_short(item: dict, video: Path, thumbnail: Path) -> dict:
-    """Upload the master story as a public YouTube Short with the official packaging and its own thumbnail."""
+    """Upload the YouTube-only story + book end card as a public Short with its official thumbnail."""
     from googleapiclient.http import MediaFileUpload
     from uploader_v15 import _set_thumbnail_with_shorts_guarantee
     from v41_youtube_longform_uploader import verify_btc_channel, youtube_service
@@ -235,23 +235,25 @@ def publish_youtube_short(item: dict, video: Path, thumbnail: Path) -> dict:
 
 
 def book_endcard_authorized() -> bool:
-    """Scoped owner switch + token for the book end card appended at the end of every story."""
+    """Scoped owner switch + token for the YouTube-only book end card."""
     return (
         os.environ.get(BOOK_ENDCARD_ENABLED_ENV, "").strip() == "1"
         and os.environ.get(BOOK_ENDCARD_TOKEN_ENV, "").strip() == BOOK_ENDCARD_APPROVAL
     )
 
 
-def with_book_endcards(video: Path, media_qa: dict, work_dir: Path) -> tuple[Path, Path, dict, dict]:
-    """TikTok always uses the original story; only Facebook/YouTube get the book clip."""
+def with_youtube_book_endcard(video: Path, media_qa: dict, work_dir: Path) -> tuple[Path, dict, dict]:
+    """Append the book card to a YouTube-only copy; TikTok and Facebook keep the master story."""
     from book_endcard import prepare_book_endcards
 
     try:
         prepared = prepare_book_endcards(video, work_dir, media_qa)
-        return video, Path(prepared["facebook_youtube"]["video"]), prepared["media_qa"], prepared
+        return Path(prepared["youtube"]["video"]), prepared["youtube_media_qa"], prepared
     except Exception as exc:                                # the story must still ship; the run shows the error
-        print(f"::error title=BOOK END CLIP NOT APPENDED::{str(exc)[:300]}", flush=True)
-        return video, video, dict(media_qa or {}), {"status": "failed", "error": str(exc)[:500]}
+        print(f"::error title=YOUTUBE BOOK END CARD NOT APPENDED::{str(exc)[:300]}", flush=True)
+        return video, dict(media_qa or {}), {"status": "failed", "error": str(exc)[:500],
+                                             "tiktok": {"status": "not_shown"},
+                                             "facebook": {"status": "not_shown"}}
 
 
 def recent_cover_ideas(history: list[dict], count: int = 3) -> list[dict]:
@@ -473,15 +475,18 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     event_id = str((item.get("history_entry") or {}).get("id") or "")
     if not event_id:
         raise RuntimeError("Story event id is missing")
-    # Owner: no book at all on TikTok. The narrated book clip remains on Facebook / YouTube only.
+    # Owner: the book card and Amazon promotion are YouTube-only; TikTok/Facebook stay untouched.
     book_endcard: dict = {"status": "disabled"}
     video_tiktok = video_facebook = video
-    if book_endcard_authorized():
-        video_tiktok, video_facebook, media_qa, book_endcard = with_book_endcards(video, media_qa, video.parent)
+    video_youtube = video
+    youtube_media_qa = dict(media_qa or {})
+    if book_endcard_authorized() and youtube_shorts_authorized() and not secondary:
+        video_youtube, youtube_media_qa, book_endcard = with_youtube_book_endcard(video, media_qa, video.parent)
         book_endcard.setdefault("status", "appended")
-        print(f"[NAPOLEON BOOK END CLIP] {book_endcard['status']} seconds={book_endcard.get('seconds')} "
-              f"tiktok={video_tiktok.name} facebook_youtube={video_facebook.name}", flush=True)
-    description_body = str(item["caption"]) + (book_footer() if book_endcard_authorized() else "")
+        print(f"[YOUTUBE BOOK END CARD] {book_endcard['status']} seconds="
+              f"{(book_endcard.get('youtube') or {}).get('seconds')} youtube={video_youtube.name} "
+              f"tiktok={video_tiktok.name} facebook={video_facebook.name}", flush=True)
+    description_body = str(item["caption"])
     if any(str(row.get("id") or "") == event_id for row in history):
         raise RuntimeError(f"Repeated BTC story blocked before publication: {event_id}")
     refused, reason = pulse_too_soon(history, min_hours=min_publish_interval_hours())
@@ -499,8 +504,15 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
                  "fps": media_qa.get("fps"), "frames": media_qa.get("frames"), "audio": True}
                 if media_qa.get("width") and media_qa.get("height") and media_qa.get("duration_seconds") else None)
     platform_specs = {} if facebook_youtube_only else check_platform_specs(video_tiktok, ["tiktok"], probe=tiktok_measured)
-    if spec_platforms:
-        platform_specs.update(check_platform_specs(video_facebook, spec_platforms, probe=measured))
+    if not secondary:
+        if "facebook_reels" in spec_platforms:
+            platform_specs.update(check_platform_specs(video_facebook, ["facebook_reels"], probe=measured))
+        if "youtube_shorts" in spec_platforms:
+            youtube_measured = ({"width": youtube_media_qa.get("width"), "height": youtube_media_qa.get("height"),
+                                "duration": youtube_media_qa.get("duration_seconds"), "fps": youtube_media_qa.get("fps"),
+                                "frames": youtube_media_qa.get("frames"), "audio": True}
+                               if youtube_media_qa.get("width") and youtube_media_qa.get("height") and youtube_media_qa.get("duration_seconds") else None)
+            platform_specs.update(check_platform_specs(video_youtube, ["youtube_shorts"], probe=youtube_measured))
 
     # TikTok-only one-frame clean cover (frame 0 at 0.00 s = 1/30 s, thumbnailOffset = 0 ms).
     # The story itself stays miniature-free; the book ending is for Facebook/YouTube only.
@@ -546,7 +558,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         "production_system": PRODUCTION_SYSTEM,
         "production_local_date": production_local_date or now.astimezone(dt.timezone(dt.timedelta(hours=1))).date().isoformat(),
         "platforms": platforms,
-        "book_endcard": endcard_summary(book_endcard if book_endcard_authorized() else None),   # the owner's book, end only
+        "book_endcard": endcard_summary(book_endcard if book_endcard_authorized() and youtube_shorts_authorized() and not secondary else None),
         "tiktok_channel": None if facebook_youtube_only else ("secondary" if secondary else "primary"),
         "tiktok_channel_id": channel_id,
         "buffer_post_id": accepted["post_id"],
@@ -614,7 +626,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         try:
             thumbnail = render_youtube_thumbnail(oneframe_report, str(youtube_cover.get("name") or ""),
                                                  video.parent / "tiktok_oneframe" / YOUTUBE_THUMBNAIL_NAME)
-            youtube = publish_youtube_short(item, video_facebook, thumbnail)
+            youtube = publish_youtube_short(item, video_youtube, thumbnail)
             row.update(youtube)
             row["youtube_status"] = "published"
             platforms.append("youtube_shorts")
