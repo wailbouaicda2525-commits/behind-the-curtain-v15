@@ -1,0 +1,57 @@
+name: BTC — Automatic publishing cron alert
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  actions: read
+concurrency:
+  group: btc-publish-cron-watchdog
+  cancel-in-progress: false
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check latest confirmed publication against the interval schedule
+        id: check
+        run: python3 cron_publish_watchdog.py
+      - name: Open or refresh a single alert if publishing is overdue
+        if: steps.check.outputs.overdue == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TARGET: ${{ steps.check.outputs.target_utc }}
+          LAST: ${{ steps.check.outputs.last_publish_utc }}
+          STORY: ${{ steps.check.outputs.last_story_id }}
+          ALERT_AFTER: ${{ steps.check.outputs.alert_after_utc }}
+        run: |
+          set -euo pipefail
+          title='ALERT: Behind The Curtain publishing cron overdue'
+          existing=$(gh issue list --repo "$GH_REPO" --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          body="The latest confirmed Behind The Curtain publication is older than the scheduled 4–5 hour interval plus 60 minutes grace.\n\n- Last story: $STORY\n- Last published (UTC): $LAST\n- Expected target (UTC): $TARGET\n- Alert threshold (UTC): $ALERT_AFTER\n\nInspect the Endless Pulse workflow and publication receipt. A successful Actions job alone does not prove that each platform published."
+          if [[ -n "$existing" ]]; then
+            gh issue edit "$existing" --repo "$GH_REPO" --body "$body"
+          else
+            gh issue create --repo "$GH_REPO" --title "$title" --body "$body"
+          fi
+      - name: Close the alert after a confirmed publication resumes
+        if: steps.check.outputs.overdue != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TARGET: ${{ steps.check.outputs.target_utc }}
+        run: |
+          set -euo pipefail
+          existing=$(gh issue list --repo "$GH_REPO" --state open --search 'ALERT: Behind The Curtain publishing cron overdue in:title' --json number --jq '.[0].number // empty')
+          if [[ -n "$existing" ]]; then
+            gh issue close "$existing" --repo "$GH_REPO" --comment "Publishing is no longer overdue. Next target is $TARGET UTC."
+          fi
