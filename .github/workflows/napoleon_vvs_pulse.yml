@@ -1,20 +1,20 @@
-name: NAPOLEON VVS — Endless Pulse (6 daily slots, including US lunch/dinner peaks)
+name: NAPOLEON VVS — Endless Pulse (rolling randomized 4–5 hour cadence)
 
-# Owner policy: six planned posts per Eastern day — four deterministic-random slots plus lunch (12:00) and dinner (18:00).
-# All slots stay at least 3 hours apart. YouTube remains capped at five per Pacific quota day, reserving two for the peaks.
+# Owner policy: publish immediately when authorized, then use a stable randomized 4–5 hour cadence.
+# YouTube remains capped at five Shorts per Pacific quota day; no publisher bypasses the durable claim lock.
 # Owner policy (2026-12-01, later): the same story is a SHORT on TikTok, Facebook Reels and YouTube — each
 # with its platform's official specs (platform_specs.py) — and the 16:9 long-form is disabled.
 # Owner policy (2026-12-01, later): the generated cover keeps its method (paper / red / hairline frame /
 # big Cinzel name) and may now use an AI-generated period photograph as its image (cover_ai_image.py).
 # Owner correction (2026-12-02): book ad is YouTube Shorts only (branded cover card + Amazon CTA at the end).
 # TikTok and Facebook Reels receive the original story without book visuals, narration, or link.
-# cron-job.org is the sole automatic wake-up source (every 15 min). The deterministic daily plan
-# has four random times plus fixed Eastern meal peaks; minimum gap is 3 h, and peak slots win conflicts.
+# cron-job.org is the sole automatic wake-up source (every 15 min). Each regular target is
+# a stable pseudo-random 4–5 hours after the last accepted publication.
 on:
   workflow_dispatch:
     inputs:
       publish_now:
-        description: "Owner-authorized immediate publish (ignores the daily slot and minimum-gap guards for this run only)"
+        description: "Owner-authorized immediate publish (ignores the regular cadence guard for this run only)"
         type: boolean
         default: false
       facebook_youtube_only:
@@ -22,7 +22,7 @@ on:
         type: boolean
         default: false
       external_cron:
-        description: "Wake-up request from cron-job.org; checks the six-slot daily plan and never forces a post"
+        description: "Wake-up request from cron-job.org; checks the rolling target and never forces a post"
         type: boolean
         default: false
 
@@ -43,7 +43,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Resolve the next daily slot
+      - name: Resolve the next rolling target
         id: pulse
         env:
           PULSE_FORCE: ${{ inputs.publish_now }}
@@ -58,11 +58,11 @@ jobs:
           echo "::notice title=NAPOLEON VVS PULSE::${{ steps.pulse.outputs.kind }} — publish at ${{ steps.pulse.outputs.target_utc }} (${{ steps.pulse.outputs.target_eastern }} ET, ${{ steps.pulse.outputs.local_time }} Africa/Algiers); daily plan ${{ steps.pulse.outputs.daily_post_count }} posts"
           {
             echo "## NAPOLEON VVS · endless pulse"
-            echo "- Policy: **6 planned posts per Eastern day: 4 random + lunch/dinner at 12:00/18:00; minimum gap 3 h**"
+            echo "- Policy: **rolling cadence with a stable randomized 4–5 h interval**"
             echo "- Last story: **${{ steps.pulse.outputs.last_publish_utc }}** (`${{ steps.pulse.outputs.last_story_id }}`)"
             echo "- Kind: **${{ steps.pulse.outputs.kind }}** (`${{ steps.pulse.outputs.publication_key }}`) → target **${{ steps.pulse.outputs.target_utc }}**"
             echo "- Publish time: **${{ steps.pulse.outputs.target_eastern }}** · **${{ steps.pulse.outputs.local_time }} Africa/Algiers**"
-            echo "- Duplicate-content guard: never a story already used; publisher refuses posts < 3 h apart"
+            echo "- Duplicate-content guard: never a story already used; regular posts are spaced 4–5 h apart"
             echo "- TikTok post cover: **one clean frame at 0.00 s (1/30 s), Buffer thumbnailOffset = 0**"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -131,6 +131,10 @@ jobs:
             --plan "$WORK_DIR/plan.json" \
             --run-id "$GITHUB_RUN_ID" \
             --attempt "$GITHUB_RUN_ATTEMPT"
+          if ! grep -qx 'claimed=true' "$GITHUB_OUTPUT"; then
+            echo '::notice title=Duplicate slot safely skipped::An unresolved slot/story claim already exists; no platform upload will run.'
+            exit 0
+          fi
           git config user.name 'NAPOLEON VVS Pulse Bot'
           git config user.email 'bot@behindthecurtain.local'
           git add state/napoleon_vvs_publication_claims.json
@@ -168,14 +172,13 @@ jobs:
           V41_NAPOLEON_YOUTUBE_SHORTS_ENABLED: '1'
           V41_NAPOLEON_YOUTUBE_SHORTS_APPROVAL_TOKEN: 'OWNER-APPROVED-V41-NAPOLEON-YOUTUBE-SHORTS-OFFICIAL-SPECS-2026-12-01'
           V41_NAPOLEON_YOUTUBE_SHORTS_DAILY_CAP: '5'
-          # Keep YouTube at 5/day; publisher reserves 2 quota spots for lunch/dinner peaks.
+          # Keep YouTube at its existing five-upload Pacific-day cap.
           V41_EXPECTED_YOUTUBE_CHANNEL_TITLE: 'Behind The Curtain'
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          # Owner-approved minimum gap: 3 hours between any two posts. An owner-authorized "publish now"
-          # dispatch lifts the guard for that single run only; the regular interval restarts from this publication.
-          NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '3' }}
+          # Regular runs enforce the 4-hour floor; publish_now lifts it for this owner-authorized run only.
+          NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '4' }}
           SOCIAL_SLOT: ${{ steps.pulse.outputs.slot }}
           PULSE_KIND: ${{ steps.pulse.outputs.kind }}
           PULSE_PUBLICATION_KEY: ${{ steps.pulse.outputs.publication_key }}
@@ -195,7 +198,7 @@ jobs:
           cp "$work/SOURCE_MANIFEST.json" state/napoleon_vvs_source_manifest_last.json
 
       - name: Persist history and evidence
-        if: always() && steps.pulse.outputs.due == 'true'
+        if: always() && steps.pulse.outputs.due == 'true' && steps.claim.outputs.claimed != 'false'
         env:
           PULSE_SLOT: ${{ steps.pulse.outputs.slot }}
         run: |
