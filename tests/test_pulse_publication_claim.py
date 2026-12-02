@@ -1,4 +1,5 @@
 import json
+import sys
 
 import pytest
 
@@ -88,6 +89,25 @@ def test_partial_receipt_remains_ambiguous_and_blocks_retry(tmp_path):
     assert result["status"] == "ambiguous"
     with pytest.raises(RuntimeError, match="Duplicate publish blocked"):
         claim_slot(slot, plan, "run-2", state_path=state)
+
+
+def test_duplicate_claim_cli_is_a_successful_noop_and_keeps_the_lock(tmp_path, monkeypatch, capsys):
+    plan = make_plan(tmp_path / "plan.json")
+    state = tmp_path / "claims.json"
+    slot = "pulse-peak-lunch-20261202"
+    claim_slot(slot, plan, "run-1", state_path=state)
+    before = json.loads(state.read_text())
+    output = tmp_path / "github-output.txt"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    monkeypatch.setattr(sys, "argv", [
+        "pulse_publication_claim.py", "claim", "--slot", slot,
+        "--plan", str(plan), "--run-id", "run-2", "--state", str(state),
+    ])
+    from pulse_publication_claim import main
+    main()
+    assert "claimed=false" in output.read_text()
+    assert json.loads(state.read_text()) == before
+    assert "Duplicate publish blocked" in capsys.readouterr().out
 
 
 def test_youtube_failure_is_not_hidden_by_platforms_success_only_list(tmp_path):

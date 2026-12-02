@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Six daily publication slots: four deterministic-random times plus noon and dinner ET.
+"""A rolling publication cadence with a stable pseudo-random 4–5 hour interval.
 
-cron-job.org wakes this workflow every 15 minutes. Two daily slots are fixed at
-12:00 and 18:00 America/New_York; four more are chosen randomly but deterministically
-for each Eastern calendar date. All six are spaced at least three hours apart. If an
-unexpected delay would violate that floor, a peak slot gets priority over a random
-slot. Every daily slot has a stable key and can publish at most once.
+cron-job.org wakes this workflow periodically. The next target is computed from the
+last accepted publication, so repeated wake-ups preserve the same target and cannot
+create duplicate schedule slots. The interval varies deterministically between 240
+and 300 minutes for each story transition.
 """
 from __future__ import annotations
 
@@ -14,7 +13,6 @@ import datetime as dt
 import hashlib
 import json
 import os
-import random
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -25,12 +23,8 @@ PRODUCTION_SYSTEM = "NAPOLEON VVS · ENDLESS PULSE"
 HISTORY_PATH = Path("state/napoleon_vvs_history.json")
 INTERVAL_MIN_MINUTES = 240        # retained for the legacy interval helper/tests
 INTERVAL_MAX_MINUTES = 300
-DAILY_POST_COUNT = 6
-DAILY_RANDOM_COUNT = 4
+DAILY_POST_COUNT = 5             # approximate rolling cadence: 4–5 hour gaps
 BUILD_LEAD_MINUTES = 25           # start building this long before the target
-MIN_PUBLISH_GAP_MINUTES = 180    # owner-approved minimum between any two stories
-PEAK_GRACE_MINUTES = 90          # recover a missed wake-up while the meal window is still relevant
-PEAK_WINDOWS = (("lunch", 12), ("dinner", 18))
 # The real publication instant is accepted_at_utc (written when TikTok accepted the post).
 # release_at_utc is only the generator's nominal queue time and may sit days in the future,
 # so it is a fallback for old rows that never recorded accepted_at_utc.  target_utc is a
@@ -80,73 +74,8 @@ def next_target(history: list[dict]) -> tuple[dt.datetime | None, int, str]:
     return last + dt.timedelta(minutes=interval_minutes(seed)), interval_minutes(seed), seed
 
 
-def _daily_events(day: dt.date) -> list[dict]:
-    """Build six stable daily targets: four pseudo-random slots and two US meal peaks."""
-    fixed = [(12 * 60, "peak_lunch", f"peak-lunch-{day.isoformat()}"),
-             (18 * 60, "peak_dinner", f"peak-dinner-{day.isoformat()}")]
-    seed = int(hashlib.sha256(f"napoleon-vvs-daily-slots|{day.isoformat()}".encode()).hexdigest()[:16], 16)
-    rng = random.Random(seed)
-    candidates = list(range(0, 24 * 60, 15))
-
-    def spaced(minutes: list[int]) -> bool:
-        values = sorted(minutes)
-        targets = [dt.datetime.combine(day, dt.time(value // 60, value % 60), tzinfo=EASTERN).astimezone(UTC)
-                   for value in values]
-        gaps = [(later - earlier).total_seconds() / 60 for earlier, later in zip(targets, targets[1:])]
-        next_day_first = dt.datetime.combine(day + dt.timedelta(days=1),
-                                             dt.time(values[0] // 60, values[0] % 60),
-                                             tzinfo=EASTERN).astimezone(UTC)
-        gaps.append((next_day_first - targets[-1]).total_seconds() / 60)
-        return min(gaps) >= MIN_PUBLISH_GAP_MINUTES
-
-    chosen: list[int] | None = None
-    for _ in range(12000):
-        sample = rng.sample(candidates, DAILY_RANDOM_COUNT)
-        if spaced(sample + [minute for minute, _kind, _key in fixed]):
-            chosen = sorted(sample)
-            break
-    if chosen is None:  # deterministic valid fallback; normal dates find a random set above
-        chosen = [0, 240, 480, 1260]
-
-    events = [{"minute": minute, "kind": kind, "key": key}
-              for minute, kind, key in fixed]
-    for index, minute in enumerate(chosen, 1):
-        events.append({"minute": minute, "kind": "random", "key": f"daily-random-{day.isoformat()}-{index}"})
-    for event in events:
-        hour, minute = divmod(event.pop("minute"), 60)
-        event["target"] = dt.datetime.combine(day, dt.time(hour, minute), tzinfo=EASTERN).astimezone(UTC)
-    return sorted(events, key=lambda event: event["target"])
-
-
-def _daily_events_for_now(now: dt.datetime, history: list[dict]) -> list[dict]:
-    """Upcoming unserved events today/tomorrow, including legacy peak receipts."""
-    served = {str(row.get("publication_key") or "") for row in history or []}
-    # A legacy post already near lunch/dinner satisfies that date's peak slot.
-    for row in history or []:
-        stamp = parse_utc(str(row.get("accepted_at_utc") or row.get("release_at_utc") or ""))
-        if not stamp:
-            continue
-        local_stamp = stamp.astimezone(EASTERN)
-        minute_of_day = local_stamp.hour * 60 + local_stamp.minute
-        for name, hour in PEAK_WINDOWS:
-            if abs(minute_of_day - hour * 60) <= 60:
-                served.add(f"peak-{name}-{local_stamp.date().isoformat()}")
-
-    local_today = now.astimezone(EASTERN).date()
-    events: list[dict] = []
-    for offset in range(3):
-        day = local_today + dt.timedelta(days=offset)
-        for event in _daily_events(day):
-            if event["key"] in served:
-                continue
-            if event["target"] < now - dt.timedelta(minutes=PEAK_GRACE_MINUTES):
-                continue
-            events.append(event)
-    return sorted(events, key=lambda event: event["target"])
-
-
 def resolve_pulse(history: list[dict], now_utc: dt.datetime | None = None, force: bool = False) -> dict:
-    """Pick the next one of six daily targets, preserving a strict three-hour floor."""
+    """Resolve one stable target now or 4–5 hours after the latest accepted publication."""
     now = now_utc or dt.datetime.now(UTC)
     now = now.replace(tzinfo=UTC) if now.tzinfo is None else now.astimezone(UTC)
     last, last_id = latest_publish(history)
@@ -155,37 +84,17 @@ def resolve_pulse(history: list[dict], now_utc: dt.datetime | None = None, force
         kind = "regular"
         publication_key = f"forced-{now.strftime('%Y%m%d-%H%M')}"
     else:
-        events = _daily_events_for_now(now, history)
-        if last is not None:
-            floor = last + dt.timedelta(minutes=MIN_PUBLISH_GAP_MINUTES)
-            adjusted = []
-            for event in events:
-                target_candidate = max(event["target"], floor)
-                if target_candidate <= event["target"] + dt.timedelta(minutes=PEAK_GRACE_MINUTES):
-                    adjusted.append({**event, "target": target_candidate})
-            events = sorted(adjusted, key=lambda event: event["target"])
-        if not events:
-            # This is defensive; today/tomorrow always has candidates unless every slot was served.
-            target = now + dt.timedelta(hours=1)
-            kind = "random"
-            publication_key = f"deferred-{now.strftime('%Y%m%d-%H%M')}"
+        kind = "random"
+        if last is None:
+            target = now
         else:
-            selected = events[0]
-            peaks = [event for event in events if event["kind"].startswith("peak_")]
-            if selected["kind"] == "random" and peaks:
-                peak = peaks[0]
-                if dt.timedelta(0) <= peak["target"] - selected["target"] < dt.timedelta(minutes=MIN_PUBLISH_GAP_MINUTES):
-                    selected = peak
-            target = selected["target"]
-            kind = selected["kind"]
-            publication_key = selected["key"]
+            target, _interval, _seed = next_target(history)
+        publication_key = f"rolling-{target.strftime('%Y%m%d-%H%M')}Z"
 
     due = force or now >= target - dt.timedelta(minutes=BUILD_LEAD_MINUTES)
     local = target.astimezone(ALGIERS)
     eastern_day = target.astimezone(EASTERN).strftime("%Y%m%d")
-    if kind.startswith("peak_"):
-        slot = f"pulse-{kind.replace('_', '-')}-{eastern_day}"
-    elif kind == "random":
+    if kind == "random":
         slot = f"pulse-random-{publication_key.rsplit('-', 1)[-1]}-{eastern_day}"
     elif force:
         slot = f"pulse-now-{local.strftime('%Y%m%d-%H%M')}"

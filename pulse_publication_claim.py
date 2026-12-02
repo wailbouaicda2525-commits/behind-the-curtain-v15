@@ -152,11 +152,22 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.command == "claim":
-        result = claim_slot(args.slot, args.plan, args.run_id, args.attempt, args.state)
+        try:
+            result = claim_slot(args.slot, args.plan, args.run_id, args.attempt, args.state)
+            claimed = True
+        except RuntimeError as exc:
+            if not str(exc).startswith("Duplicate publish blocked:"):
+                raise
+            # Expected when the API cron wakes the workflow again for the same
+            # unresolved slot. Keep the durable lock, but treat it as a safe no-op.
+            result = {"claimed": False, "reason": str(exc)}
+            claimed = False
         out = os.environ.get("GITHUB_OUTPUT")
         if out:
             with open(out, "a", encoding="utf-8") as handle:
-                handle.write("claimed=true\n")
+                handle.write(f"claimed={str(claimed).lower()}\n")
+                if not claimed:
+                    handle.write("claim_reason=duplicate_slot_or_story\n")
         print(json.dumps(result, ensure_ascii=False))
     else:
         result = finalize_claim(args.slot, args.receipt, args.state)
