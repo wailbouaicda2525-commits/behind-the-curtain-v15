@@ -1,0 +1,14 @@
+{
+  "synced_at_utc": "2026-12-02T09:53:36.069792+00:00",
+  "provider": "cron-job.org",
+  "repository": "wailbouaicda2525-commits/behind-the-curtain-v15",
+  "workflow": "napoleon_vvs_pulse.yml",
+  "github_trigger_mode": "workflow_dispatch external_cron=true (due-check only)",
+  "job_id": 8991598,
+  "title": "Arena • Behind The Curtain pulse wake-up (every 15 min UTC)",
+  "enabled": true,
+  "schedule_utc": "every 15 minutes",
+  "next_execution": 1796205600,
+  "notifications_on_failure": true,
+  "credentials_in_receipt": false
+}
