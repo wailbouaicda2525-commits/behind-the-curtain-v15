@@ -552,5 +552,11 @@
       "manifest": "/tmp/napoleon_vvs_pulse-20261202-1343/multilingual_assets/UrP0VSpC_iw/dubbing/dub_manifest.json"
     },
     "youtube_status": "published"
+  },
+  {
+    "id": "btc:uss_scorpion_ssn_589_",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-02T16:49:09.494251+00:00"
   }
 ]
