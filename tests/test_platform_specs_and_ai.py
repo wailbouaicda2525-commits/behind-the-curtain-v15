@@ -234,11 +234,10 @@ class OwnerSwitchesTests(unittest.TestCase):
 
 
 class WorkflowPolicyTests(unittest.TestCase):
-    def test_the_long_form_has_no_schedule_any_more(self):
+    def test_the_long_form_workflow_is_removed(self):
         import yaml
 
-        longform = yaml.safe_load((ROOT / ".github/workflows" / "longform_doc_every_2days.yml").read_text(encoding="utf-8"))
-        self.assertNotIn("schedule", longform[True])
+        self.assertFalse((ROOT / ".github/workflows" / "longform_doc_every_2days.yml").exists())
         pulse = yaml.safe_load((ROOT / ".github/workflows" / "napoleon_vvs_pulse.yml").read_text(encoding="utf-8"))
         self.assertIn("schedule", pulse[True])
         publish_step = next(s for s in pulse["jobs"]["pulse"]["steps"] if "v41_napoleon_story_publish.py" in (s.get("run") or ""))

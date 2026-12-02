@@ -144,13 +144,9 @@ class RuntimePolicyTests(unittest.TestCase):
         self.assertEqual(compute_adaptive_chapters(deep_sections), 21)
         self.assertEqual(compute_adaptive_chapters(deep_sections, forced_chapters=28), 21)
         self.assertEqual(compute_adaptive_chapters(deep_sections, forced_chapters=3), 7)
-        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/longform_doc_every_2days.yml").read_text()
-        self.assertIn("12–60 min", workflow)
-        self.assertIn("7–21 chapters", workflow)
-        # Owner, 2026-12-01: the 16:9 long-form is DISABLED — no schedule left, manual dispatch only.
-        self.assertNotIn("- cron:", workflow)
-        self.assertIn("DISABLED by the owner on 2026-12-01", workflow)
-        self.assertNotIn("1-31/2", workflow)
+        workflow = Path(__file__).resolve().parents[1] / ".github/workflows/longform_doc_every_2days.yml"
+        # Shorts-only policy: the long-form workflow definition is removed entirely.
+        self.assertFalse(workflow.exists())
 
     def test_native_daily_slot_is_twenty_hundred_us_eastern(self):
         from v41_youtube_longform_uploader import next_20_eastern

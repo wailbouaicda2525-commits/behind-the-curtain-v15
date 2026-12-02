@@ -5,7 +5,6 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import napoleon_vvs_schedule
 import scout_v15
 import tiktok_buffer_v21
 import v41_napoleon_story_publish
@@ -147,61 +146,27 @@ class NapoleonStoryPolicyTests(unittest.TestCase):
             ):
                 v41_napoleon_story_publish.validate_plan(plan)
 
-    def test_napoleon_vvs_runtime_and_final_workflow_policy(self):
-        workflow_path = ROOT / ".github/workflows/napoleon_vvs.yml"
-        legacy_workflow = ROOT / ".github/workflows/social_autopilot.yml"
+    def test_napoleon_vvs_runtime_and_current_workflow_policy(self):
+        retired_workflow = ROOT / ".github/workflows/napoleon_vvs.yml"
+        old_character_workflow = ROOT / ".github/workflows/v41_napoleon_character_tiktok_60s.yml"
         generator = (ROOT / "v41_napoleon_short_generator.py").read_text(encoding="utf-8")
         story_publisher = (ROOT / "v41_napoleon_story_publish.py").read_text(encoding="utf-8")
+        workflow = (ROOT / ".github/workflows/napoleon_vvs_pulse.yml").read_text(encoding="utf-8")
 
-        # Runtime can be pushed before the workflow-scope OAuth permission is
-        # granted. Once the final workflow lands, the obsolete scheduler must
-        # disappear and the full four-slot policy is checked here.
-        if workflow_path.exists():
-            workflow = workflow_path.read_text(encoding="utf-8")
-            self.assertFalse(legacy_workflow.exists())
-            self.assertIn("name: NAPOLEON VVS", workflow)
-            self.assertEqual(workflow.count("- cron:"), 4)
-            for cron in ("15 16 * * *", "15 18 * * *", "15 22 * * *", "15 0 * * *"):
-                self.assertIn(cron, workflow)
-            self.assertIn("--story", workflow)
-            self.assertIn("--history state/napoleon_vvs_history.json", workflow)
-            self.assertIn("NAPOLEON_VVS_TARGET_UTC", workflow)
-            self.assertIn("v41_napoleon_story_publish.py", workflow)
-            self.assertNotIn("SOCIAL_CROSSPOST_YOUTUBE", workflow)
-            self.assertNotIn("upload_video_to_youtube", workflow)
-            self.assertNotIn("REQUIRE_YOUTUBE_MINIATURE", workflow)
-            self.assertNotIn("*COVER*", workflow)
-        else:
-            self.assertTrue(legacy_workflow.exists())
-
+        self.assertFalse(retired_workflow.exists())
+        self.assertFalse(old_character_workflow.exists())
+        self.assertIn("cron: '*/30 * * * *'", workflow)
+        self.assertIn("v41_napoleon_story_publish.py", workflow)
         self.assertIn('PRODUCTION_SYSTEM = "NAPOLEON VVS"', generator)
         self.assertIn('PRODUCTION_SYSTEM = "NAPOLEON VVS"', story_publisher)
         self.assertNotIn("upload_video_to_youtube", story_publisher)
         self.assertIn("thumb_path=None", story_publisher)
-        # TikTok one-frame clean cover (owner, 2026-12-01): frame 0 only, thumbnailOffset = 0 ms,
-        # Facebook keeps the untouched master; the story itself still has no cover card.
         self.assertIn('ONEFRAME_APPROVAL = "OWNER-APPROVED-TIKTOK-ONEFRAME-CLEAN-COVER-2026-12-01"', story_publisher)
         self.assertIn("ONEFRAME_THUMBNAIL_OFFSET_MS", story_publisher)
         self.assertIn("prepare_tiktok_oneframe_asset", story_publisher)
         self.assertIn("V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_ENABLED: '1'", workflow)
         self.assertIn("V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_APPROVAL_TOKEN: 'OWNER-APPROVED-TIKTOK-ONEFRAME-CLEAN-COVER-2026-12-01'", workflow)
-        self.assertIn("/tmp/napoleon_vvs_*/tiktok_oneframe/*", workflow)
-
-    def test_napoleon_vvs_slots_are_four_per_algiers_day_from_tomorrow(self):
-        probes = {
-            "15 16 * * *": (dt.datetime(2026, 11, 25, 16, 15, tzinfo=dt.timezone.utc), "eu-1830", "18:30"),
-            "15 18 * * *": (dt.datetime(2026, 11, 25, 18, 15, tzinfo=dt.timezone.utc), "eu-2030", "20:30"),
-            "15 22 * * *": (dt.datetime(2026, 11, 24, 22, 15, tzinfo=dt.timezone.utc), "us-0030", "00:30"),
-            "15 0 * * *": (dt.datetime(2026, 11, 25, 0, 15, tzinfo=dt.timezone.utc), "us-0230", "02:30"),
-        }
-        local_dates = []
-        for expression, (now, slot, local_time) in probes.items():
-            result = napoleon_vvs_schedule.resolve_slot(expression, now)
-            self.assertTrue(result["run"])
-            self.assertEqual(result["slot"], slot)
-            self.assertEqual(result["local_time"], local_time)
-            local_dates.append(result["local_date"])
-        self.assertEqual(local_dates, ["2026-11-25"] * 4)
+        self.assertIn("/tmp/napoleon_vvs_pulse-*/tiktok_oneframe/*", workflow)
 
 
 if __name__ == "__main__":
