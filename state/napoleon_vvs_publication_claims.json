@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "claims": [
+    {
+      "slot": "pulse-peak-lunch-20261202",
+      "event_id": "btc:berlin_wall",
+      "story_title": "How Did East Berlin Seal Its Borders Overnight? The 1961 Wall Rush",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-02T17:00:05.043961Z",
+      "run_id": "46928427705",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    }
+  ]
+}
