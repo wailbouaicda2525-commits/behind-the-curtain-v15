@@ -144,6 +144,10 @@ class PulseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn("NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '3.9' }}", workflow)
         self.assertIn("publish_now:", workflow)                                   # owner-authorized immediate publish
         self.assertIn("PULSE_FORCE: ${{ inputs.publish_now }}", workflow)
+        self.assertIn("external_cron:", workflow)
+        self.assertIn("inputs.external_cron", workflow)
+        self.assertIn("external cron is wake-up only", workflow)
+        self.assertIn("group: napoleon-vvs-pulse", workflow)
         self.assertIn("V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_ENABLED: '1'", workflow)
         self.assertNotIn("*COVER*", workflow)
         # The superseded fixed-slot workflow is removed from the active project.

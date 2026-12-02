@@ -23,6 +23,10 @@ on:
         description: "For this manual run only, publish on Facebook and YouTube without posting to TikTok"
         type: boolean
         default: false
+      external_cron:
+        description: "Wake-up request from cron-job.org; still obeys the normal 4–5 h due check and never forces a post"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -45,7 +49,10 @@ jobs:
         id: pulse
         env:
           PULSE_FORCE: ${{ inputs.publish_now }}
-        run: python3 napoleon_pulse_schedule.py
+          PULSE_TRIGGER_SOURCE: ${{ inputs.external_cron == true && 'cron-job.org' || (github.event_name == 'schedule' && 'github-schedule' || 'manual') }}
+        run: |
+          echo "::notice title=Pulse trigger source::$PULSE_TRIGGER_SOURCE (external cron is wake-up only; publish_now is the only force)"
+          python3 napoleon_pulse_schedule.py
 
       - name: Announce pulse
         if: steps.pulse.outputs.due == 'true'
