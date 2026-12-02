@@ -146,10 +146,8 @@ class PulseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn("PULSE_FORCE: ${{ inputs.publish_now }}", workflow)
         self.assertIn("V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_ENABLED: '1'", workflow)
         self.assertNotIn("*COVER*", workflow)
-        # the superseded 4-slot workflow carries the same guard and says it is superseded
-        old = OLD_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("SUPERSEDED on 2026-12-01 by napoleon_vvs_pulse.yml", old)
-        self.assertIn("NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: '4'", old)
+        # The superseded fixed-slot workflow is removed from the active project.
+        self.assertFalse(OLD_WORKFLOW.exists())
         publisher = (ROOT / "v41_napoleon_story_publish.py").read_text(encoding="utf-8")
         self.assertIn('MIN_INTERVAL_ENV = "NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS"', publisher)
         self.assertIn("pulse_too_soon(history", publisher)

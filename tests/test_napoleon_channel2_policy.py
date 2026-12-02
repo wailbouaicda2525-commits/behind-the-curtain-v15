@@ -271,44 +271,12 @@ class Channel2RoutingTests(unittest.TestCase):
 
 
 class Channel2WorkflowPolicyTests(unittest.TestCase):
-    def test_channel2_workflow_is_tiktok_only_random_and_never_duplicates_channel_1(self):
-        workflow = CH2_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("name: NAPOLEON VVS — Second TikTok Channel", workflow)
-        self.assertEqual(workflow.count("- cron:"), 6)
-        for cron in ch2.SLOTS:
-            self.assertIn(f"cron: '{cron}'", workflow)
-        self.assertIn("napoleon_channel2_schedule.py", workflow)
-        self.assertIn("--tiktok-channel secondary", workflow)
-        self.assertIn("--history state/napoleon_vvs_history_ch2.json", workflow)
-        self.assertIn("--exclude-history state/napoleon_vvs_history.json", workflow)
-        self.assertIn("BUFFER_BTC_TIKTOK_CHANNEL_2_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_ID }}", workflow)
-        self.assertIn("BUFFER_BTC_TIKTOK_CHANNEL_2_NAME: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_NAME }}", workflow)
-        self.assertIn("@behind.the.curtai840", workflow)   # channel 1 handle spelled out in the skip notice
-        self.assertIn("V41_NAPOLEON_TIKTOK_CHANNEL2_ENABLED: '1'", workflow)
-        self.assertIn("V41_NAPOLEON_TIKTOK_CHANNEL2_APPROVAL_TOKEN: 'OWNER-APPROVED-SECOND-TIKTOK-CHANNEL-2026-12-01'", workflow)
-        self.assertIn("V41_NAPOLEON_TIKTOK_ONEFRAME_COVER_ENABLED: '1'", workflow)
-        self.assertNotIn("FB_PAGE_ID", workflow)
-        self.assertNotIn("upload_fb_reel", workflow)
-        self.assertNotIn("*COVER*", workflow)
-        # nothing is generated or published until the second channel id secret exists
-        self.assertIn("id: channel", workflow)
-        self.assertIn("BUFFER_BTC_TIKTOK_CHANNEL_2_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_ID }}", workflow)
-        self.assertIn("BUFFER_BTC_TIKTOK_CHANNEL_2_NAME: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_NAME }}", workflow)
-        self.assertIn("@behind.the.curtai840", workflow)   # channel 1 handle spelled out in the skip notice
-        self.assertEqual(workflow.count("steps.channel.outputs.configured == 'true'"), 9)
-        self.assertIn('CHANNEL2_NAME: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_2_NAME }}', workflow)
-        self.assertIn("workflow_dispatch", workflow)
-        # the primary channel never reuses a channel-2 story either
-        vvs = VVS_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("--exclude-history state/napoleon_vvs_history_ch2.json", vvs)
-        self.assertEqual(vvs.count("- cron:"), 4)
-        generator = (ROOT / "v41_napoleon_short_generator.py").read_text(encoding="utf-8")
-        self.assertIn("--exclude-history", generator)
-        self.assertIn("excluded_ids=rejected_no_video | other_channel_ids", generator)
-        publisher = (ROOT / "v41_napoleon_story_publish.py").read_text(encoding="utf-8")
-        self.assertIn('CHANNEL2_APPROVAL = "OWNER-APPROVED-SECOND-TIKTOK-CHANNEL-2026-12-01"', publisher)
-        self.assertIn('"skipped_second_tiktok_channel"', publisher)
-        self.assertIn("ONE-FRAME COVER NOT APPLIED", publisher)   # cover failure never loses the slot
+    def test_secondary_channel_workflows_are_removed(self):
+        self.assertFalse(CH2_WORKFLOW.exists())
+        self.assertFalse(VVS_WORKFLOW.exists())
+        pulse_workflow = ROOT / ".github/workflows/napoleon_vvs_pulse.yml"
+        self.assertTrue(pulse_workflow.exists())
+        self.assertIn("--tiktok-channel secondary", (ROOT / "v41_napoleon_story_publish.py").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
