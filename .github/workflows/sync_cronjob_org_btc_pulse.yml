@@ -1,0 +1,66 @@
+name: Sync cron-job.org BTC pulse trigger
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Enter SYNC_BTC_CRONJOB to create/update exactly one BTC wake-up job'
+        required: true
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-cronjob-org-btc-pulse
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate explicit owner confirmation
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          test "$CONFIRM" = "SYNC_BTC_CRONJOB" || { echo "Invalid confirmation"; exit 1; }
+
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install HTTP client
+        run: pip install --disable-pip-version-check requests
+
+      - name: Upsert and verify cron-job.org trigger
+        env:
+          CRONJOB_API_KEY: ${{ secrets.CRONJOB_API_KEY }}
+          GH_DISPATCH_PAT: ${{ secrets.GH_DISPATCH_PAT }}
+        run: python3 sync_cronjob_org_btc_pulse.py
+
+      - name: Persist sanitized sync receipt
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add state/cronjob_org_btc_pulse_sync_receipt.json
+          git commit -m 'chore(cron): record BTC cron-job.org sync [skip ci]'
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Upload sanitized receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: btc-cronjob-sync-${{ github.run_id }}
+          path: state/cronjob_org_btc_pulse_sync_receipt.json
+          retention-days: 30
+          if-no-files-found: warn
