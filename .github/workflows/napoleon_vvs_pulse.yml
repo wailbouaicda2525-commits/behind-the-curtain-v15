@@ -1,20 +1,20 @@
-name: NAPOLEON VVS — Endless Pulse (one story every 4–5 h, 24/7, TikTok + Facebook + YouTube Shorts)
+name: NAPOLEON VVS — Endless Pulse (6 daily slots, including US lunch/dinner peaks)
 
-# Owner policy (2026-12-01): one new story every 4 to 5 hours, no days off, endlessly.
+# Owner policy: six planned posts per Eastern day — four deterministic-random slots plus lunch (12:00) and dinner (18:00).
+# All slots stay at least 3 hours apart. YouTube remains capped at five per Pacific quota day, reserving two for the peaks.
 # Owner policy (2026-12-01, later): the same story is a SHORT on TikTok, Facebook Reels and YouTube — each
 # with its platform's official specs (platform_specs.py) — and the 16:9 long-form is disabled.
 # Owner policy (2026-12-01, later): the generated cover keeps its method (paper / red / hairline frame /
 # big Cinzel name) and may now use an AI-generated period photograph as its image (cover_ai_image.py).
 # Owner correction (2026-12-02): book ad is YouTube Shorts only (branded cover card + Amazon CTA at the end).
 # TikTok and Facebook Reels receive the original story without book visuals, narration, or link.
-# The clock is interval-based only: target = last publication + 240 min + deterministic
-# pseudo-random 0..60 min (napoleon_pulse_schedule.py). cron-job.org is the sole automatic
-# wake-up source; it fires every 15 min and exits unless the target is near or already passed.
+# cron-job.org is the sole automatic wake-up source (every 15 min). The deterministic daily plan
+# has four random times plus fixed Eastern meal peaks; minimum gap is 3 h, and peak slots win conflicts.
 on:
   workflow_dispatch:
     inputs:
       publish_now:
-        description: "Owner-authorized immediate publish (ignores the 4–5 h target and the interval guard for this run only)"
+        description: "Owner-authorized immediate publish (ignores the daily slot and minimum-gap guards for this run only)"
         type: boolean
         default: false
       facebook_youtube_only:
@@ -22,7 +22,7 @@ on:
         type: boolean
         default: false
       external_cron:
-        description: "Wake-up request from cron-job.org; still obeys the normal 4–5 h due check and never forces a post"
+        description: "Wake-up request from cron-job.org; checks the six-slot daily plan and never forces a post"
         type: boolean
         default: false
 
@@ -43,7 +43,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Resolve the pulse (due only when the next 4–5 h target is near, or owner says publish now)
+      - name: Resolve the next daily slot
         id: pulse
         env:
           PULSE_FORCE: ${{ inputs.publish_now }}
@@ -55,14 +55,14 @@ jobs:
       - name: Announce pulse
         if: steps.pulse.outputs.due == 'true'
         run: |
-          echo "::notice title=NAPOLEON VVS PULSE::${{ steps.pulse.outputs.forced == 'true' && 'OWNER PUBLISH NOW' || 'due' }} — publish at ${{ steps.pulse.outputs.target_utc }} (${{ steps.pulse.outputs.target_eastern }}, ${{ steps.pulse.outputs.local_time }} Africa/Algiers), interval ${{ steps.pulse.outputs.interval_minutes }} min after the last story"
+          echo "::notice title=NAPOLEON VVS PULSE::${{ steps.pulse.outputs.kind }} — publish at ${{ steps.pulse.outputs.target_utc }} (${{ steps.pulse.outputs.target_eastern }} ET, ${{ steps.pulse.outputs.local_time }} Africa/Algiers); daily plan ${{ steps.pulse.outputs.daily_post_count }} posts"
           {
             echo "## NAPOLEON VVS · endless pulse"
-            echo "- Policy: **one NEW story every 4–5 hours, 24/7, endlessly** (TikTok + Facebook Reels)"
+            echo "- Policy: **6 planned posts per Eastern day: 4 random + lunch/dinner at 12:00/18:00; minimum gap 3 h**"
             echo "- Last story: **${{ steps.pulse.outputs.last_publish_utc }}** (`${{ steps.pulse.outputs.last_story_id }}`)"
-            echo "- Interval: **${{ steps.pulse.outputs.interval_minutes }} min** → target **${{ steps.pulse.outputs.target_utc }}**"
+            echo "- Kind: **${{ steps.pulse.outputs.kind }}** (`${{ steps.pulse.outputs.publication_key }}`) → target **${{ steps.pulse.outputs.target_utc }}**"
             echo "- Publish time: **${{ steps.pulse.outputs.target_eastern }}** · **${{ steps.pulse.outputs.local_time }} Africa/Algiers**"
-            echo "- Duplicate-content guard: never a story already used; publisher refuses posts < 4 h apart"
+            echo "- Duplicate-content guard: never a story already used; publisher refuses posts < 3 h apart"
             echo "- TikTok post cover: **one clean frame at 0.00 s (1/30 s), Buffer thumbnailOffset = 0**"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -114,7 +114,7 @@ jobs:
           delay = max(0.0, (target - dt.datetime.now(dt.timezone.utc)).total_seconds())
           print(f'[NAPOLEON VVS PULSE WAIT] {delay:.0f} seconds until {target.isoformat()}', flush=True)
           if delay:
-              time.sleep(delay + 5)                     # never publish a heartbeat before the 4 h mark
+              time.sleep(delay + 5)                     # never publish before the selected target
 
       - name: Durably claim this slot/story before any platform upload
         id: claim
@@ -167,15 +167,18 @@ jobs:
           # YouTube Shorts (owner 2026-12-01: "shorts on Facebook, TikTok, YouTube; official specs; long-form off").
           V41_NAPOLEON_YOUTUBE_SHORTS_ENABLED: '1'
           V41_NAPOLEON_YOUTUBE_SHORTS_APPROVAL_TOKEN: 'OWNER-APPROVED-V41-NAPOLEON-YOUTUBE-SHORTS-OFFICIAL-SPECS-2026-12-01'
+          V41_NAPOLEON_YOUTUBE_SHORTS_DAILY_CAP: '5'
+          # Keep YouTube at 5/day; publisher reserves 2 quota spots for lunch/dinner peaks.
           V41_EXPECTED_YOUTUBE_CHANNEL_TITLE: 'Behind The Curtain'
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          # 3.9 h = just under the shortest pulse interval, so a 4 h 00 min pulse never trips its own guard,
-          # while any accidental double-fire (< 4 h) is still refused.  An owner-authorized "publish now"
-          # dispatch lifts the guard for that single run only; the interval restarts from this publication.
-          NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '3.9' }}
+          # Owner-approved minimum gap: 3 hours between any two posts. An owner-authorized "publish now"
+          # dispatch lifts the guard for that single run only; the regular interval restarts from this publication.
+          NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '3' }}
           SOCIAL_SLOT: ${{ steps.pulse.outputs.slot }}
+          PULSE_KIND: ${{ steps.pulse.outputs.kind }}
+          PULSE_PUBLICATION_KEY: ${{ steps.pulse.outputs.publication_key }}
           NAPOLEON_VVS_LOCAL_DATE: ${{ steps.pulse.outputs.local_date }}
           FACEBOOK_YOUTUBE_ONLY: ${{ inputs.facebook_youtube_only }}
         run: |

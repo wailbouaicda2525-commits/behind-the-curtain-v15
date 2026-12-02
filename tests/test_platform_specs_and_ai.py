@@ -222,12 +222,29 @@ class OwnerSwitchesTests(unittest.TestCase):
 
         now = dt.datetime(2026, 12, 2, 3, 30, tzinfo=UTC)            # 2026-12-01 19:30 Pacific
         history = [
-            {"youtube_video_id": "a", "accepted_at_utc": "2026-12-02T02:00:00+00:00"},   # same Pacific day
+            {"youtube_video_id": "a", "accepted_at_utc": "2026-12-02T02:00:00+00:00",
+             "publication_kind": "peak_lunch"},   # same Pacific day, peak
+            {"youtube_video_id": "c", "accepted_at_utc": "2026-12-02T02:30:00+00:00",
+             "publication_kind": "random"},      # same Pacific day, random
             {"youtube_video_id": "b", "accepted_at_utc": "2026-12-01T02:00:00+00:00"},   # previous Pacific day
             {"accepted_at_utc": "2026-12-02T03:00:00+00:00"},                            # no Short uploaded
         ]
-        self.assertEqual(pub.youtube_shorts_published_today(history, now), 1)
+        self.assertEqual(pub.youtube_shorts_published_today(history, now), 2)
         self.assertEqual(pub.youtube_shorts_published_today([], now), 0)
+        self.assertEqual(pub.youtube_shorts_published_today_by_kind(history, now, peak=True), 1)
+        self.assertEqual(pub.youtube_shorts_published_today_by_kind(history, now, peak=False), 1)
+        reserved = [
+            {"youtube_video_id": f"r{i}", "accepted_at_utc": f"2026-12-02T02:{i*10:02d}:00Z",
+             "publication_kind": "random"}
+            for i in range(3)
+        ]
+        self.assertIn("reserved", pub.youtube_short_skip_reason(reserved, now, "random", cap=5))
+        self.assertEqual(pub.youtube_short_skip_reason(reserved, now, "peak_lunch", cap=5), "")
+        reserved.extend([
+            {"youtube_video_id": "lunch", "accepted_at_utc": "2026-12-02T03:00:00Z", "publication_kind": "peak_lunch"},
+            {"youtube_video_id": "dinner", "accepted_at_utc": "2026-12-02T03:10:00Z", "publication_kind": "peak_dinner"},
+        ])
+        self.assertIn("5 YouTube Shorts", pub.youtube_short_skip_reason(reserved, now, "peak_dinner", cap=5))
         self.assertEqual(pub.youtube_daily_cap(), pub.YOUTUBE_DAILY_CAP_DEFAULT)
         with mock.patch.dict(os.environ, {pub.YOUTUBE_DAILY_CAP_ENV: "3"}):
             self.assertEqual(pub.youtube_daily_cap(), 3)
@@ -239,7 +256,9 @@ class WorkflowPolicyTests(unittest.TestCase):
 
         self.assertFalse((ROOT / ".github/workflows" / "longform_doc_every_2days.yml").exists())
         pulse = yaml.safe_load((ROOT / ".github/workflows" / "napoleon_vvs_pulse.yml").read_text(encoding="utf-8"))
-        self.assertIn("schedule", pulse[True])
+        self.assertNotIn("schedule", pulse[True])
+        self.assertIn("workflow_dispatch", pulse[True])
+        self.assertIn("external_cron", pulse[True]["workflow_dispatch"]["inputs"])
         publish_step = next(s for s in pulse["jobs"]["pulse"]["steps"] if "v41_napoleon_story_publish.py" in (s.get("run") or ""))
         env = publish_step["env"]
         self.assertEqual(env["V41_NAPOLEON_YOUTUBE_SHORTS_ENABLED"], "1")
