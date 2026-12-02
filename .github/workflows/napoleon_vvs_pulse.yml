@@ -8,11 +8,9 @@ name: NAPOLEON VVS — Endless Pulse (one story every 4–5 h, 24/7, TikTok + Fa
 # Owner correction (2026-12-02): book ad is YouTube Shorts only (branded cover card + Amazon CTA at the end).
 # TikTok and Facebook Reels receive the original story without book visuals, narration, or link.
 # The clock is interval-based only: target = last publication + 240 min + deterministic
-# pseudo-random 0..60 min (napoleon_pulse_schedule.py).  This pulse fires every 30 min and
-# exits in seconds unless the target is within BUILD_LEAD (25 min) or already passed.
+# pseudo-random 0..60 min (napoleon_pulse_schedule.py). cron-job.org is the sole automatic
+# wake-up source; it fires every 15 min and exits unless the target is near or already passed.
 on:
-  schedule:
-    - cron: '*/30 * * * *'
   workflow_dispatch:
     inputs:
       publish_now:
@@ -49,7 +47,7 @@ jobs:
         id: pulse
         env:
           PULSE_FORCE: ${{ inputs.publish_now }}
-          PULSE_TRIGGER_SOURCE: ${{ inputs.external_cron == true && 'cron-job.org' || (github.event_name == 'schedule' && 'github-schedule' || 'manual') }}
+          PULSE_TRIGGER_SOURCE: ${{ inputs.external_cron == true && 'cron-job.org' || 'manual' }}
         run: |
           echo "::notice title=Pulse trigger source::$PULSE_TRIGGER_SOURCE (external cron is wake-up only; publish_now is the only force)"
           python3 napoleon_pulse_schedule.py
@@ -118,8 +116,30 @@ jobs:
           if delay:
               time.sleep(delay + 5)                     # never publish a heartbeat before the 4 h mark
 
-      - name: Publish the story as Shorts to TikTok, Facebook Reels and YouTube (official specs per platform)
+      - name: Durably claim this slot/story before any platform upload
+        id: claim
         if: steps.pulse.outputs.due == 'true'
+        env:
+          PULSE_SLOT: ${{ steps.pulse.outputs.slot }}
+          WORK_DIR: /tmp/napoleon_vvs_${{ steps.pulse.outputs.slot }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          python3 pulse_publication_claim.py claim \
+            --slot "$PULSE_SLOT" \
+            --plan "$WORK_DIR/plan.json" \
+            --run-id "$GITHUB_RUN_ID" \
+            --attempt "$GITHUB_RUN_ATTEMPT"
+          git config user.name 'NAPOLEON VVS Pulse Bot'
+          git config user.email 'bot@behindthecurtain.local'
+          git add state/napoleon_vvs_publication_claims.json
+          git commit -m 'chore(napoleon-vvs): claim pulse slot [skip ci]'
+          git pull --rebase origin main
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Publish the story as Shorts to TikTok, Facebook Reels and YouTube (official specs per platform)
+        if: steps.pulse.outputs.due == 'true' && steps.claim.outputs.claimed == 'true'
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_BTC_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_ID }}
@@ -173,17 +193,24 @@ jobs:
 
       - name: Persist history and evidence
         if: always() && steps.pulse.outputs.due == 'true'
+        env:
+          PULSE_SLOT: ${{ steps.pulse.outputs.slot }}
         run: |
+          set -euo pipefail
+          if [[ -f state/napoleon_vvs_publication_claims.json ]]; then
+            python3 pulse_publication_claim.py finalize \
+              --slot "$PULSE_SLOT" \
+              --receipt state/napoleon_vvs_receipt.json
+          fi
           git config user.name 'NAPOLEON VVS Pulse Bot'
           git config user.email 'bot@behindthecurtain.local'
-          for f in state/napoleon_vvs_history.json state/napoleon_vvs_receipt.json state/napoleon_vvs_source_manifest_last.json; do
+          for f in state/napoleon_vvs_history.json state/napoleon_vvs_receipt.json state/napoleon_vvs_source_manifest_last.json state/napoleon_vvs_publication_claims.json; do
             [[ -f "$f" ]] && git add "$f" || true
           done
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore(napoleon-vvs): persist pulse story [skip ci]'
           git pull --rebase origin main
-          # Manual runs persist on their dispatch branch; scheduled runs persist on main.
-          # The manual run's history must be merged before the next scheduled pulse.
+          # Manual runs persist on their dispatch branch; cron-job.org dispatches target main.
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Upload production evidence
