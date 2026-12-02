@@ -13,6 +13,7 @@ def test_watchdog_only_alerts_after_due_time_plus_grace():
     overdue = inspect(history, target + dt.timedelta(minutes=GRACE_MINUTES))
     assert before["overdue"] is False
     assert overdue["overdue"] is True
+    assert overdue["alert"] is True
     assert overdue["target_utc"] == target.isoformat().replace("+00:00", "Z")
 
 
@@ -24,5 +25,35 @@ def test_newly_confirmed_post_resets_alarm():
 
 def test_no_publication_does_not_invent_a_deadline():
     result = inspect([], dt.datetime(2026, 12, 2, tzinfo=UTC))
-    assert result["overdue"] is False
+    assert result["alert"] is False
     assert result["target_utc"] == ""
+
+
+def test_missing_platform_success_is_alerted_immediately():
+    history = [{"id": "btc:partial", "accepted_at_utc": "2026-12-02T08:00:00Z",
+                "platforms": ["tiktok", "facebook_reels", "youtube_shorts"],
+                "tiktok_status": "sent", "facebook_status": "published", "youtube_status": "failed"}]
+    result = inspect(history, dt.datetime(2026, 12, 2, 8, 5, tzinfo=UTC))
+    assert result["alert"] is True
+    assert result["platform_issue"] is True
+    assert "youtube_shorts=failed" in result["platform_failures"]
+
+
+def test_partial_owner_directed_run_only_checks_expected_platforms():
+    history = [{"id": "btc:fb_yt_only", "accepted_at_utc": "2026-12-02T08:00:00Z",
+                "platforms": ["facebook_reels", "youtube_shorts"],
+                "facebook_status": "published", "youtube_status": "published", "tiktok_status": "skipped_by_owner"}]
+    result = inspect(history, dt.datetime(2026, 12, 2, 8, 5, tzinfo=UTC))
+    assert result["alert"] is False
+
+
+def test_latest_failed_pulse_is_alerted_but_in_progress_run_is_not():
+    history = [{"id": "btc:all_good", "accepted_at_utc": "2026-12-02T08:00:00Z",
+                "platforms": ["tiktok", "facebook_reels", "youtube_shorts"],
+                "tiktok_status": "sent", "facebook_status": "published", "youtube_status": "published"}]
+    failed = inspect(history, dt.datetime(2026, 12, 2, 8, 5, tzinfo=UTC),
+                     {"databaseId": 123, "status": "completed", "conclusion": "failure", "url": "run"})
+    running = inspect(history, dt.datetime(2026, 12, 2, 8, 5, tzinfo=UTC),
+                      {"databaseId": 124, "status": "in_progress", "conclusion": "", "url": "run"})
+    assert failed["alert"] is True and failed["pulse_run_issue"] is True
+    assert running["alert"] is False and running["pulse_run_issue"] is False

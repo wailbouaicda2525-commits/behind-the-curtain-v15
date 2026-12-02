@@ -1,7 +1,7 @@
 name: BTC — Automatic publishing cron alert
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,11 +21,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Check latest confirmed publication against the interval schedule
+      - name: Check latest receipt, pulse run, platforms and cadence
         id: check
-        run: python3 cron_publish_watchdog.py
-      - name: Open or refresh a single alert if publishing is overdue
-        if: steps.check.outputs.overdue == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          latest=$(gh run list --repo "$GH_REPO" --workflow napoleon_vvs_pulse.yml --branch main --limit 1 --json databaseId,status,conclusion,url)
+          echo "LATEST_PULSE_RUN=$latest" >> "$GITHUB_ENV"
+          python3 cron_publish_watchdog.py
+      - name: Open or refresh one alert for any publishing problem
+        if: steps.check.outputs.alert == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -33,25 +40,26 @@ jobs:
           LAST: ${{ steps.check.outputs.last_publish_utc }}
           STORY: ${{ steps.check.outputs.last_story_id }}
           ALERT_AFTER: ${{ steps.check.outputs.alert_after_utc }}
+          REASON: ${{ steps.check.outputs.alert_reason }}
         run: |
           set -euo pipefail
-          title='ALERT: Behind The Curtain publishing cron overdue'
+          title='ALERT: Behind The Curtain publishing needs attention'
           existing=$(gh issue list --repo "$GH_REPO" --state open --search "$title in:title" --json number --jq '.[0].number // empty')
-          body="The latest confirmed Behind The Curtain publication is older than the scheduled 4–5 hour interval plus 60 minutes grace.\n\n- Last story: $STORY\n- Last published (UTC): $LAST\n- Expected target (UTC): $TARGET\n- Alert threshold (UTC): $ALERT_AFTER\n\nInspect the Endless Pulse workflow and publication receipt. A successful Actions job alone does not prove that each platform published."
+          body=$(printf '%s\n\n- Reason: %s\n- Last story: %s\n- Last published (UTC): %s\n- Expected target (UTC): %s\n- Alert threshold (UTC): %s\n\nInspect the Endless Pulse workflow and platform receipt; a green run alone does not prove all three platforms posted.' 'Behind The Curtain watchdog detected a publishing issue.' "$REASON" "$STORY" "$LAST" "$TARGET" "$ALERT_AFTER")
           if [[ -n "$existing" ]]; then
             gh issue edit "$existing" --repo "$GH_REPO" --body "$body"
           else
             gh issue create --repo "$GH_REPO" --title "$title" --body "$body"
           fi
       - name: Close the alert after a confirmed publication resumes
-        if: steps.check.outputs.overdue != 'true'
+        if: steps.check.outputs.alert != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TARGET: ${{ steps.check.outputs.target_utc }}
         run: |
           set -euo pipefail
-          existing=$(gh issue list --repo "$GH_REPO" --state open --search 'ALERT: Behind The Curtain publishing cron overdue in:title' --json number --jq '.[0].number // empty')
+          existing=$(gh issue list --repo "$GH_REPO" --state open --search 'ALERT: Behind The Curtain publishing needs attention in:title' --json number --jq '.[0].number // empty')
           if [[ -n "$existing" ]]; then
             gh issue close "$existing" --repo "$GH_REPO" --comment "Publishing is no longer overdue. Next target is $TARGET UTC."
           fi
