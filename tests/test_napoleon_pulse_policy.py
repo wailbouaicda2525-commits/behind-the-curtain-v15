@@ -1,4 +1,4 @@
-"""Endless pulse: one story every 4–5 h, 24/7, forever — clock policy, publisher guard, workflow wiring."""
+"""Regular 4–5 h pulse plus US lunch/dinner peaks — clock policy, publisher guard, workflow wiring."""
 import datetime as dt
 import json
 import os
@@ -17,13 +17,31 @@ OLD_WORKFLOW = ROOT / ".github/workflows/napoleon_vvs.yml"
 
 
 class PulseClockTests(unittest.TestCase):
-    def test_never_published_is_due_now(self):
-        now = dt.datetime(2026, 12, 1, 13, 0, tzinfo=UTC)
+    def test_never_published_uses_the_next_daily_slot_not_an_immediate_post(self):
+        day = dt.date(2026, 12, 1)
+        event = pulse._daily_events(day)[0]
+        now = event["target"] - dt.timedelta(minutes=pulse.BUILD_LEAD_MINUTES)
         result = pulse.resolve_pulse([], now)
         self.assertEqual(result["due"], "true")
-        self.assertEqual(result["wait_seconds"], 0)
+        self.assertEqual(result["wait_seconds"], pulse.BUILD_LEAD_MINUTES * 60)
         self.assertEqual(result["last_publish_utc"], "")
-        self.assertEqual(result["slot"], "pulse-20261201-1400")          # 13:00 UTC = 14:00 Algiers
+        self.assertEqual(result["publication_key"], event["key"])
+        self.assertEqual(result["daily_post_count"], 6)
+
+    def test_daily_plan_has_six_deterministic_slots_minimum_gap_and_two_fixed_peaks(self):
+        day = dt.date(2026, 12, 2)
+        events = pulse._daily_events(day)
+        self.assertEqual(len(events), 6)
+        self.assertEqual(events, pulse._daily_events(day))
+        kinds = [event["kind"] for event in events]
+        self.assertEqual(kinds.count("random"), 4)
+        self.assertEqual(kinds.count("peak_lunch"), 1)
+        self.assertEqual(kinds.count("peak_dinner"), 1)
+        minutes = sorted(event["target"].astimezone(pulse.EASTERN).hour * 60 +
+                         event["target"].astimezone(pulse.EASTERN).minute for event in events)
+        gaps = [b - a for a, b in zip(minutes, minutes[1:])] + [minutes[0] + 1440 - minutes[-1]]
+        self.assertGreaterEqual(min(gaps), pulse.MIN_PUBLISH_GAP_MINUTES)
+        self.assertEqual(len({event["key"] for event in events}), 6)
 
     def test_interval_is_between_four_and_five_hours_and_deterministic(self):
         history = [{"id": "btc:east_berlin", "accepted_at_utc": "2026-12-01T10:56:03+00:00"}]
@@ -39,29 +57,69 @@ class PulseClockTests(unittest.TestCase):
         self.assertEqual(max(spread), 60)
 
     def test_owner_publish_now_is_due_immediately_and_reseeds_the_interval(self):
-        now = dt.datetime(2026, 12, 1, 13, 12, tzinfo=UTC)
-        history = [{"id": "btc:east_berlin", "accepted_at_utc": "2026-12-01T10:56:03+00:00"}]
+        now = dt.datetime(2026, 12, 1, 10, 12, tzinfo=UTC)
+        history = [{"id": "btc:east_berlin", "accepted_at_utc": "2026-12-01T07:56:03+00:00"}]
         self.assertEqual(pulse.resolve_pulse(history, now)["due"], "false")        # 2.3 h after the last story
         forced = pulse.resolve_pulse(history, now, force=True)
         self.assertEqual(forced["due"], "true")
         self.assertEqual(forced["forced"], "true")
         self.assertEqual(forced["wait_seconds"], 0)
         self.assertEqual(forced["target_utc"], now.isoformat().replace("+00:00", "Z"))
-        self.assertEqual(forced["slot"], "pulse-now-20261201-1412")
-        self.assertEqual(pulse.resolve_pulse(history, now)["slot"], "pulse-20261201-1622")  # scheduled run: slot = target
+        self.assertEqual(forced["slot"], "pulse-now-20261201-1112")
+        scheduled = pulse.resolve_pulse(history, now)
+        self.assertIn(scheduled["kind"], {"random", "peak_lunch", "peak_dinner"})
+        self.assertTrue(scheduled["publication_key"])
+        self.assertGreaterEqual(scheduled["wait_seconds"], 0)
 
-    def test_due_only_inside_the_build_lead(self):
-        history = [{"id": "btc:east_berlin", "accepted_at_utc": "2026-12-01T10:00:00+00:00"}]
-        target, minutes, _seed = pulse.next_target(history)
+    def test_daily_slot_is_due_only_inside_the_build_lead(self):
+        history = [{"id": "btc:last", "accepted_at_utc": "2026-12-02T12:00:00Z"}]
+        target = dt.datetime(2026, 12, 2, 17, 0, tzinfo=UTC)  # noon Eastern lunch slot
         early = target - dt.timedelta(minutes=pulse.BUILD_LEAD_MINUTES + 1)
         self.assertEqual(pulse.resolve_pulse(history, early)["due"], "false")
         edge = target - dt.timedelta(minutes=pulse.BUILD_LEAD_MINUTES)
         self.assertEqual(pulse.resolve_pulse(history, edge)["due"], "true")
-        late = target + dt.timedelta(hours=3)
+        late = target + dt.timedelta(minutes=10)
         result = pulse.resolve_pulse(history, late)
         self.assertEqual(result["due"], "true")
         self.assertEqual(result["wait_seconds"], 0)
-        self.assertEqual(result["interval_minutes"], minutes)
+        self.assertEqual(result["publication_key"], "peak-lunch-2026-12-02")
+
+    def test_lunch_peak_takes_priority_over_a_regular_target_inside_three_hours(self):
+        # 07:00 ET last post; its next 4–5 h target is close to the noon lunch slot.
+        history = [{"id": "btc:last", "accepted_at_utc": "2026-12-02T12:00:00Z"}]
+        now = dt.datetime(2026, 12, 2, 16, 35, tzinfo=UTC)  # 11:35 ET, first cron wake in build lead
+        result = pulse.resolve_pulse(history, now)
+        self.assertEqual(result["kind"], "peak_lunch")
+        self.assertEqual(result["publication_key"], "peak-lunch-2026-12-02")
+        self.assertEqual(result["target_eastern"], "2026-12-02 12:00 EST")
+        self.assertEqual(result["due"], "true")
+
+    def test_peak_slot_shifts_to_preserve_three_hour_minimum(self):
+        # A 09:30 ET post cannot be followed until 12:30 ET; keep the lunch slot if still
+        # within its recovery window rather than violating the spacing guard.
+        history = [{"id": "btc:last", "accepted_at_utc": "2026-12-02T14:30:00Z"}]
+        now = dt.datetime(2026, 12, 2, 16, 45, tzinfo=UTC)
+        result = pulse.resolve_pulse(history, now)
+        self.assertEqual(result["kind"], "peak_lunch")
+        self.assertEqual(result["target_eastern"], "2026-12-02 12:30 EST")
+        self.assertEqual(result["target_utc"], "2026-12-02T17:30:00Z")
+
+    def test_eastern_dinner_slot_is_independent_and_daily_slot_is_not_repeated(self):
+        history = [
+            {"id": "btc:lunch", "accepted_at_utc": "2026-12-02T17:00:00Z",
+             "publication_key": "peak-lunch-2026-12-02"},
+            {"id": "btc:last", "accepted_at_utc": "2026-12-02T19:00:00Z"},
+        ]
+        result = pulse.resolve_pulse(history, dt.datetime(2026, 12, 2, 22, 35, tzinfo=UTC))
+        self.assertEqual(result["kind"], "peak_dinner")
+        self.assertEqual(result["publication_key"], "peak-dinner-2026-12-02")
+        self.assertEqual(result["target_eastern"], "2026-12-02 18:00 EST")
+
+    def test_legacy_post_already_in_lunch_window_counts_toward_that_daily_peak(self):
+        history = [{"id": "btc:legacy-lunch", "accepted_at_utc": "2026-12-02T17:19:00Z"}]
+        result = pulse.resolve_pulse(history, dt.datetime(2026, 12, 2, 18, 0, tzinfo=UTC))
+        self.assertNotEqual(result["publication_key"], "peak-lunch-2026-12-02")
+        self.assertEqual(result["kind"], "peak_dinner")
 
     def test_latest_publish_prefers_the_newest_stamp_and_skips_bad_rows(self):
         history = [
@@ -131,9 +189,10 @@ class PulseClockTests(unittest.TestCase):
 
 
 class PulseWorkflowPolicyTests(unittest.TestCase):
-    def test_pulse_workflow_runs_every_30_minutes_and_publishes_only_when_due(self):
+    def test_pulse_workflow_uses_cron_api_and_publishes_only_when_due(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("name: NAPOLEON VVS — Endless Pulse", workflow)
+        self.assertIn("US lunch/dinner peaks", workflow)
         self.assertNotIn("  schedule:", workflow)
         self.assertNotIn("- cron:", workflow)
         self.assertIn("sole automatic", workflow)
@@ -147,7 +206,12 @@ class PulseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn("pulse_publication_claim.py finalize", workflow)
         self.assertIn("--history state/napoleon_vvs_history.json", workflow)
         self.assertIn("--exclude-history state/napoleon_vvs_history_ch2.json", workflow)
-        self.assertIn("NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '3.9' }}", workflow)
+        self.assertIn("NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '3' }}", workflow)
+        self.assertIn("V41_NAPOLEON_YOUTUBE_SHORTS_DAILY_CAP: '5'", workflow)
+        self.assertIn("PULSE_KIND: ${{ steps.pulse.outputs.kind }}", workflow)
+        self.assertIn("PULSE_PUBLICATION_KEY: ${{ steps.pulse.outputs.publication_key }}", workflow)
+        self.assertIn("12:00/18:00", workflow)
+        self.assertIn("daily_post_count", workflow)
         self.assertIn("publish_now:", workflow)                                   # owner-authorized immediate publish
         self.assertIn("PULSE_FORCE: ${{ inputs.publish_now }}", workflow)
         self.assertIn("external_cron:", workflow)

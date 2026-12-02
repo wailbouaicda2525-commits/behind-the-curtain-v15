@@ -167,6 +167,38 @@ def youtube_shorts_published_today(history: list[dict], now_utc: dt.datetime | N
     return count
 
 
+def youtube_shorts_published_today_by_kind(history: list[dict], now_utc: dt.datetime | None = None,
+                                             peak: bool = False) -> int:
+    """Count peak or non-peak Shorts to reserve two daily quota slots for meal peaks."""
+    now = now_utc or dt.datetime.now(UTC)
+    now = now if now.tzinfo else now.replace(tzinfo=UTC)
+    today = now.astimezone(PACIFIC).date()
+    count = 0
+    for row in history or []:
+        if not row.get("youtube_video_id"):
+            continue
+        stamp = pulse_parse_utc(str(row.get("accepted_at_utc") or ""))
+        is_today = bool(stamp and stamp.astimezone(PACIFIC).date() == today)
+        is_peak = str(row.get("publication_kind") or "").startswith("peak_")
+        if is_today and is_peak == peak:
+            count += 1
+    return count
+
+
+def youtube_short_skip_reason(history: list[dict], now_utc: dt.datetime | None = None,
+                              publication_kind: str = "random", cap: int | None = None) -> str:
+    """Keep the hard daily cap and reserve two of its slots for the daily meal peaks."""
+    cap = youtube_daily_cap() if cap is None else max(0, int(cap))
+    if youtube_shorts_published_today(history, now_utc) >= cap:
+        return f"{cap} YouTube Shorts already published in this quota day (midnight Pacific)"
+    if not str(publication_kind or "").startswith("peak_"):
+        regular_count = youtube_shorts_published_today_by_kind(history, now_utc, peak=False)
+        regular_limit = max(0, cap - 2)
+        if regular_count >= regular_limit:
+            return f"YouTube quota slot reserved for lunch/dinner peaks; non-peak cap is {regular_limit} per Pacific quota day"
+    return ""
+
+
 def render_youtube_thumbnail(oneframe_report: dict, name: str, out_path: Path) -> Path:
     """The official 1080x1920 custom thumbnail, rendered from the SAME cover idea and the SAME image."""
     from cover_ideas import CoverIdea, render_idea_cover
@@ -565,6 +597,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         "tiktok_status": final_status,
         "tiktok_external_link": verified.get("externalLink"),
         "social_slot": os.environ.get("SOCIAL_SLOT", "").strip(),
+        "publication_kind": os.environ.get("PULSE_KIND", "regular").strip() or "regular",
+        "publication_key": os.environ.get("PULSE_PUBLICATION_KEY", "").strip(),
         "accepted_at_utc": now.isoformat(),
         "tiktok_oneframe_cover": oneframe_enabled and not facebook_youtube_only,
         "tiktok_oneframe_cover_error": oneframe_error,
@@ -613,12 +647,15 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     # expense of the already-live TikTok/Facebook story.
     youtube: dict | None = None
     youtube_cover = (oneframe_report or {}).get("cover") or {}
+    youtube_quota_reason = youtube_short_skip_reason(
+        history, now, os.environ.get("PULSE_KIND", "random"), youtube_daily_cap())
     if secondary or not youtube_shorts_authorized():
         row["youtube_status"] = "disabled"
-    elif youtube_shorts_published_today(history, now) >= youtube_daily_cap():
-        row["youtube_status"] = "skipped_daily_quota_cap"
-        row["youtube_skip_reason"] = (f"{youtube_daily_cap()} YouTube Shorts already published in this quota day "
-                                      "(midnight Pacific)")
+    elif youtube_quota_reason:
+        row["youtube_status"] = ("skipped_peak_quota_reserve"
+                                  if youtube_quota_reason.startswith("YouTube quota slot reserved")
+                                  else "skipped_daily_quota_cap")
+        row["youtube_skip_reason"] = youtube_quota_reason
     elif not oneframe_enabled or not youtube_cover.get("idea") or not oneframe_report.get("photo_path"):
         row["youtube_status"] = "skipped_no_generated_cover"
         row["youtube_skip_reason"] = "the official 1080x1920 thumbnail is derived from the generated cover idea; none was rendered"
@@ -698,6 +735,8 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         "cover_ai_engine": row.get("tiktok_cover_ai_engine"),
         "crossposted_same_asset": row["crossposted_same_asset"],
         "social_slot": os.environ.get("SOCIAL_SLOT", "").strip(),
+        "publication_kind": os.environ.get("PULSE_KIND", "regular").strip() or "regular",
+        "publication_key": os.environ.get("PULSE_PUBLICATION_KEY", "").strip(),
         **media_qa,
         "verified_at_utc": dt.datetime.now(UTC).isoformat(),
     }
