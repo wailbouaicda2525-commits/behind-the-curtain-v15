@@ -155,7 +155,8 @@ class NapoleonStoryPolicyTests(unittest.TestCase):
 
         self.assertFalse(retired_workflow.exists())
         self.assertFalse(old_character_workflow.exists())
-        self.assertIn("cron: '*/30 * * * *'", workflow)
+        self.assertNotIn("  schedule:", workflow)
+        self.assertNotIn("- cron:", workflow)
         self.assertIn("v41_napoleon_story_publish.py", workflow)
         self.assertIn('PRODUCTION_SYSTEM = "NAPOLEON VVS"', generator)
         self.assertIn('PRODUCTION_SYSTEM = "NAPOLEON VVS"', story_publisher)
