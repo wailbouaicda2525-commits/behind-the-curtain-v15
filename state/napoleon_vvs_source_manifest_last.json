@@ -1,36 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:starfish_prime",
-  "topic": "Starfish Prime",
+  "event_id": "btc:lockheed_sr_71_blackbird",
+  "topic": "Lockheed SR-71 Blackbird",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Starfish_Prime"
+    "https://en.wikipedia.org/wiki/Lockheed_SR-71_Blackbird"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-now-20261201-1810/scout/images/arch_01.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Ariel_1_satellite%2C_London_Science_Museum.JPG/1920px-Ariel_1_satellite%2C_London_Science_Museum.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-20261201-2303/scout/images/arch_01.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Lockheed_SR-71_Blackbird.jpg/3840px-Lockheed_SR-71_Blackbird.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 3840,
+      "height": 3009
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-20261201-2303/scout/images/arch_02.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/16_19_037_SR71.jpg/1920px-16_19_037_SR71.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1278
+      "height": 1282
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-now-20261201-1810/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Starfish_Prime_aurora_from_Honolulu_1.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 640,
-      "height": 432
+      "path": "/tmp/napoleon_vvs_pulse-20261201-2303/scout/images/arch_03.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/1_-_Seattle.jpg/1920px-1_-_Seattle.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1078
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-now-20261201-1810/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Starfish_prime_35mm_frame.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1840,
-      "height": 1930
+      "path": "/tmp/napoleon_vvs_pulse-20261201-2303/scout/images/arch_04.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/2018-11-28%2C_Swedish_Air_Force_pilots_receive_USAF_Air_Medal_%2845203706835%29.jpg/1920px-2018-11-28%2C_Swedish_Air_Force_pilots_receive_USAF_Air_Medal_%2845203706835%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1440
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-now-20261201-1810/scout/images/arch_04.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Telstar_1_replica.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1151,
-      "height": 1287
+      "path": "/tmp/napoleon_vvs_pulse-20261201-2303/scout/images/arch_05.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/A_right_side_view_of_a_KC-10_Extender_aircraft_refueling_an_SR-71_Blackbird_aircraft_in-flight_during_testing_DF-ST-83-03355.jpg/1920px-A_right_side_view_of_a_KC-10_Extender_aircraft_refueling_an_SR-71_Blackbird_aircraft_in-flight_during_testing_DF-ST-83-03355.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1292
     }
   ],
   "ai_generated_visuals": false,
@@ -51,12 +57,22 @@
   "moving_archive_required": true,
   "archival_videos": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-now-20261201-1810/archive_video_try_2/v20_wikimedia_exact_FileHighAltitudeWeaponsE_c01.mp4",
+      "path": "/tmp/napoleon_vvs_pulse-20261201-2303/archive_video_try_1/v20_wikimedia_exact_FileSR71BlackbirdFarnbor_c01.mp4",
       "source": "wikimedia_exact",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/69/High_Altitude_Weapons_Effects_1962_AEC_DOMINIC_STARFISH_PRIME_CHECKMATE_BLUEGILL_KINGFISH_TIGHTROPE.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "source_start_sec": 64.34,
-      "source_duration_sec": 1286.733,
-      "tag": "High Altitude Weapons Effects 1962 AEC DOMINIC STARFISH PRIME CHECKMATE BLUEGILL KINGFISH TIGHTROPE.webm [distinct cut 1/4 @ 64.3s]",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/SR-71_Blackbird_%26_Farnborough_Air_Show_1974.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 34.99,
+      "source_duration_sec": 699.833,
+      "tag": "SR-71 Blackbird & Farnborough Air Show 1974.webm [distinct cut 1/2 @ 35.0s]",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-20261201-2303/archive_video_try_1/v20_wikimedia_exact_FileTheBlackbirdStoryweb_c01.mp4",
+      "source": "wikimedia_exact",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/70/The_Blackbird_Story.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 35.76,
+      "source_duration_sec": 715.2330000000001,
+      "tag": "The Blackbird Story.webm [distinct cut 1/2 @ 35.8s]",
       "is_archival": true,
       "exact_story": true
     }
@@ -69,10 +85,10 @@
     "frames": 2160,
     "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
     "custom_miniature": false,
-    "exact_archival_video_count": 1,
-    "moving_archive_seconds": 8.5,
+    "exact_archival_video_count": 2,
+    "moving_archive_seconds": 17.0,
     "first_frame_mode": "exact-story moving archival film",
-    "first_frame_pixel_sha256": "bdd9785c2fa234f322bfb1023e3a75203374c4431e252277762e296aef9fc31d",
+    "first_frame_pixel_sha256": "4bac9485bdecca897c79fce40638a4a25d7b20670cc84319201d1b728d9ae345",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
