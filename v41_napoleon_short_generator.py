@@ -32,6 +32,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 from scout_v15 import scout_event, scout_character_event, scout_story_event
 from scriptwriter_v20 import _call_gemini_v20, _call_groq_v20
 from video_scout_v20 import scout_real_videos_v20
+from production_variety import choose_edit_template, choose_voice_profile
 
 UTC = dt.timezone.utc
 EASTERN = ZoneInfo("America/New_York")
@@ -198,10 +199,12 @@ def build_script(event: dict, story_mode: bool = False) -> dict:
     return {"title": title, "narration": narration, "caption": caption}
 
 
-async def synthesize(text: str, raw_path: Path, words_path: Path):
+async def synthesize(text: str, raw_path: Path, words_path: Path, voice_profile: dict | None = None):
     audio = bytearray()
     words = []
-    communicator = edge_tts.Communicate(text, "en-GB-RyanNeural", rate="+8%", pitch="-2Hz", boundary="WordBoundary")
+    profile = voice_profile or {"voice": "en-GB-RyanNeural", "rate": "+8%", "pitch": "-2Hz"}
+    communicator = edge_tts.Communicate(text, profile["voice"], rate=profile.get("rate", "+5%"),
+                                        pitch=profile.get("pitch", "+0Hz"), boundary="WordBoundary")
     async for item in communicator.stream():
         if item["type"] == "audio":
             audio.extend(item["data"])
@@ -238,10 +241,11 @@ def align_words(words: list[dict], text: str) -> list[dict]:
     return output
 
 
-def prepare_audio(text: str, work: Path, lead_seconds: float = COVER_SECONDS):
+def prepare_audio(text: str, work: Path, lead_seconds: float = COVER_SECONDS,
+                  voice_profile: dict | None = None):
     raw = work / "voice.mp3"
     raw_words = work / "words-raw.json"
-    words0 = asyncio.run(synthesize(text, raw, raw_words))
+    words0 = asyncio.run(synthesize(text, raw, raw_words, voice_profile))
     boundary = words0[0]["s"]
     boundary_wav = work / "boundary.wav"
     run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw), "-af", f"atrim=start={boundary},asetpts=PTS-STARTPTS", "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(boundary_wav)])
@@ -439,11 +443,17 @@ def build_ass(words: list[dict], title: str, year: str, work: Path):
     return path, len(groups)
 
 
-def render_video(images: list[str], words: list[dict], mix: Path, captions: Path, title: str, subject: str, year: str, work: Path, output: Path, story_mode: bool = False, archival_videos: list[dict] | None = None):
+def render_video(images: list[str], words: list[dict], mix: Path, captions: Path, title: str, subject: str, year: str, work: Path, output: Path, story_mode: bool = False, archival_videos: list[dict] | None = None, edit_template: dict | None = None):
     frame_dir, segment_dir = work / "frames", work / "segments"
     shutil.rmtree(frame_dir, ignore_errors=True); shutil.rmtree(segment_dir, ignore_errors=True)
     frame_dir.mkdir(); segment_dir.mkdir()
-    images = images[: min(7, len(images))]
+    edit_template = edit_template or {"id": "archive-cut-01", "clip_order": [0, 1, 2, 3],
+                                      "still_order": [0, 1, 2, 3, 4, 5, 6],
+                                      "clip_seconds": 7.0, "still_motion": "slow_push"}
+    original_images = images[: min(7, len(images))]
+    still_order = [index for index in edit_template.get("still_order", []) if index < len(original_images)]
+    still_order += [index for index in range(len(original_images)) if index not in still_order]
+    images = [original_images[index] for index in still_order]
     if len(images) < 3:
         raise RuntimeError("V41 NAPOLEON requires at least three verified archival images")
 
@@ -457,10 +467,13 @@ def render_video(images: list[str], words: list[dict], mix: Path, captions: Path
     sequence: list[tuple[str, Path, int]] = []
     total_frames = int(TOTAL * FPS)
     if story_mode:
-        clips = [
+        available_clips = [
             row for row in (archival_videos or [])
             if row.get("exact_story") is True and row.get("is_archival") is True and Path(str(row.get("path") or "")).exists()
         ][:4]
+        clip_order = [index for index in edit_template.get("clip_order", []) if index < len(available_clips)]
+        clip_order += [index for index in range(len(available_clips)) if index not in clip_order]
+        clips = [available_clips[index] for index in clip_order]
         if not clips:
             raise RuntimeError("V41 NAPOLEON story requires real exact-story archival motion footage")
         clip_entries = []
@@ -469,7 +482,8 @@ def render_video(images: list[str], words: list[dict], mix: Path, captions: Path
             capture = cv2.VideoCapture(str(source))
             available = int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
             capture.release()
-            count = min(available, int(9.0 * FPS))
+            clip_seconds = max(5.0, min(9.0, float(edit_template.get("clip_seconds") or 7.0)))
+            count = min(available, int(clip_seconds * FPS))
             if count >= int(5.0 * FPS):
                 clip_entries.append(("video", source, count))
         if not clip_entries:
@@ -517,7 +531,21 @@ def render_video(images: list[str], words: list[dict], mix: Path, captions: Path
             if source.name == "00_professional_miniature.png":
                 vf = "scale=1080:1920,fps=30,format=yuv420p"
             else:
-                vf = "scale=1080:1920,zoompan=z='min(1.012,1+0.000025*on)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30,format=yuv420p"
+                motion = str(edit_template.get("still_motion") or "slow_push")
+                if motion == "slow_pull":
+                    zoom = "max(1.0,1.012-0.000025*on)"
+                    x_motion = "iw/2-iw/zoom/2"
+                elif motion == "gentle_left":
+                    zoom = "1.008"
+                    x_motion = "iw/2-iw/zoom/2+(iw-iw/zoom)*0.20*sin(on/180)"
+                elif motion == "gentle_right":
+                    zoom = "1.008"
+                    x_motion = "iw/2-iw/zoom/2-(iw-iw/zoom)*0.20*sin(on/180)"
+                else:
+                    zoom = "min(1.012,1+0.000025*on)"
+                    x_motion = "iw/2-iw/zoom/2"
+                vf = (f"scale=1080:1920,zoompan=z='{zoom}':x='{x_motion}':"
+                      "y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30,format=yuv420p")
             run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-loop", "1", "-i", str(source), "-vf", vf, "-frames:v", str(count), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", str(segment)])
         segments.append(segment)
     concat = segment_dir / "list.txt"; concat.write_text("\n".join(f"file '{x}'" for x in segments))
@@ -666,11 +694,20 @@ def main() -> int:
 
     script = build_script(event, story_mode=story_mode)
     lead_seconds = 0.0 if story_mode else COVER_SECONDS
-    words, mix, voice, tempo = prepare_audio(script["narration"], work, lead_seconds=lead_seconds)
+    story_id = str(event.get("id") or "")
+    voice_profile = choose_voice_profile(story_id, existing_history)
+    edit_template = choose_edit_template(story_id, existing_history)
+    print(f"[V41 VARIETY] voice={voice_profile['voice']} profile={voice_profile['id']} "
+          f"edit={edit_template['id']} motion={edit_template['still_motion']}", flush=True)
+    words, mix, voice, tempo = prepare_audio(
+        script["narration"], work, lead_seconds=lead_seconds, voice_profile=voice_profile)
     images = list(event.get("images") or [])
     image_sources = list(event.get("image_sources") or [])
     if len(images) < 3 or len(image_sources) != len(images) or any(not x.get("source_url") for x in image_sources):
         raise RuntimeError("V41 NAPOLEON source QA failed: every archival image needs an exact URL")
+    rendered_image_count = min(7, len(images))
+    still_order = [index for index in edit_template.get("still_order", []) if index < rendered_image_count]
+    still_order += [index for index in range(rendered_image_count) if index not in still_order]
 
     source_manifest = {
         "production_system": PRODUCTION_SYSTEM if story_mode else "V41 NAPOLEON LEGACY CHARACTER",
@@ -687,6 +724,15 @@ def main() -> int:
         "ai_generated_visuals": False,
         "custom_miniature": not story_mode,
         "canvas": {"width": CW, "height": CH, "aspect_ratio": "9:16"},
+        "voice_profile": {key: voice_profile[key] for key in ("id", "voice", "rate", "pitch")},
+        "edit_template": {
+            "id": edit_template["id"],
+            "clip_order": edit_template["clip_order"],
+            "still_order": still_order,
+            "clip_seconds": edit_template["clip_seconds"],
+            "still_motion": edit_template["still_motion"],
+            "cut_style": edit_template["cut_style"],
+        },
     }
     if story_mode:
         source_manifest.update({
@@ -743,6 +789,7 @@ def main() -> int:
         images, words, mix, captions, script["title"], subject, str(event["year"]), work, output,
         story_mode=story_mode,
         archival_videos=archival_videos,
+        edit_template=edit_template,
     )
     run([FFMPEG, "-v", "error", "-i", str(output), "-f", "null", "-"], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     capture = cv2.VideoCapture(str(output)); fps = capture.get(cv2.CAP_PROP_FPS); frames = int(capture.get(cv2.CAP_PROP_FRAME_COUNT)); width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)); height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT)); capture.release()
@@ -822,6 +869,9 @@ def main() -> int:
         "speech_off_seconds": 0.0 if story_mode else COVER_SECONDS,
         "voice_tempo_ratio": round(tempo, 6),
         "voice_first_nonzero_seconds": first_pcm(voice),
+        "voice_profile_id": voice_profile["id"],
+        "voice_name": voice_profile["voice"],
+        "edit_template_id": edit_template["id"],
         "rejected_v2_used": False,
     }
     history_entry = {
@@ -829,6 +879,9 @@ def main() -> int:
         "release_at_utc": release.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "duration_seconds": TOTAL, "source_only_visuals": True,
         "custom_miniature": not story_mode,
+        "voice_profile_id": voice_profile["id"],
+        "voice_name": voice_profile["voice"],
+        "edit_template_id": edit_template["id"],
     }
     if story_mode:
         qa.update({
