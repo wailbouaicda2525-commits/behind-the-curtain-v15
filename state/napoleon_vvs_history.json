@@ -703,5 +703,17 @@
       "manifest": "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/multilingual_assets/vKZ8KnNbimY/dubbing/dub_manifest.json"
     },
     "youtube_status": "published"
+  },
+  {
+    "id": "btc:operation_bernhard",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-03T12:19:14.182777+00:00"
+  },
+  {
+    "id": "btc:operation_northwoods",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-03T12:19:14.182777+00:00"
   }
 ]
