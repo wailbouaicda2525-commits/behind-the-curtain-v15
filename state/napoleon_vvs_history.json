@@ -558,5 +558,150 @@
     "status": "skipped_no_exact_moving_archive",
     "reason": "photo-only story prohibited by owner policy",
     "checked_at_utc": "2026-12-02T16:49:09.494251+00:00"
+  },
+  {
+    "id": "btc:checkpoint_charlie",
+    "title": "16 Hours Nose‑to‑Nose: How Tanks at Checkpoint Charlie Nearly Sparked Wo",
+    "release_at_utc": "2026-12-03T08:00:00Z",
+    "duration_seconds": 72.0,
+    "source_only_visuals": true,
+    "custom_miniature": false,
+    "voice_profile_id": "us-christopher",
+    "voice_name": "en-US-ChristopherNeural",
+    "edit_template_id": "archive-cut-18",
+    "production_system": "NAPOLEON VVS",
+    "story_topic": "Checkpoint Charlie",
+    "story_first": true,
+    "person_led": false,
+    "platforms": [
+      "tiktok",
+      "facebook_reels",
+      "youtube_shorts"
+    ],
+    "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
+    "exact_archival_video_count": 3,
+    "moving_archive_seconds": 25.5,
+    "production_local_date": "2026-12-03",
+    "book_endcard": {
+      "status": "failed",
+      "asin": "B0HT8718HT",
+      "book": "THE DECLASSIFIED VAULT",
+      "tiktok": {
+        "status": "not_shown"
+      },
+      "facebook": {
+        "status": "not_shown"
+      },
+      "youtube": {
+        "seconds": null,
+        "voice": null,
+        "with_url": null,
+        "voice_error": null
+      }
+    },
+    "tiktok_channel": "primary",
+    "tiktok_channel_id": "6b0a87778541f09ecbcfe393",
+    "buffer_post_id": "6b1122da5e9ca1697742cdd6",
+    "tiktok_status": "sent",
+    "tiktok_external_link": "https://tiktok.com/@behind.the.curtai840/video/7714986008244129063",
+    "social_slot": "pulse-rolling-20261203-0800Z",
+    "publication_kind": "random",
+    "publication_key": "rolling-20261203-0800Z",
+    "accepted_at_utc": "2026-12-03T08:07:34.233168+00:00",
+    "tiktok_oneframe_cover": true,
+    "tiktok_oneframe_cover_error": null,
+    "thumbnail_offset_ms": 0,
+    "tiktok_cover_name": "CHECKPOINT CHARLIE",
+    "tiktok_cover_sha256": "bb0a8a5c45794ba7efac4b4ec687f937848f02ffe6b94f260bf39cc31a5db9af",
+    "tiktok_cover_photo_sha256": "ce3f0d91662bca0539c6c1fa6a4ecfa98cbb61bad11f15edf82ddb449c999814",
+    "tiktok_cover_image_source": "archival",
+    "tiktok_cover_ai_engine": null,
+    "tiktok_cover_idea": {
+      "seed": "btc:checkpoint_charlie|0",
+      "image_source": 0.4276870846383316,
+      "family": 0.5479848102828154,
+      "order": 0.057446823254665436,
+      "anchor": 0.4733210916333366,
+      "photo_share": 0.0023680709998915583,
+      "split": 0.4740917100771318,
+      "gap": 0.49447977723688696,
+      "shape": 0.8294984386900356,
+      "band": 0.39219025536166985,
+      "align": 0.058410218476570686,
+      "name_scale": 0.32135084763459465,
+      "name_shift": -0.6296506080309157,
+      "rule": 0.8557390441030049,
+      "rule_len": 0.9813050602745839,
+      "rule_thick": 0.7862049357274101,
+      "rule_color": 0.25774880014610557,
+      "bar": 0.1692069428760794,
+      "red": 0.5798428998929216,
+      "tone_kind": 0.7611426878687906,
+      "tone_strength": 0.5888645107529297,
+      "name_color": 0.4620277436547241,
+      "zoom": 0.863581924484724,
+      "focus_x": 0.48410556347341005,
+      "focus_y": 0.28730433159162916,
+      "zoom2": 0.6096322817767024,
+      "focus2_x": 0.4349344994076446,
+      "focus2_y": 0.5071110759506817,
+      "frame_inset": 0.6195277402379338,
+      "frame_thick": 0.09983442669329334,
+      "frame_color": 0.319328723780835,
+      "plate": 0.09082085994219113,
+      "plate_dx": 0.23002978107029093,
+      "plate_dy": 0.37884220609262576,
+      "margin_x": 0.027681957555194203,
+      "ornament": 0.8285793146638276,
+      "ornament_size": 0.016517669280676106,
+      "ornament_shift": -0.6667749489543899
+    },
+    "tiktok_cover_unique": true,
+    "tiktok_asset_sha256": "d1f49634961895f6321f041d189075486c6c9b3bfdec263d4d4254b27f700e97",
+    "tiktok_oneframe_verified": true,
+    "facebook_reel_id": "2071120456938910",
+    "facebook_status": "published",
+    "crossposted_same_asset": false,
+    "youtube_video_id": "vKZ8KnNbimY",
+    "youtube_url": "https://www.youtube.com/shorts/vKZ8KnNbimY",
+    "youtube_channel_id": "UCL-K8JsZ68sjxMLB_bPmqGw",
+    "youtube_channel_title": "Behind The Curtain",
+    "youtube_title": "16 Hours Nose‑to‑Nose: How Tanks at Checkpoint Charlie Nearly Sparked Wo #Shorts",
+    "youtube_thumbnail": "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/tiktok_oneframe/youtube_short_thumbnail_1080x1920.jpg",
+    "youtube_thumbnail_set": true,
+    "youtube_multilingual": {
+      "status": "prepared",
+      "languages": [
+        "en",
+        "fr",
+        "es",
+        "de",
+        "pt",
+        "it",
+        "ar",
+        "ru"
+      ],
+      "localized_metadata": [
+        "en",
+        "es",
+        "fr"
+      ],
+      "caption_tracks": [
+        "fr",
+        "es"
+      ],
+      "dubbed_video_files": [
+        "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/multilingual_assets/vKZ8KnNbimY/dubbing/dub_fr.mp4",
+        "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/multilingual_assets/vKZ8KnNbimY/dubbing/dub_es.mp4"
+      ],
+      "dub_audio_files": [
+        "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/multilingual_assets/vKZ8KnNbimY/dubbing/fr.mp3",
+        "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/multilingual_assets/vKZ8KnNbimY/dubbing/es.mp3"
+      ],
+      "dub_tracks_attached": false,
+      "package_zip": "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/multilingual_assets/vKZ8KnNbimY/dubbing_8_languages.zip",
+      "manifest": "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/multilingual_assets/vKZ8KnNbimY/dubbing/dub_manifest.json"
+    },
+    "youtube_status": "published"
   }
 ]

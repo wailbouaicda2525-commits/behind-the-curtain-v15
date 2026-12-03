@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:area_51",
-  "topic": "Area 51",
+  "event_id": "btc:checkpoint_charlie",
+  "topic": "Checkpoint Charlie",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Area_51"
+    "https://en.wikipedia.org/wiki/Checkpoint_Charlie"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-20261202-1343/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Sentinel-Homey.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 998,
-      "height": 1249
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/75/Berlin_-_Checkpoint_Charlie_1963.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 900,
+      "height": 600
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-20261202-1343/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/4477th_Test_and_Evaluation_Squadron_MiG-21_in_flight.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 717,
-      "height": 383
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Berlin-Mauermuseum_am_Checkpoint_Charlie.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1500,
+      "height": 1305
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-20261202-1343/scout/images/arch_03.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/65_F.R._52823_1995_Presidential_Determination_on_Classified_Information_Concerning_the_Air_Force%27s_Operating_Location_Near_Groom_Lake%2C_Nevada.png/1920px-65_F.R._52823_1995_Presidential_Determination_on_Classified_Information_Concerning_the_Air_Force%27s_Operating_Location_Near_Groom_Lake%2C_Nevada.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Berlin_Wall_Location_plaque.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Berlinermauer.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1200,
+      "height": 913
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/scout/images/arch_05.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Brandenburger_Tor_nachts.jpg/1920px-Brandenburger_Tor_nachts.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 2485
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-20261202-1343/scout/images/arch_04.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/A-12_Schalk_Flight%2C_1962.jpg/1920px-A-12_Schalk_Flight%2C_1962.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 2152
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-20261202-1343/scout/images/arch_05.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Area51WatertownNE.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 640,
-      "height": 475
+      "height": 966
     }
   ],
   "ai_generated_visuals": false,
@@ -45,6 +45,31 @@
     "width": 1080,
     "height": 1920,
     "aspect_ratio": "9:16"
+  },
+  "voice_profile": {
+    "id": "us-christopher",
+    "voice": "en-US-ChristopherNeural",
+    "rate": "+5%",
+    "pitch": "-1Hz"
+  },
+  "edit_template": {
+    "id": "archive-cut-18",
+    "clip_order": [
+      0,
+      2,
+      3,
+      1
+    ],
+    "still_order": [
+      0,
+      4,
+      3,
+      2,
+      1
+    ],
+    "clip_seconds": 6.0,
+    "still_motion": "slow_pull",
+    "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "curated sourced event/operation/place catalog",
   "story_first": true,
@@ -57,12 +82,32 @@
   "moving_archive_required": true,
   "archival_videos": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-20261202-1343/archive_video_try_1/v20_wikimedia_exact_FileAngelsinParadiseTheD_c01.mp4",
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/archive_video_try_1/v20_wikimedia_exact_FileExploreEuropeBerlin1_c01.mp4",
       "source": "wikimedia_exact",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Angels_in_Paradise-_The_Development_of_the_U-2_at_Area_51.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "source_start_sec": 62.12,
-      "source_duration_sec": 1242.361,
-      "tag": "Angels in Paradise- The Development of the U-2 at Area 51.webm [distinct cut 1/4 @ 62.1s]",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Explore_Europe-Berlin_%281026759%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 3.01,
+      "source_duration_sec": 60.126000000000005,
+      "tag": "Explore Europe-Berlin (1026759).webm [distinct cut 1/2 @ 3.0s]",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/archive_video_try_1/v20_wikimedia_exact_FileExploreEuropeBerlin1_c02.mp4",
+      "source": "wikimedia_exact",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Explore_Europe-Berlin_%281026759%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 50.63,
+      "source_duration_sec": 60.126000000000005,
+      "tag": "Explore Europe-Berlin (1026759).webm [distinct cut 2/2 @ 50.6s]",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-0800Z/archive_video_try_1/v20_wikimedia_exact_FileOneDayinBerlinVisito_c01.mp4",
+      "source": "wikimedia_exact",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/4/46/%22One_Day_in_Berlin%22_-_Visit_of_John_F._Kennedy%2C_president_of_the_United_States_in_Berlin%2C_1963.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 103.66,
+      "source_duration_sec": 2073.206,
+      "tag": "\"One Day in Berlin\" - Visit of John F. Kennedy, president of the United States in Berlin, 1963.webm [distinct cut 1/2 @ 103.7s]",
       "is_archival": true,
       "exact_story": true
     }
@@ -75,10 +120,10 @@
     "frames": 2160,
     "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
     "custom_miniature": false,
-    "exact_archival_video_count": 1,
-    "moving_archive_seconds": 8.5,
+    "exact_archival_video_count": 3,
+    "moving_archive_seconds": 25.5,
     "first_frame_mode": "exact-story moving archival film",
-    "first_frame_pixel_sha256": "5c694f2541dc1cbaa7eb314301c8720923597003edba53f08c8c0cbe62cabf03",
+    "first_frame_pixel_sha256": "e0e026dc074892a886475488873393ba5e0bb910eb2b9c9e9a613116dc0a8d0d",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
