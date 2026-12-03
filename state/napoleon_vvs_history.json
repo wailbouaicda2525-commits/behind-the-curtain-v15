@@ -715,5 +715,150 @@
     "status": "skipped_no_exact_moving_archive",
     "reason": "photo-only story prohibited by owner policy",
     "checked_at_utc": "2026-12-03T12:19:14.182777+00:00"
+  },
+  {
+    "id": "btc:trinity_nuclear_test_",
+    "title": "5:29 AM July 16 1945 – The Exact Second the Atomic Age Began",
+    "release_at_utc": "2026-12-03T12:34:34Z",
+    "duration_seconds": 72.0,
+    "source_only_visuals": true,
+    "custom_miniature": false,
+    "voice_profile_id": "us-steffan",
+    "voice_name": "en-US-SteffanNeural",
+    "edit_template_id": "archive-cut-17",
+    "production_system": "NAPOLEON VVS",
+    "story_topic": "Trinity (nuclear test)",
+    "story_first": true,
+    "person_led": false,
+    "platforms": [
+      "tiktok",
+      "facebook_reels",
+      "youtube_shorts"
+    ],
+    "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
+    "exact_archival_video_count": 2,
+    "moving_archive_seconds": 17.0,
+    "production_local_date": "2026-12-03",
+    "book_endcard": {
+      "status": "failed",
+      "asin": "B0HT8718HT",
+      "book": "THE DECLASSIFIED VAULT",
+      "tiktok": {
+        "status": "not_shown"
+      },
+      "facebook": {
+        "status": "not_shown"
+      },
+      "youtube": {
+        "seconds": null,
+        "voice": null,
+        "with_url": null,
+        "voice_error": null
+      }
+    },
+    "tiktok_channel": "primary",
+    "tiktok_channel_id": "6b0a87778541f09ecbcfe393",
+    "buffer_post_id": "6b1168dcf12c1712bbec7ec4",
+    "tiktok_status": "sent",
+    "tiktok_external_link": "https://tiktok.com/@behind.the.curtai840/video/7715063046871256359",
+    "social_slot": "pulse-rolling-20261203-1234Z",
+    "publication_kind": "random",
+    "publication_key": "rolling-20261203-1234Z",
+    "accepted_at_utc": "2026-12-03T13:07:05.757235+00:00",
+    "tiktok_oneframe_cover": true,
+    "tiktok_oneframe_cover_error": null,
+    "thumbnail_offset_ms": 0,
+    "tiktok_cover_name": "TRINITY (NUCLEAR TEST)",
+    "tiktok_cover_sha256": "d148d967dbeff9aedb6aca4b102b80bf07266a0a0853b92d5c253da06a8ccbe6",
+    "tiktok_cover_photo_sha256": "378bdf287cde03b0a51d86e8fad291afdb6b2ef93f461c8fc3917ff449c5fb95",
+    "tiktok_cover_image_source": "archival",
+    "tiktok_cover_ai_engine": null,
+    "tiktok_cover_idea": {
+      "seed": "btc:trinity_nuclear_test_|0",
+      "image_source": 0.08026609564957998,
+      "family": 0.0735310157318223,
+      "order": 0.7973194110305072,
+      "anchor": 0.46138261847175344,
+      "photo_share": 0.16949142836860676,
+      "split": 0.8302015191575827,
+      "gap": 0.8890225279736663,
+      "shape": 0.5046730340715146,
+      "band": 0.06557985166093672,
+      "align": 0.6748562090881274,
+      "name_scale": 0.7685390814480855,
+      "name_shift": -0.4427650024769756,
+      "rule": 0.5466953352450317,
+      "rule_len": 0.45809920115206204,
+      "rule_thick": 0.8895600101037785,
+      "rule_color": 0.9132033368966717,
+      "bar": 0.0421704554860719,
+      "red": 0.8823424391446276,
+      "tone_kind": 0.5142185469367806,
+      "tone_strength": 0.35876508776534577,
+      "name_color": 0.32005122767058425,
+      "zoom": 0.45272005532278414,
+      "focus_x": 0.6195535635490483,
+      "focus_y": 0.8574263623752579,
+      "zoom2": 0.4421988890729225,
+      "focus2_x": 0.09109325794231193,
+      "focus2_y": 0.2538777238795802,
+      "frame_inset": 0.6251528200147878,
+      "frame_thick": 0.9438811174896685,
+      "frame_color": 0.47212435612216086,
+      "plate": 0.22688968517842034,
+      "plate_dx": 0.9773924664005043,
+      "plate_dy": 0.5856563667341979,
+      "margin_x": 0.5822643485139004,
+      "ornament": 0.6551423340208706,
+      "ornament_size": 0.20247388808958766,
+      "ornament_shift": -0.29265480612525185
+    },
+    "tiktok_cover_unique": true,
+    "tiktok_asset_sha256": "0ddf28ed32d235da745977156d09fc401f8b941477539dd0e1936a1870fa094a",
+    "tiktok_oneframe_verified": true,
+    "facebook_reel_id": "4662382120714532",
+    "facebook_status": "published",
+    "crossposted_same_asset": false,
+    "youtube_video_id": "UjiG5QBOGxw",
+    "youtube_url": "https://www.youtube.com/shorts/UjiG5QBOGxw",
+    "youtube_channel_id": "UCL-K8JsZ68sjxMLB_bPmqGw",
+    "youtube_channel_title": "Behind The Curtain",
+    "youtube_title": "5:29 AM July 16 1945 – The Exact Second the Atomic Age Began #Shorts",
+    "youtube_thumbnail": "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/tiktok_oneframe/youtube_short_thumbnail_1080x1920.jpg",
+    "youtube_thumbnail_set": true,
+    "youtube_multilingual": {
+      "status": "prepared",
+      "languages": [
+        "en",
+        "fr",
+        "es",
+        "de",
+        "pt",
+        "it",
+        "ar",
+        "ru"
+      ],
+      "localized_metadata": [
+        "en",
+        "es",
+        "fr"
+      ],
+      "caption_tracks": [
+        "fr",
+        "es"
+      ],
+      "dubbed_video_files": [
+        "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/multilingual_assets/UjiG5QBOGxw/dubbing/dub_fr.mp4",
+        "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/multilingual_assets/UjiG5QBOGxw/dubbing/dub_es.mp4"
+      ],
+      "dub_audio_files": [
+        "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/multilingual_assets/UjiG5QBOGxw/dubbing/fr.mp3",
+        "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/multilingual_assets/UjiG5QBOGxw/dubbing/es.mp3"
+      ],
+      "dub_tracks_attached": false,
+      "package_zip": "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/multilingual_assets/UjiG5QBOGxw/dubbing_8_languages.zip",
+      "manifest": "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/multilingual_assets/UjiG5QBOGxw/dubbing/dub_manifest.json"
+    },
+    "youtube_status": "published"
   }
 ]
