@@ -860,5 +860,17 @@
       "manifest": "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/multilingual_assets/UjiG5QBOGxw/dubbing/dub_manifest.json"
     },
     "youtube_status": "published"
+  },
+  {
+    "id": "btc:manhattan_project",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-03T17:06:35.762742+00:00"
+  },
+  {
+    "id": "btc:project_habakkuk",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-03T17:06:35.762742+00:00"
   }
 ]

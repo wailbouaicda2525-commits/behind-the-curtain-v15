@@ -28,6 +28,16 @@
       }
     },
     {
+      "slot": "pulse-rolling-20261203-1720Z",
+      "event_id": "btc:doolittle_raid",
+      "story_title": "The Suicide‑Odds Bomber Raid That Shocked Japan – How Did 16 B‑25s Reach",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-03T17:20:10.810201Z",
+      "run_id": "47157534640",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
       "slot": "pulse-rolling-20261203-1234Z",
       "event_id": "btc:trinity_nuclear_test_",
       "story_title": "5:29 AM July 16 1945 – The Exact Second the Atomic Age Began",
