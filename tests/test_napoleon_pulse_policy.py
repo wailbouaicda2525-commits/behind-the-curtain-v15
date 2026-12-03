@@ -183,7 +183,13 @@ class PulseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn('claim_exclusions="/tmp/napoleon_vvs_claimed_story_history_${GITHUB_RUN_ID}.json"', workflow)
         self.assertIn('"$claim_exclusions"', workflow)
         self.assertNotIn('--output "$work/claimed_story_history.json"', workflow)
-        self.assertEqual(workflow.count("steps.pulse.outputs.due == 'true'"), 9)
+        self.assertEqual(workflow.count("steps.pulse.outputs.due == 'true'"), 10)
+        # The claim must be appended to origin's copy, not to the stale dispatch checkout.
+        self.assertIn("Sync the durable lock with origin before claiming", workflow)
+        self.assertLess(workflow.index("Sync the durable lock with origin before claiming"),
+                        workflow.index("Durably claim this slot/story before any platform upload"))
+        self.assertLess(workflow.index("Wait until the target minute"),
+                        workflow.index("Sync the durable lock with origin before claiming"))
         self.assertIn("steps.claim.outputs.claimed == 'true'", workflow)
         self.assertIn("Durably claim this slot/story before any platform upload", workflow)
         self.assertIn("pulse_publication_claim.py claim", workflow)
@@ -193,7 +199,18 @@ class PulseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn("steps.claim.outputs.claimed == 'true'", workflow)
         self.assertNotIn("steps.claim.outputs.claimed != 'false'", workflow)
         self.assertIn("git add state/napoleon_vvs_publication_claims.json state/napoleon_vvs_history.json", workflow)
-        self.assertEqual(workflow.count("git -c rebase.autoStash=true pull --rebase origin main"), 2)
+        # Every state write rebases, and both write paths fall back to a structural merge
+        # when the same JSON file was changed by an overlapping run (2026-12-03 outage).
+        # Three rebases: sync-before-claim, the claim commit, and the persist commit.
+        self.assertEqual(workflow.count("git -c rebase.autoStash=true pull --rebase origin main"), 3)
+        # Both write paths (claim, persist) fall back to a structural merge on conflict.
+        self.assertEqual(workflow.count("git merge -m 'chore(napoleon-vvs): merge concurrent pulse state [skip ci]' origin/main"), 2)
+        self.assertEqual(workflow.count("python3 pulse_state_merge.py --ref MERGE_HEAD"), 2)
+        self.assertEqual(workflow.count("git rebase --abort || true"), 2)
+        # ...and the sync step merges origin's copy before the claim is appended.
+        self.assertEqual(workflow.count("python3 pulse_state_merge.py --ref FETCH_HEAD"), 1)
+        self.assertIn("--remote-state \"$remote_claims\"", workflow)
+        self.assertIn("git show origin/main:state/napoleon_vvs_publication_claims.json", workflow)
         self.assertIn("--history state/napoleon_vvs_history.json", workflow)
         self.assertIn('state/napoleon_vvs_history_ch2.json,$claim_exclusions', workflow)
         self.assertIn("NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '4' }}", workflow)

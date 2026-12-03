@@ -121,6 +121,30 @@ jobs:
           if delay:
               time.sleep(delay + 5)                     # never publish before the selected target
 
+      - name: Sync the durable lock with origin before claiming
+        if: steps.pulse.outputs.due == 'true'
+        run: |
+          set -euo pipefail
+          # This run checked out its dispatch SHA minutes (or, when the cadence slips,
+          # hours) ago. An overlapping wake may have published and rewritten the claim
+          # and history JSON since then. Append the new claim on top of origin's copy —
+          # not on top of the stale checkout — so the commit that follows is a clean
+          # append instead of a rewrite of lines the other run already committed.
+          git config user.name 'NAPOLEON VVS Pulse Bot'
+          git config user.email 'bot@behindthecurtain.local'
+          git fetch -q origin main
+          python3 pulse_state_merge.py --ref FETCH_HEAD \
+            --claims state/napoleon_vvs_publication_claims.json \
+            --history state/napoleon_vvs_history.json
+          git add state/napoleon_vvs_publication_claims.json state/napoleon_vvs_history.json
+          if git diff --cached --quiet; then
+            echo '::notice title=PULSE STATE ALREADY CURRENT::No concurrent publish changed the lock.'
+          else
+            git commit -m 'chore(napoleon-vvs): sync concurrent pulse state [skip ci]'
+            git -c rebase.autoStash=true pull --rebase origin main
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
       - name: Durably claim this slot/story before any platform upload
         id: claim
         if: steps.pulse.outputs.due == 'true'
@@ -146,7 +170,22 @@ jobs:
           # Include it in the durable pre-upload commit so it cannot block the rebase.
           git add state/napoleon_vvs_publication_claims.json state/napoleon_vvs_history.json
           git commit -m 'chore(napoleon-vvs): claim pulse slot [skip ci]'
-          git -c rebase.autoStash=true pull --rebase origin main
+          # Two wakes can overlap: while this run built its story, the previous run may
+          # have published its own story and persisted the same claim/history files.
+          # A plain textual rebase then conflicts inside the JSON and leaves markers in
+          # the claim file, which killed an entire pulse on 2026-12-03 (run 47210100264).
+          # Merge the JSON structurally instead so no durable lock is ever lost.
+          if ! git -c rebase.autoStash=true pull --rebase origin main; then
+            git rebase --abort || true
+            git fetch -q origin main
+            if ! git merge -m 'chore(napoleon-vvs): merge concurrent pulse state [skip ci]' origin/main; then
+              python3 pulse_state_merge.py --ref MERGE_HEAD \
+                --claims state/napoleon_vvs_publication_claims.json \
+                --history state/napoleon_vvs_history.json
+              git add state/napoleon_vvs_publication_claims.json state/napoleon_vvs_history.json
+              git commit -m 'chore(napoleon-vvs): merge concurrent pulse state [skip ci]'
+            fi
+          fi
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Publish the story as Shorts to TikTok, Facebook Reels and YouTube (official specs per platform)
@@ -210,11 +249,23 @@ jobs:
           PULSE_SLOT: ${{ steps.pulse.outputs.slot }}
         run: |
           set -euo pipefail
+          # The claim file this run holds may be stale or left unparseable by a failed
+          # rebase. Compare against origin/main's copy so finalize() sees every lock.
+          git fetch -q origin main
+          remote_claims=/tmp/napoleon_vvs_remote_claims_${GITHUB_RUN_ID}.json
+          if git show origin/main:state/napoleon_vvs_publication_claims.json > "$remote_claims" 2>/dev/null; then
+            :
+          else
+            rm -f "$remote_claims"
+          fi
+          remote_arg=()
+          [[ -f "$remote_claims" ]] && remote_arg=(--remote-state "$remote_claims")
           if [[ -f state/napoleon_vvs_publication_claims.json ]]; then
             python3 pulse_publication_claim.py finalize \
               --slot "$PULSE_SLOT" \
-              --receipt state/napoleon_vvs_receipt.json
+              --receipt state/napoleon_vvs_receipt.json "${remote_arg[@]}"
           fi
+          rm -f "$remote_claims"
           git config user.name 'NAPOLEON VVS Pulse Bot'
           git config user.email 'bot@behindthecurtain.local'
           for f in state/napoleon_vvs_history.json state/napoleon_vvs_receipt.json state/napoleon_vvs_source_manifest_last.json state/napoleon_vvs_publication_claims.json; do
@@ -222,7 +273,21 @@ jobs:
           done
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore(napoleon-vvs): persist pulse story [skip ci]'
-          git -c rebase.autoStash=true pull --rebase origin main
+          # Never let a textual conflict inside the state JSON kill the run: merge
+          # claims/history by identity and retry the rebase (see pulse_state_merge.py).
+          if ! git -c rebase.autoStash=true pull --rebase origin main; then
+            git rebase --abort || true
+            git fetch -q origin main
+            if ! git merge -m 'chore(napoleon-vvs): merge concurrent pulse state [skip ci]' origin/main; then
+              python3 pulse_state_merge.py --ref MERGE_HEAD \
+                --claims state/napoleon_vvs_publication_claims.json \
+                --history state/napoleon_vvs_history.json
+              for f in state/napoleon_vvs_history.json state/napoleon_vvs_receipt.json state/napoleon_vvs_source_manifest_last.json state/napoleon_vvs_publication_claims.json; do
+                [[ -f "$f" ]] && git add "$f" || true
+              done
+              git commit -m 'chore(napoleon-vvs): merge concurrent pulse state [skip ci]'
+            fi
+          fi
           # Manual runs persist on their dispatch branch; cron-job.org dispatches target main.
           git push origin "HEAD:${GITHUB_REF_NAME}"
 

@@ -31,11 +31,11 @@
       "slot": "pulse-rolling-20261203-2155Z",
       "event_id": "btc:battle_of_midway",
       "story_title": "How a 3‑Word Codebreaker Trap Turned the Tide at Midway?",
-      "status": "ambiguous",
+      "status": "completed",
       "claimed_at_utc": "2026-12-03T21:55:59.914865Z",
       "run_id": "47207450714",
       "run_attempt": "1",
-      "resolution_note": "At least one platform outcome is missing/failed; same story/slot remains blocked pending owner review.",
+      "resolution_note": "TikTok and Facebook Reels both accepted and are live. YouTube Shorts was skipped, not failed: the required book end card hit an ffmpeg filter error and the publisher correctly refused the plain-story fallback, so no retry is owed and the story must not be re-published.",
       "platform_post_ids": {
         "tiktok": "6b11e5ad77154279a91692ac",
         "facebook_reels": "1700827245131414",
@@ -44,7 +44,19 @@
       "finalized_at_utc": "2026-12-03T21:58:57.545071Z",
       "platform_failures": [
         "youtube_shorts=skipped_book_endcard_failed"
-      ]
+      ],
+      "resolved_at_utc": "2026-12-03T22:46:05.575669Z",
+      "resolved_by": "owner",
+      "resolution_evidence": {
+        "live_platforms_with_post_ids": {
+          "tiktok": "6b11e5ad77154279a91692ac",
+          "facebook_reels": "1700827245131414"
+        },
+        "platform_failures_at_finalize": [
+          "youtube_shorts=skipped_book_endcard_failed"
+        ],
+        "story_title": "How a 3-Word Codebreaker Trap Turned the Tide at Midway?"
+      }
     },
     {
       "slot": "pulse-rolling-20261203-1720Z",

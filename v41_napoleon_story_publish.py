@@ -283,7 +283,7 @@ def with_youtube_book_endcard(video: Path, media_qa: dict, work_dir: Path) -> tu
         return Path(prepared["youtube"]["video"]), prepared["youtube_media_qa"], prepared
     except Exception as exc:                                # fail closed on YouTube; never silently omit the required book card
         print(f"::error title=YOUTUBE BOOK END CARD NOT APPENDED::{str(exc)[:300]}", flush=True)
-        return video, dict(media_qa or {}), {"status": "failed", "error": str(exc)[:500],
+        return video, dict(media_qa or {}), {"status": "failed", "error": str(exc)[:1500],
                                              "tiktok": {"status": "not_shown"},
                                              "facebook": {"status": "not_shown"}}
 
