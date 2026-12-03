@@ -142,9 +142,11 @@ jobs:
           fi
           git config user.name 'NAPOLEON VVS Pulse Bot'
           git config user.email 'bot@behindthecurtain.local'
-          git add state/napoleon_vvs_publication_claims.json
+          # Story generation can update the shared history file before this step.
+          # Include it in the durable pre-upload commit so it cannot block the rebase.
+          git add state/napoleon_vvs_publication_claims.json state/napoleon_vvs_history.json
           git commit -m 'chore(napoleon-vvs): claim pulse slot [skip ci]'
-          git pull --rebase origin main
+          git -c rebase.autoStash=true pull --rebase origin main
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Publish the story as Shorts to TikTok, Facebook Reels and YouTube (official specs per platform)
@@ -220,7 +222,7 @@ jobs:
           done
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore(napoleon-vvs): persist pulse story [skip ci]'
-          git pull --rebase origin main
+          git -c rebase.autoStash=true pull --rebase origin main
           # Manual runs persist on their dispatch branch; cron-job.org dispatches target main.
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
