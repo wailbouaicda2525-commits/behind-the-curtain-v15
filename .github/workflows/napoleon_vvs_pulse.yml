@@ -92,15 +92,16 @@ jobs:
         run: |
           set -euo pipefail
           work="/tmp/napoleon_vvs_${SOCIAL_SLOT}"
-          mkdir -p "$work"
+          claim_exclusions="/tmp/napoleon_vvs_claimed_story_history_${GITHUB_RUN_ID}.json"
+          trap 'rm -f "$claim_exclusions"' EXIT
           python3 pulse_publication_claim.py export-exclusions \
             --state state/napoleon_vvs_publication_claims.json \
-            --output "$work/claimed_story_history.json"
+            --output "$claim_exclusions"
           python3 v41_napoleon_short_generator.py \
             --story \
             --standalone \
             --history state/napoleon_vvs_history.json \
-            --exclude-history "state/napoleon_vvs_history_ch2.json,$work/claimed_story_history.json" \
+            --exclude-history "state/napoleon_vvs_history_ch2.json,$claim_exclusions" \
             --work-dir "$work" \
             --plan-out "$work/plan.json"
 
