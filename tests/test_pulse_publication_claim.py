@@ -68,6 +68,19 @@ def test_matching_success_receipt_completes_claim_and_records_all_platform_ids(t
     }
 
 
+def test_malformed_receipt_does_not_throw_or_release_claim(tmp_path):
+    plan = make_plan(tmp_path / "plan.json")
+    state = tmp_path / "claims.json"
+    slot = "pulse-20261202-1343"
+    claim_slot(slot, plan, "run-1", state_path=state)
+    receipt = tmp_path / "receipt.json"
+    receipt.write_text("{not-json", encoding="utf-8")
+    result = finalize_claim(slot, receipt, state)
+    assert result["updated"] is False
+    assert "unreadable" in result["reason"]
+    assert json.loads(state.read_text())["claims"][0]["status"] == "claimed"
+
+
 def test_missing_or_mismatched_receipt_leaves_claim_locked(tmp_path):
     plan = make_plan(tmp_path / "plan.json")
     state = tmp_path / "claims.json"

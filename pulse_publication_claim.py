@@ -96,7 +96,12 @@ def finalize_claim(slot: str, receipt_path: Path, state_path: Path = DEFAULT_STA
         return {"updated": False, "reason": f"claim already {claim.get('status')}"}
     if not receipt_path.exists():
         return {"updated": False, "reason": "publisher receipt missing; keep claim locked"}
-    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    try:
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"updated": False, "reason": f"publisher receipt unreadable ({type(exc).__name__}); keep claim locked"}
+    if not isinstance(receipt, dict):
+        return {"updated": False, "reason": "publisher receipt is not an object; keep claim locked"}
     if str(receipt.get("social_slot") or "") != str(slot) or str(receipt.get("event_id") or "") != str(claim.get("event_id") or ""):
         return {"updated": False, "reason": "receipt does not match this slot/story; keep claim locked"}
 
@@ -118,10 +123,13 @@ def finalize_claim(slot: str, receipt_path: Path, state_path: Path = DEFAULT_STA
         status = str(receipt.get(field) or "missing").lower()
         if status not in allowed:
             failures.append(f"{platform}={status}")
+    youtube_receipt = receipt.get("youtube_short")
+    if not isinstance(youtube_receipt, dict):
+        youtube_receipt = {}
     post_ids = {
         "tiktok": receipt.get("buffer_post_id"),
         "facebook_reels": receipt.get("facebook_reel_id"),
-        "youtube_shorts": (receipt.get("youtube_short") or {}).get("youtube_video_id"),
+        "youtube_shorts": youtube_receipt.get("youtube_video_id"),
     }
     claim["platform_post_ids"] = {platform: post_ids.get(platform) for platform in platforms}
     claim["finalized_at_utc"] = _now()

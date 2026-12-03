@@ -205,7 +205,7 @@ jobs:
           cp "$work/SOURCE_MANIFEST.json" state/napoleon_vvs_source_manifest_last.json
 
       - name: Persist history and evidence
-        if: always() && steps.pulse.outputs.due == 'true' && steps.claim.outputs.claimed != 'false'
+        if: always() && steps.pulse.outputs.due == 'true' && steps.claim.outputs.claimed == 'true'
         env:
           PULSE_SLOT: ${{ steps.pulse.outputs.slot }}
         run: |
