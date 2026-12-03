@@ -28,6 +28,16 @@
       }
     },
     {
+      "slot": "pulse-rolling-20261203-2155Z",
+      "event_id": "btc:battle_of_midway",
+      "story_title": "How a 3‑Word Codebreaker Trap Turned the Tide at Midway?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-03T21:55:59.914865Z",
+      "run_id": "47207450714",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
       "slot": "pulse-rolling-20261203-1720Z",
       "event_id": "btc:doolittle_raid",
       "story_title": "The Suicide‑Odds Bomber Raid That Shocked Japan – How Did 16 B‑25s Reach",
