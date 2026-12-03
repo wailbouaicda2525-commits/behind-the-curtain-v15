@@ -10,6 +10,16 @@
       "run_id": "46928427705",
       "run_attempt": "1",
       "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
+      "slot": "pulse-rolling-20261203-0800Z",
+      "event_id": "btc:checkpoint_charlie",
+      "story_title": "16 Hours Nose‑to‑Nose: How Tanks at Checkpoint Charlie Nearly Sparked Wo",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-03T08:04:55.178511Z",
+      "run_id": "47062809719",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
