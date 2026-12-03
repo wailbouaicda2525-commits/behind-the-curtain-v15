@@ -91,6 +91,21 @@ def test_partial_receipt_remains_ambiguous_and_blocks_retry(tmp_path):
         claim_slot(slot, plan, "run-2", state_path=state)
 
 
+def test_export_exclusions_includes_claimed_story_ids(tmp_path, monkeypatch, capsys):
+    plan = make_plan(tmp_path / "plan.json", event_id="btc:berlin_wall")
+    state = tmp_path / "claims.json"
+    claim_slot("pulse-old", plan, "run-1", state_path=state)
+    output = tmp_path / "exclude.json"
+    monkeypatch.setattr(sys, "argv", [
+        "pulse_publication_claim.py", "export-exclusions", "--state", str(state),
+        "--output", str(output),
+    ])
+    from pulse_publication_claim import main
+    main()
+    assert json.loads(output.read_text()) == [{"id": "btc:berlin_wall"}]
+    assert '"excluded_story_count": 1' in capsys.readouterr().out
+
+
 def test_duplicate_claim_cli_is_a_successful_noop_and_keeps_the_lock(tmp_path, monkeypatch, capsys):
     plan = make_plan(tmp_path / "plan.json")
     state = tmp_path / "claims.json"

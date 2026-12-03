@@ -55,6 +55,29 @@ class PulseClockTests(unittest.TestCase):
         self.assertTrue(scheduled["publication_key"])
         self.assertGreaterEqual(scheduled["wait_seconds"], 0)
 
+    def test_stale_unresolved_claim_recovers_with_new_quarter_hour_slot(self):
+        history = [{"id": "btc:last", "accepted_at_utc": "2026-12-02T12:00:00Z"}]
+        claims = [{"slot": "pulse-peak-lunch-20261202", "event_id": "btc:berlin_wall",
+                   "status": "claimed", "claimed_at_utc": "2026-12-02T17:00:05Z"}]
+        now = dt.datetime(2026, 12, 3, 7, 16, tzinfo=UTC)
+        first = pulse.resolve_pulse(history, now, claims=claims)
+        again = pulse.resolve_pulse(history, now + dt.timedelta(seconds=45), claims=claims)
+        self.assertEqual(first["due"], "true")
+        self.assertEqual(first["target_utc"], "2026-12-03T07:15:00Z")
+        self.assertEqual(first["target_utc"], again["target_utc"])
+        self.assertNotEqual(first["slot"], claims[0]["slot"])
+
+    def test_recent_unresolved_claim_sets_the_next_four_to_five_hour_target(self):
+        claims = [{"event_id": "btc:locked", "status": "claimed",
+                   "claimed_at_utc": "2026-12-03T07:00:00Z"}]
+        now = dt.datetime(2026, 12, 3, 7, 20, tzinfo=UTC)
+        result = pulse.resolve_pulse([], now, claims=claims)
+        target = pulse.parse_utc(result["target_utc"])
+        assert target is not None
+        self.assertGreaterEqual((target - dt.datetime(2026, 12, 3, 7, 0, tzinfo=UTC)).total_seconds(), 240 * 60)
+        self.assertLessEqual((target - dt.datetime(2026, 12, 3, 7, 0, tzinfo=UTC)).total_seconds(), 300 * 60)
+        self.assertEqual(result["due"], "false")
+
     def test_rolling_target_is_stable_and_due_inside_build_lead(self):
         history = [{"id": "btc:last", "accepted_at_utc": "2026-12-02T12:00:00Z"}]
         target, interval, _ = pulse.next_target(history)
@@ -145,7 +168,9 @@ class PulseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn("sole automatic", workflow)
         self.assertIn("external_cron:", workflow)
         self.assertIn("workflow_dispatch", workflow)
-        self.assertIn("napoleon_pulse_schedule.py", workflow)
+        self.assertIn("napoleon_pulse_schedule.py --claims state/napoleon_vvs_publication_claims.json", workflow)
+        self.assertIn("pulse_publication_claim.py export-exclusions", workflow)
+        self.assertIn("claimed_story_history.json", workflow)
         self.assertEqual(workflow.count("steps.pulse.outputs.due == 'true'"), 9)
         self.assertIn("steps.claim.outputs.claimed == 'true'", workflow)
         self.assertIn("Durably claim this slot/story before any platform upload", workflow)
@@ -155,7 +180,7 @@ class PulseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn("Duplicate slot safely skipped", workflow)
         self.assertIn("steps.claim.outputs.claimed != 'false'", workflow)
         self.assertIn("--history state/napoleon_vvs_history.json", workflow)
-        self.assertIn("--exclude-history state/napoleon_vvs_history_ch2.json", workflow)
+        self.assertIn('state/napoleon_vvs_history_ch2.json,$work/claimed_story_history.json', workflow)
         self.assertIn("NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '4' }}", workflow)
         self.assertIn("V41_NAPOLEON_YOUTUBE_SHORTS_DAILY_CAP: '5'", workflow)
         self.assertIn("PULSE_KIND: ${{ steps.pulse.outputs.kind }}", workflow)

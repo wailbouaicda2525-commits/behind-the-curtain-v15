@@ -149,9 +149,20 @@ def main() -> None:
     finalize_parser.add_argument("--slot", required=True)
     finalize_parser.add_argument("--receipt", type=Path, required=True)
     finalize_parser.add_argument("--state", type=Path, default=DEFAULT_STATE)
+    exclusions_parser = sub.add_parser("export-exclusions")
+    exclusions_parser.add_argument("--output", type=Path, required=True)
+    exclusions_parser.add_argument("--state", type=Path, default=DEFAULT_STATE)
     args = parser.parse_args()
 
-    if args.command == "claim":
+    if args.command == "export-exclusions":
+        data = _read(args.state)
+        excluded = sorted({str(row.get("event_id") or "").strip()
+                           for row in data["claims"] if str(row.get("event_id") or "").strip()})
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps([{"id": event_id} for event_id in excluded], indent=2) + "\n",
+                               encoding="utf-8")
+        print(json.dumps({"excluded_story_count": len(excluded)}, ensure_ascii=False))
+    elif args.command == "claim":
         try:
             result = claim_slot(args.slot, args.plan, args.run_id, args.attempt, args.state)
             claimed = True

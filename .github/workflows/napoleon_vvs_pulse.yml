@@ -50,7 +50,7 @@ jobs:
           PULSE_TRIGGER_SOURCE: ${{ inputs.external_cron == true && 'cron-job.org' || 'manual' }}
         run: |
           echo "::notice title=Pulse trigger source::$PULSE_TRIGGER_SOURCE (external cron is wake-up only; publish_now is the only force)"
-          python3 napoleon_pulse_schedule.py
+          python3 napoleon_pulse_schedule.py --claims state/napoleon_vvs_publication_claims.json
 
       - name: Announce pulse
         if: steps.pulse.outputs.due == 'true'
@@ -92,11 +92,15 @@ jobs:
         run: |
           set -euo pipefail
           work="/tmp/napoleon_vvs_${SOCIAL_SLOT}"
+          mkdir -p "$work"
+          python3 pulse_publication_claim.py export-exclusions \
+            --state state/napoleon_vvs_publication_claims.json \
+            --output "$work/claimed_story_history.json"
           python3 v41_napoleon_short_generator.py \
             --story \
             --standalone \
             --history state/napoleon_vvs_history.json \
-            --exclude-history state/napoleon_vvs_history_ch2.json \
+            --exclude-history "state/napoleon_vvs_history_ch2.json,$work/claimed_story_history.json" \
             --work-dir "$work" \
             --plan-out "$work/plan.json"
 
