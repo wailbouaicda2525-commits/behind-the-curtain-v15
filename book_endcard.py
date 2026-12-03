@@ -170,7 +170,10 @@ def media_duration(path: Path | str) -> float:
 
 
 def _run(cmd: list[str]) -> None:
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    result = subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    if result.returncode:
+        detail = (result.stderr or "").strip()[-1800:] or "no stderr returned"
+        raise RuntimeError(f"FFmpeg exited {result.returncode}: {detail}")
 
 
 def voice_wav(mp3_path: Path | str, wav_path: Path | str, sample_rate: int = 48000, channels: int = 2) -> Path:

@@ -76,6 +76,12 @@ class EndcardRenderTests(unittest.TestCase):
             self.assertIn("amazon", be.VOICE_LINE_LINKED.lower())
             self.assertEqual(be.NARRATOR_VOICE[0], "en-GB-RyanNeural")
 
+    def test_ffmpeg_failure_preserves_stderr_for_receipt_diagnostics(self):
+        failed = subprocess.CompletedProcess(args=["ffmpeg"], returncode=1, stdout=b"", stderr="scale filter rejected expression")
+        with mock.patch.object(be.subprocess, "run", return_value=failed):
+            with self.assertRaisesRegex(RuntimeError, "scale filter rejected expression"):
+                be._run(["ffmpeg", "-filter_complex", "bad"])
+
     def test_the_buy_line_names_the_book_and_the_address(self):
         footer = be.book_footer()
         self.assertIn("THE DECLASSIFIED VAULT", footer)

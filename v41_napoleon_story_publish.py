@@ -16,10 +16,10 @@ Cover images (owner, 2026-12-01: "add AI, but keep the method"): the generated i
 AI-generated period photograph instead of the sourced archival photo; it goes through the identical
 red treatment, paper, frame and big name, so the miniature keeps its identity.
 
-Owner correction (2026-12-01): no book at all on TikTok. TikTok receives the original
-story and unchanged caption; YouTube Shorts alone receive the narrated book
-card after the story and the purchase link in the description. TikTok and Facebook stay
-untouched. If card rendering fails, the story still ships without it and the run reports the failure.
+Owner correction (2026-12-01): no book at all on TikTok or Facebook. YouTube Shorts alone receive the
+narrated book card after the story and the purchase link in the description. If card rendering
+fails, TikTok/Facebook may still publish the story, but YouTube is skipped rather than publishing
+an unbranded fallback.
 
 TikTok ONE-FRAME clean cover (owner-approved 2026-12-01): the TikTok copy may carry
 the "Sunny Day" clean cover (real image + thin frame + big name only) in exactly ONE
@@ -283,7 +283,7 @@ def with_youtube_book_endcard(video: Path, media_qa: dict, work_dir: Path) -> tu
         return Path(prepared["youtube"]["video"]), prepared["youtube_media_qa"], prepared
     except Exception as exc:                                # fail closed on YouTube; never silently omit the required book card
         print(f"::error title=YOUTUBE BOOK END CARD NOT APPENDED::{str(exc)[:300]}", flush=True)
-        return video, dict(media_qa or {}), {"status": "failed", "error": str(exc)[:500],
+        return video, dict(media_qa or {}), {"status": "failed", "error": str(exc)[:1800],
                                              "tiktok": {"status": "not_shown"},
                                              "facebook": {"status": "not_shown"}}
 
