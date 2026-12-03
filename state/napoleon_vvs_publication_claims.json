@@ -5,11 +5,20 @@
       "slot": "pulse-peak-lunch-20261202",
       "event_id": "btc:berlin_wall",
       "story_title": "How Did East Berlin Seal Its Borders Overnight? The 1961 Wall Rush",
-      "status": "claimed",
+      "status": "released_no_upload",
       "claimed_at_utc": "2026-12-02T17:00:05.043961Z",
       "run_id": "46928427705",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "Workflow run 46928427705 failed at the durable-claim step; GitHub Actions records the platform publisher step as skipped, so no TikTok/Facebook/YouTube request was made. No receipt or history row exists for this story. Released from the active lock to match the castle_bravo precedent; the story stays excluded from future generation.",
+      "resolved_at_utc": "2026-12-03T23:07:48.735892Z",
+      "resolved_by": "owner",
+      "resolution_evidence": {
+        "live_platforms_with_post_ids": {},
+        "platform_failures_at_finalize": [],
+        "story_title": "How Did East Berlin Seal Its Borders Overnight? The 1961 Wall Rush",
+        "publisher_never_ran": "run 46928427705 (slot pulse-peak-lunch-20261202): claim step failed, publisher step = skipped, no receipt, no history row",
+        "claim_run_id": "46928427705"
+      }
     },
     {
       "slot": "pulse-rolling-20261203-1234Z",

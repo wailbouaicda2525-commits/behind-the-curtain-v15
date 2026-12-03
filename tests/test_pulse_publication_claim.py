@@ -323,3 +323,42 @@ def test_resolution_tool_refuses_unsafe_resolutions(tmp_path, slot, status, plat
     )]}), encoding="utf-8")
     with pytest.raises(SystemExit):
         resolver.resolve(state, slot, "", "completed", "why", platforms, "owner", "btc:x")
+
+
+def _resolver():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import resolve_pulse_claim
+    return resolve_pulse_claim
+
+
+def test_a_claimed_row_can_only_be_released_with_publisher_skipped_evidence(tmp_path):
+    """Run 46928427705: the claim step failed and the publisher never ran (castle_bravo precedent)."""
+    resolver = _resolver()
+    state = tmp_path / "claims.json"
+    state.write_text(json.dumps({"version": 1, "claims": [_claim(
+        "pulse-peak-lunch", "btc:berlin_wall", "claimed", run_id="46928427705")]}), encoding="utf-8")
+
+    with pytest.raises(SystemExit, match="publisher-skipped"):
+        resolver.resolve(state, "pulse-peak-lunch", "", "released_no_upload", "why", [], "owner",
+                         "btc:berlin_wall")
+    with pytest.raises(SystemExit, match="released_no_upload"):
+        resolver.resolve(state, "pulse-peak-lunch", "", "completed", "why", ["tiktok"], "owner",
+                         "btc:berlin_wall", publisher_skipped="run 46928427705: skipped")
+
+    result = resolver.resolve(state, "pulse-peak-lunch", "", "released_no_upload", "why", [], "owner",
+                              "btc:berlin_wall", publisher_skipped="run 46928427705: publisher step = skipped")
+    assert result["status_after"] == "released_no_upload"
+    row = json.loads(state.read_text())["claims"][0]
+    assert row["resolution_evidence"]["publisher_never_ran"] == "run 46928427705: publisher step = skipped"
+    assert row["resolution_evidence"]["claim_run_id"] == "46928427705"
+    # Still excluded from generation, exactly like a published story.
+    assert row["event_id"] == "btc:berlin_wall"
+
+
+def test_completed_resolution_requires_a_verified_live_platform(tmp_path):
+    resolver = _resolver()
+    state = tmp_path / "claims.json"
+    state.write_text(json.dumps({"version": 1, "claims": [_claim(
+        "pulse-x", "btc:x", "ambiguous", platform_post_ids={"tiktok": None})]}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="at least one verified live platform"):
+        resolver.resolve(state, "pulse-x", "", "completed", "why", [], "owner", "btc:x")
