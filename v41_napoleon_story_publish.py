@@ -281,7 +281,7 @@ def with_youtube_book_endcard(video: Path, media_qa: dict, work_dir: Path) -> tu
     try:
         prepared = prepare_book_endcards(video, work_dir, media_qa)
         return Path(prepared["youtube"]["video"]), prepared["youtube_media_qa"], prepared
-    except Exception as exc:                                # the story must still ship; the run shows the error
+    except Exception as exc:                                # fail closed on YouTube; never silently omit the required book card
         print(f"::error title=YOUTUBE BOOK END CARD NOT APPENDED::{str(exc)[:300]}", flush=True)
         return video, dict(media_qa or {}), {"status": "failed", "error": str(exc)[:500],
                                              "tiktok": {"status": "not_shown"},
@@ -651,6 +651,9 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
         history, now, os.environ.get("PULSE_KIND", "random"), youtube_daily_cap())
     if secondary or not youtube_shorts_authorized():
         row["youtube_status"] = "disabled"
+    elif book_endcard_authorized() and book_endcard.get("status") != "appended":
+        row["youtube_status"] = "skipped_book_endcard_failed"
+        row["youtube_skip_reason"] = "required YouTube-only book end card did not pass render/verification; no plain-story fallback uploaded"
     elif youtube_quota_reason:
         row["youtube_status"] = ("skipped_peak_quota_reserve"
                                   if youtube_quota_reason.startswith("YouTube quota slot reserved")
