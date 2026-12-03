@@ -15,6 +15,11 @@ from typing import Any
 
 UTC = dt.timezone.utc
 DEFAULT_STATE = Path("state/napoleon_vvs_publication_claims.json")
+# A state file that still carries a half-finished merge is never trustworthy: the
+# lock may be missing or duplicated, so nothing may publish until it is resolved.
+CONFLICT_MARKERS = ("<<<<<<< ", ">>>>>>> ", "\n=======\n")
+# Completed/released rows are an audit trail; keep a bounded window of them.
+COMPLETED_HISTORY_LIMIT = 200
 SUCCESS = {
     "tiktok": ("tiktok_status", {"sent", "published"}),
     "facebook_reels": ("facebook_status", {"published"}),
@@ -29,7 +34,13 @@ def _now() -> str:
 def _read(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {"version": 1, "claims": []}
-    data = json.loads(path.read_text(encoding="utf-8"))
+    raw = path.read_text(encoding="utf-8")
+    if any(marker in raw for marker in CONFLICT_MARKERS):
+        raise RuntimeError(
+            f"Publication claim file has unresolved merge conflict markers: {path}. "
+            "Resolve the file by hand; nothing may publish until the lock is readable."
+        )
+    data = json.loads(raw)
     if not isinstance(data, dict) or not isinstance(data.get("claims"), list):
         raise RuntimeError(f"Invalid publication claim file: {path}")
     return data
@@ -40,6 +51,57 @@ def _write(path: Path, data: dict[str, Any]) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     tmp.replace(path)
+
+
+def _claim_identity(row: dict[str, Any]) -> tuple[str, str]:
+    """(slot, event_id) for a claim row — the pair that must be unique across the file."""
+    return str(row.get("slot") or "").strip(), str(row.get("event_id") or "").strip()
+
+
+def _unresolved_count(rows: list[dict[str, Any]]) -> int:
+    return sum(1 for row in rows if not _superseded(row))
+
+
+def _superseded(row: dict[str, Any]) -> bool:
+    """Completed/released rows are audit trail, never an active lock."""
+    return str(row.get("status") or "") in {"completed", "released_no_upload"}
+
+
+def merge_claims(local: dict[str, Any], remote: dict[str, Any]) -> dict[str, Any]:
+    """Union two claim files by (slot, story) without losing a lock or duplicating a story.
+
+    Git's line merge cannot do this safely: both sides insert rows at the same spot of
+    the same JSON object, and a conflicting rewrite leaves the file unparseable between
+    the publisher and the finalizer.  The newest state for each identity wins, so a
+    durable claim is never dropped and a story can never be claimed twice.
+    """
+    rows: dict[tuple[str, str], dict[str, Any]] = {}
+    order: list[tuple[str, str]] = []
+    for source in (remote, local):                      # local last: the run's own facts win
+        for row in source.get("claims") or []:
+            if not isinstance(row, dict):
+                continue
+            identity = _claim_identity(row)
+            if not all(identity):
+                continue
+            if identity not in rows:
+                order.append(identity)
+            rows[identity] = row
+    # Never reorder: an existing row must keep its line, or every merge would rewrite
+    # finished claims and collide with whatever the other run committed. Only the
+    # oldest superseded rows are dropped, and only once the history is over budget.
+    merged = [rows[identity] for identity in order]
+    excess = len(merged) - max(COMPLETED_HISTORY_LIMIT, _unresolved_count(merged))
+    if excess > 0:
+        dropped = 0
+        bounded: list[dict[str, Any]] = []
+        for row in merged:
+            if dropped < excess and _superseded(row):
+                dropped += 1
+                continue
+            bounded.append(row)
+        merged = bounded
+    return {"version": 1, "claims": merged}
 
 
 def claim_slot(slot: str, plan_path: Path, run_id: str, attempt: str = "1",
@@ -77,23 +139,50 @@ def claim_slot(slot: str, plan_path: Path, run_id: str, attempt: str = "1",
         "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved.",
     }
     data["claims"].append(row)
-    # Keep a bounded audit trail; never prune unresolved claims.
-    unresolved = [claim for claim in data["claims"] if claim.get("status") != "completed"]
-    completed = [claim for claim in data["claims"] if claim.get("status") == "completed"][-200:]
-    data["claims"] = unresolved + completed
+    # Append-only ordering: new rows never displace existing ones, so a concurrent
+    # publish's commit can be rebased onto this file without a textual conflict.
     data["version"] = 1
     _write(state_path, data)
     return row
 
 
-def finalize_claim(slot: str, receipt_path: Path, state_path: Path = DEFAULT_STATE) -> dict[str, Any]:
-    data = _read(state_path)
+def finalize_claim(slot: str, receipt_path: Path, state_path: Path = DEFAULT_STATE,
+                   remote_state_path: Path | None = None) -> dict[str, Any]:
+    """Fold a publisher receipt into the durable claim.
+
+    ``remote_state_path`` is the file as it exists on origin/main at finalize time.
+    The local file can be stale (the publisher waits minutes-to-hours between claiming
+    and publishing) or temporarily unreadable after a rebase, so the remote copy is
+    merged in first: a claim that another wake-up already finalized is then reported
+    exactly once instead of raising.
+    """
+    remote = {"version": 1, "claims": []}
+    remote_error = ""
+    if remote_state_path is not None and remote_state_path.exists():
+        try:
+            remote = _read(remote_state_path)
+        except (OSError, RuntimeError, json.JSONDecodeError) as exc:
+            remote_error = f"remote claim file unreadable ({type(exc).__name__}); using local copy"
+    local = {"version": 1, "claims": []}
+    local_error = ""
+    if state_path.exists():
+        try:
+            local = _read(state_path)
+        except (OSError, RuntimeError, json.JSONDecodeError) as exc:
+            local_error = f"local claim file unreadable ({type(exc).__name__}); using remote copy"
+    if local_error and remote_error:
+        return {"updated": False, "reason": f"{local_error}; {remote_error}; keep claim locked"}
+    data = merge_claims(local, remote)
+
     matches = [row for row in data["claims"] if row.get("slot") == slot]
     if not matches:
         return {"updated": False, "reason": "no matching durable claim"}
     claim = matches[-1]
     if claim.get("status") != "claimed":
-        return {"updated": False, "reason": f"claim already {claim.get('status')}"}
+        # Already finalized by another run: persist the merged view, change nothing.
+        _write(state_path, data)
+        return {"updated": False, "reason": f"claim already {claim.get('status')}",
+                "status": claim.get("status"), "slot": slot, "event_id": claim.get("event_id")}
     if not receipt_path.exists():
         return {"updated": False, "reason": "publisher receipt missing; keep claim locked"}
     try:
@@ -158,13 +247,24 @@ def main() -> None:
     finalize_parser.add_argument("--slot", required=True)
     finalize_parser.add_argument("--receipt", type=Path, required=True)
     finalize_parser.add_argument("--state", type=Path, default=DEFAULT_STATE)
+    finalize_parser.add_argument("--remote-state", type=Path, default=None,
+                                 help="the same file as fetched from origin/main (merged before finalizing)")
+    merge_parser = sub.add_parser("merge")
+    merge_parser.add_argument("--remote-state", type=Path, required=True)
+    merge_parser.add_argument("--state", type=Path, default=DEFAULT_STATE)
     exclusions_parser = sub.add_parser("export-exclusions")
     exclusions_parser.add_argument("--output", type=Path, required=True)
     exclusions_parser.add_argument("--state", type=Path, default=DEFAULT_STATE)
     args = parser.parse_args()
 
     if args.command == "export-exclusions":
-        data = _read(args.state)
+        try:
+            data = _read(args.state)
+        except (RuntimeError, json.JSONDecodeError) as exc:
+            # Never generate a story from a corrupt lock: without the exclusion list a
+            # story that already shipped could be produced and published again.
+            print(json.dumps({"excluded_story_count": 0, "error": str(exc)[:500]}, ensure_ascii=False))
+            raise SystemExit(1)
         excluded = sorted({str(row.get("event_id") or "").strip()
                            for row in data["claims"] if str(row.get("event_id") or "").strip()})
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -189,8 +289,18 @@ def main() -> None:
                 if not claimed:
                     handle.write("claim_reason=duplicate_slot_or_story\n")
         print(json.dumps(result, ensure_ascii=False))
+    elif args.command == "merge":
+        local = {"version": 1, "claims": []}
+        if args.state.exists():
+            local = _read(args.state)
+        remote = _read(args.remote_state) if args.remote_state.exists() else {"version": 1, "claims": []}
+        merged = merge_claims(local, remote)
+        _write(args.state, merged)
+        unresolved = [row for row in merged["claims"] if not _superseded(row)]
+        print(json.dumps({"merged_claims": len(merged["claims"]), "unresolved": len(unresolved),
+                          "identities": [row.get("slot") for row in unresolved]}, ensure_ascii=False))
     else:
-        result = finalize_claim(args.slot, args.receipt, args.state)
+        result = finalize_claim(args.slot, args.receipt, args.state, args.remote_state)
         print(json.dumps(result, ensure_ascii=False))
 
 

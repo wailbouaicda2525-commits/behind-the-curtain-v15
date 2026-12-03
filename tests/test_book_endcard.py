@@ -273,6 +273,22 @@ class PublisherWiringTests(unittest.TestCase):
             self.assertEqual(r["row"]["youtube_status"], "skipped_book_endcard_failed")
             r["publish_yt"].assert_not_called()
 
+    def test_the_endcard_encode_survives_an_ffmpeg_without_fps_mode(self):
+        """-fps_mode needs ffmpeg >= 5.1 and -vsync was removed in 8: pass neither as a flag.
+
+        The 2026-12-03 pulse lost every YouTube Short because the end card hard-coded
+        `-fps_mode`, so the encode must degrade instead of failing the upload.
+        """
+        import inspect
+        import book_endcard
+
+        body = inspect.getsource(book_endcard.append_endcard)
+        self.assertIn('"-fps_mode", "passthrough"', body)
+        self.assertIn("retrying without frame-rate passthrough", body)
+        # The fallback is the plain encode: no -vsync (removed in ffmpeg 8) anywhere as an argv entry.
+        self.assertNotIn('"-vsync"', body)
+        self.assertNotIn("'-vsync'", body)
+
     def test_switch_off_leaves_everything_as_before(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

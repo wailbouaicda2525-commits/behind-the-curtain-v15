@@ -170,7 +170,18 @@ def media_duration(path: Path | str) -> float:
 
 
 def _run(cmd: list[str]) -> None:
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    """Run ffmpeg/ffprobe and surface its own diagnosis instead of a bare exit code.
+
+    Without this the receipt only ever recorded the 500-char argv echo of a
+    CalledProcessError, which is why the 2026-12-03 YouTube Shorts failure
+    ("skipped_book_endcard_failed") could not be diagnosed from production.
+    """
+    result = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"{Path(cmd[0]).name} exited {result.returncode}: "
+            f"{(result.stderr or '').strip()[-1500:] or 'no stderr'}"
+        )
 
 
 def voice_wav(mp3_path: Path | str, wav_path: Path | str, sample_rate: int = 48000, channels: int = 2) -> Path:
@@ -208,16 +219,26 @@ def append_endcard(video_in: Path | str, endcard_png: Path | str, video_out: Pat
         inputs += ["-i", str(voice)]
     else:
         graph += ";[story]anull[a]"
-    _run([
-        ffmpeg_exe(), "-y", "-v", "error", *inputs,
-        "-filter_complex", graph,
-        "-map", "[v]", "-map", "[a]",
+    encode = [
         "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.1", "-preset", "medium", "-crf", str(crf),
-        "-pix_fmt", "yuv420p", "-fps_mode", "passthrough",
+        "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k",
         "-movflags", "+faststart", "-map_metadata", "-1",
-        str(video_out),
-    ])
+    ]
+    base = [ffmpeg_exe(), "-y", "-v", "error", *inputs,
+            "-filter_complex", graph, "-map", "[v]", "-map", "[a]", *encode]
+    # `-fps_mode` exists only in ffmpeg >= 5.1 (and `-vsync` was removed again in 8),
+    # so the flag cannot be hard-coded across runners. The story is already CFR at FPS,
+    # so omitting it yields the same frames: prefer passthrough where it works and fall
+    # back to the plain encode rather than losing the whole YouTube upload.
+    try:
+        _run([*base, "-fps_mode", "passthrough", str(video_out)])
+    except RuntimeError as exc:
+        if "fps_mode" not in str(exc):
+            raise
+        print(f"::warning title=FFMPEG WITHOUT FPS_MODE::{str(exc)[:200]} — retrying without frame-rate passthrough.",
+              flush=True)
+        _run([*base, str(video_out)])
     return video_out
 
 

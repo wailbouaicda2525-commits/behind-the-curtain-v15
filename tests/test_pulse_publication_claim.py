@@ -1,9 +1,10 @@
 import json
 import sys
+from pathlib import Path
 
 import pytest
 
-from pulse_publication_claim import claim_slot, finalize_claim
+from pulse_publication_claim import claim_slot, finalize_claim, merge_claims
 
 
 def make_plan(path, event_id="btc:area_51", title="Area 51"):
@@ -162,3 +163,163 @@ def test_youtube_failure_is_not_hidden_by_platforms_success_only_list(tmp_path):
     result = finalize_claim(slot, receipt, state)
     assert result["status"] == "ambiguous"
     assert result["platform_failures"] == ["youtube_shorts=failed"]
+
+
+# --- Regression: the 2026-12-03 pulse outage (run 47210100264) ------------------
+# Two wakes overlapped. Run A published Midway and finalized its row at index 2 of the
+# claim array; run B claimed its own story from a stale checkout, and claim_slot then
+# reordered the array (unresolved first, completed last). The two diffs both rewrote
+# the same JSON region, `git pull --rebase` wrote conflict markers into the file, and
+# the next read raised "Expecting property name enclosed in double quotes".
+
+def _claim(slot, event_id, status="claimed", **extra):
+    row = {"slot": slot, "event_id": event_id, "story_title": f"Story {event_id}",
+           "status": status, "claimed_at_utc": "2026-12-03T21:55:59Z", "run_id": "1",
+           "run_attempt": "1", "resolution_note": "note"}
+    row.update(extra)
+    return row
+
+
+def test_claim_slot_is_append_only_so_a_concurrent_publish_never_conflicts(tmp_path):
+    """The claim must land at the end of the array; reordering rewrote finished rows."""
+    state = tmp_path / "claims.json"
+    state.write_text(json.dumps({"version": 1, "claims": [
+        _claim("pulse-old", "btc:berlin_wall"),
+        _claim("pulse-done", "btc:doolittle_raid", "completed"),
+    ]}), encoding="utf-8")
+    before = [row["slot"] for row in json.loads(state.read_text())["claims"]]
+
+    claim_slot("pulse-new", make_plan(tmp_path / "plan.json", event_id="btc:new"), "run-2", state_path=state)
+
+    slots = [row["slot"] for row in json.loads(state.read_text())["claims"]]
+    assert slots == before + ["pulse-new"], "existing rows must not move"
+
+
+def test_merge_claims_keeps_both_sides_and_never_duplicates_an_identity():
+    left = {"version": 1, "claims": [
+        _claim("pulse-2155", "btc:battle_of_midway", "ambiguous"),
+        _claim("pulse-1234", "btc:castle_bravo", "released_no_upload"),
+    ]}
+    right = {"version": 1, "claims": [
+        _claim("pulse-1720", "btc:doolittle_raid", "completed"),
+        _claim("pulse-2155", "btc:some_new_story"),
+    ]}
+    merged = merge_claims(left, right)
+    identities = [(row["slot"], row["event_id"]) for row in merged["claims"]]
+    assert len(identities) == len(set(identities))
+    assert ("pulse-2155", "btc:battle_of_midway") in identities      # durable lock kept
+    assert ("pulse-2155", "btc:some_new_story") in identities        # new claim kept
+    assert ("pulse-1720", "btc:doolittle_raid") in identities        # remote history kept
+
+
+def test_conflict_markers_in_the_claim_file_fail_closed(tmp_path):
+    state = tmp_path / "claims.json"
+    state.write_text('{\n  "version": 1,\n  "claims": [\n<<<<<<< HEAD\n    {"slot": "a"}\n=======\n'
+                     '    {"slot": "b"}\n>>>>>>> origin/main\n  ]\n}\n', encoding="utf-8")
+    with pytest.raises(RuntimeError, match="conflict markers"):
+        claim_slot("pulse-new", make_plan(tmp_path / "plan.json"), "run-2", state_path=state)
+    # finalize() tolerates a broken local copy, but must never trust it either.
+    locked = tmp_path / "locked.json"
+    locked.write_text(state.read_text(encoding="utf-8"), encoding="utf-8")
+    result = finalize_claim("pulse-new", tmp_path / "missing.json", locked)
+    assert result["updated"] is False
+
+
+def test_finalize_recovers_when_the_local_copy_was_left_unparseable(tmp_path):
+    """The publisher already shipped; finalize must still record the receipt."""
+    slot, event = "pulse-2155", "btc:battle_of_midway"
+    state = tmp_path / "claims.json"
+    state.write_text("<<<<<<< HEAD\n{ broken\n", encoding="utf-8")     # left by a failed rebase
+    remote = tmp_path / "remote.json"
+    remote.write_text(json.dumps({"version": 1, "claims": [_claim(slot, event)]}), encoding="utf-8")
+    receipt = make_receipt(tmp_path / "receipt.json", slot=slot, event_id=event)
+
+    result = finalize_claim(slot, receipt, state, remote)
+
+    assert result["updated"] is True
+    assert result["status"] == "completed"
+    assert json.loads(state.read_text())["claims"][0]["status"] == "completed"
+
+
+def test_finalize_merges_remote_locks_so_one_claim_is_finalized_once(tmp_path):
+    slot, event = "pulse-2155", "btc:battle_of_midway"
+    state = tmp_path / "claims.json"
+    state.write_text(json.dumps({"version": 1, "claims": [
+        _claim(slot, event),
+        _claim("pulse-1720", "btc:doolittle_raid", "completed"),
+    ]}), encoding="utf-8")
+    remote = tmp_path / "remote.json"
+    remote.write_text(json.dumps({"version": 1, "claims": [
+        _claim(slot, "btc:other_story"),                            # another overlapping wake
+        _claim("pulse-1720", "btc:doolittle_raid", "completed"),
+    ]}), encoding="utf-8")
+    receipt = make_receipt(tmp_path / "receipt.json", slot=slot, event_id=event)
+
+    result = finalize_claim(slot, receipt, state, remote)
+
+    assert result["status"] == "completed"
+    stored = json.loads(state.read_text())["claims"]
+    assert {row["event_id"] for row in stored} == {event, "btc:other_story", "btc:doolittle_raid"}
+    # A second finalize must not resurrect or double-finalize the same claim.
+    again = finalize_claim(slot, receipt, state, remote)
+    assert again["updated"] is False
+    assert "already" in again["reason"]
+
+
+def test_export_exclusions_refuses_a_corrupt_lock_instead_of_generating(tmp_path, monkeypatch):
+    state = tmp_path / "claims.json"
+    state.write_text("<<<<<<< HEAD\n{ broken\n", encoding="utf-8")
+    output = tmp_path / "exclude.json"
+    monkeypatch.setattr(sys, "argv", [
+        "pulse_publication_claim.py", "export-exclusions", "--state", str(state),
+        "--output", str(output),
+    ])
+    from pulse_publication_claim import main
+    with pytest.raises(SystemExit) as exit_info:
+        main()
+    assert exit_info.value.code == 1
+    assert not output.exists()
+
+
+# --- Owner resolution of an ambiguous claim -------------------------------------
+
+def test_resolution_tool_completes_an_ambiguous_claim_with_recorded_evidence(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import resolve_pulse_claim as resolver
+
+    state = tmp_path / "claims.json"
+    state.write_text(json.dumps({"version": 1, "claims": [_claim(
+        "pulse-2155", "btc:battle_of_midway", "ambiguous",
+        platform_post_ids={"tiktok": "tt-1", "facebook_reels": "fb-1", "youtube_shorts": None},
+        platform_failures=["youtube_shorts=skipped_book_endcard_failed"],
+    )]}), encoding="utf-8")
+
+    result = resolver.resolve(state, "pulse-2155", "Midway", "completed",
+                              "TikTok and Facebook are live; YouTube was skipped, not failed.",
+                              ["tiktok", "facebook_reels"], "owner", "btc:battle_of_midway")
+
+    assert result["status_after"] == "completed"
+    row = json.loads(state.read_text())["claims"][0]
+    assert row["status"] == "completed"
+    assert row["resolved_by"] == "owner"
+    assert row["resolution_evidence"]["live_platforms_with_post_ids"] == {
+        "tiktok": "tt-1", "facebook_reels": "fb-1"}
+    # The story stays excluded so it can never be generated and published again.
+    assert row["event_id"] == "btc:battle_of_midway"
+
+
+@pytest.mark.parametrize("slot,status,platforms", [
+    ("pulse-2155", "ambiguous", ["youtube_shorts"]),      # no post id to prove anything
+    ("pulse-old", "completed", ["tiktok"]),               # nothing left to decide
+])
+def test_resolution_tool_refuses_unsafe_resolutions(tmp_path, slot, status, platforms):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import resolve_pulse_claim as resolver
+
+    state = tmp_path / "claims.json"
+    state.write_text(json.dumps({"version": 1, "claims": [_claim(
+        "pulse-2155" if slot == "pulse-2155" else "pulse-old", "btc:x", status,
+        platform_post_ids={"tiktok": "tt-1", "facebook_reels": "fb-1", "youtube_shorts": None},
+    )]}), encoding="utf-8")
+    with pytest.raises(SystemExit):
+        resolver.resolve(state, slot, "", "completed", "why", platforms, "owner", "btc:x")
