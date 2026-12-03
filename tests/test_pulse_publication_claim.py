@@ -91,6 +91,20 @@ def test_partial_receipt_remains_ambiguous_and_blocks_retry(tmp_path):
         claim_slot(slot, plan, "run-2", state_path=state)
 
 
+def test_released_no_upload_claim_is_audited_but_not_a_blocking_lock(tmp_path):
+    plan = make_plan(tmp_path / "plan.json", event_id="btc:castle_bravo")
+    state = tmp_path / "claims.json"
+    state.write_text(json.dumps({"version": 1, "claims": [{
+        "slot": "pulse-old", "event_id": "btc:castle_bravo", "status": "released_no_upload",
+        "resolution_note": "Publisher step was skipped; no upload request was made.",
+    }]}), encoding="utf-8")
+    new_claim = claim_slot("pulse-new", plan, "run-2", state_path=state)
+    assert new_claim["status"] == "claimed"
+    rows = json.loads(state.read_text())["claims"]
+    assert rows[0]["status"] == "released_no_upload"
+    assert rows[1]["status"] == "claimed"
+
+
 def test_export_exclusions_includes_claimed_story_ids(tmp_path, monkeypatch, capsys):
     plan = make_plan(tmp_path / "plan.json", event_id="btc:berlin_wall")
     state = tmp_path / "claims.json"

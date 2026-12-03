@@ -56,7 +56,8 @@ def claim_slot(slot: str, plan_path: Path, run_id: str, attempt: str = "1",
 
     data = _read(state_path)
     collisions = [row for row in data["claims"]
-                  if row.get("slot") == slot or (event_id and row.get("event_id") == event_id)]
+                  if row.get("status") != "released_no_upload"
+                  and (row.get("slot") == slot or (event_id and row.get("event_id") == event_id))]
     if collisions:
         prior = collisions[-1]
         raise RuntimeError(

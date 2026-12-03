@@ -78,7 +78,7 @@ def _latest_unresolved_claim(claims: list[dict]) -> tuple[dt.datetime | None, st
     latest: dt.datetime | None = None
     event_id = ""
     for claim in claims or []:
-        if claim.get("status") == "completed":
+        if claim.get("status") in {"completed", "released_no_upload"}:
             continue
         stamp = parse_utc(str(claim.get("claimed_at_utc") or ""))
         if stamp and (latest is None or stamp > latest):
