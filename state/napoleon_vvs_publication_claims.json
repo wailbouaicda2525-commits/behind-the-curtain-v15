@@ -31,11 +31,20 @@
       "slot": "pulse-rolling-20261203-2155Z",
       "event_id": "btc:battle_of_midway",
       "story_title": "How a 3‑Word Codebreaker Trap Turned the Tide at Midway?",
-      "status": "claimed",
+      "status": "ambiguous",
       "claimed_at_utc": "2026-12-03T21:55:59.914865Z",
       "run_id": "47207450714",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "At least one platform outcome is missing/failed; same story/slot remains blocked pending owner review.",
+      "platform_post_ids": {
+        "tiktok": "6b11e5ad77154279a91692ac",
+        "facebook_reels": "1700827245131414",
+        "youtube_shorts": null
+      },
+      "finalized_at_utc": "2026-12-03T21:58:57.545071Z",
+      "platform_failures": [
+        "youtube_shorts=skipped_book_endcard_failed"
+      ]
     },
     {
       "slot": "pulse-rolling-20261203-1720Z",
