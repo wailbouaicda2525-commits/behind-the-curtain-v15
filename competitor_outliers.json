@@ -1,43 +1,26 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-02T03:19:02Z",
+  "updated_utc": "2026-12-03T06:31:22Z",
   "outliers": [
-    {
-      "channel": "The Infographics Show",
-      "video_id": "JnP0pahxRt8",
-      "title": "Karma Just Hit HP Printers. Hard.",
-      "views": 1391674,
-      "median": 230283,
-      "multiplier": 6.04
-    },
     {
       "channel": "The Infographics Show",
       "video_id": "IaXKgPdoZwQ",
       "title": "People are reporting Ozempic babies now...",
-      "views": 858072,
-      "median": 230283,
-      "multiplier": 3.73
-    },
-    {
-      "channel": "The Infographics Show",
-      "video_id": "IgWZXOQV7Ys",
-      "title": "Cosmologists are rethinking the Big Bang now...",
-      "views": 860100,
-      "median": 230283,
-      "multiplier": 3.73
+      "views": 884692,
+      "median": 209969,
+      "multiplier": 4.21
     },
     {
       "channel": "The Infographics Show",
       "video_id": "mYfm059EHHU",
       "title": "Boeing and Airbus Are Facing a Windowless Challenger",
-      "views": 837205,
-      "median": 230283,
-      "multiplier": 3.64
+      "views": 873705,
+      "median": 209969,
+      "multiplier": 4.16
     }
   ],
   "top_outlier_patterns": [
-    "(6.04x) Karma Just Hit HP Printers. Hard.",
-    "(3.73x) People are reporting Ozempic babies now...",
-    "(3.73x) Cosmologists are rethinking the Big Bang now..."
+    "(4.21x) People are reporting Ozempic babies now...",
+    "(4.16x) Boeing and Airbus Are Facing a Windowless Challenger"
   ]
 }
