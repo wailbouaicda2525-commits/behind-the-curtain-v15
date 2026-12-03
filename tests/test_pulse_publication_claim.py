@@ -1,3 +1,4 @@
+import datetime as dt
 import json
 import sys
 from pathlib import Path
@@ -362,3 +363,95 @@ def test_completed_resolution_requires_a_verified_live_platform(tmp_path):
         "pulse-x", "btc:x", "ambiguous", platform_post_ids={"tiktok": None})]}), encoding="utf-8")
     with pytest.raises(SystemExit, match="at least one verified live platform"):
         resolver.resolve(state, "pulse-x", "", "completed", "why", [], "owner", "btc:x")
+
+
+# --- Deadlock: a claim whose push failed (btc:berlin_wall, 11 hours stuck) -------
+
+def test_unpushed_claim_is_released_only_for_its_own_run_and_story(tmp_path):
+    from pulse_publication_claim import release_unpushed_claim
+
+    state = tmp_path / "claims.json"
+    state.write_text(json.dumps({"version": 1, "claims": [
+        _claim("slot-1", "btc:ghost", "claimed", run_id="555")]}), encoding="utf-8")
+
+    assert release_unpushed_claim("slot-1", "btc:ghost", "111", state)["released"] is False
+    assert release_unpushed_claim("slot-1", "btc:other", "555", state)["released"] is False
+    assert release_unpushed_claim("other-slot", "btc:ghost", "555", state)["released"] is False
+    assert json.loads(state.read_text())["claims"][0]["status"] == "claimed"
+
+    result = release_unpushed_claim("slot-1", "btc:ghost", "555", state)
+    assert result["released"] is True
+    row = json.loads(state.read_text())["claims"][0]
+    assert row["status"] == "released_no_upload"
+    assert row["resolution_evidence"]["release_trigger"] == "claim-push-failed"
+
+
+def test_an_unpushed_claim_no_longer_blocks_the_next_story(tmp_path):
+    """The berlin_wall deadlock: release, then a different story must be claimable."""
+    from pulse_publication_claim import release_unpushed_claim
+
+    state = tmp_path / "claims.json"
+    release_unpushed_claim("slot-1", "btc:ghost", "555", state) if state.exists() else None
+    claim_slot("slot-1", make_plan(tmp_path / "p1.json", event_id="btc:ghost"), "555", state_path=state)
+    release_unpushed_claim("slot-1", "btc:ghost", "555", state)
+    row = claim_slot("slot-2", make_plan(tmp_path / "p2.json", event_id="btc:next"), "556", state_path=state)
+    assert row["event_id"] == "btc:next"
+    states = [r["status"] for r in json.loads(state.read_text())["claims"]]
+    assert states == ["released_no_upload", "claimed"]
+
+
+def test_receipt_confirms_detects_an_upload_for_an_unpushed_claim(tmp_path):
+    from pulse_publication_claim import receipt_confirms_upload
+
+    receipt = make_receipt(tmp_path / "r.json", slot="slot-1", event_id="btc:ghost")
+    assert receipt_confirms_upload(receipt, "slot-1", "btc:ghost") is True
+    assert receipt_confirms_upload(receipt, "slot-1", "btc:other") is False
+    assert receipt_confirms_upload(receipt, "slot-2", "btc:ghost") is False
+    assert receipt_confirms_upload(tmp_path / "missing.json", "slot-1", "btc:ghost") is False
+
+
+# --- Stale locks: a failed platform call must never silently deadlock ------------
+
+def test_a_fresh_claim_is_not_reported_stale():
+    from pulse_publication_claim import stale_claims
+    now = dt.datetime(2026, 12, 4, 12, 0, tzinfo=dt.timezone.utc)
+    fresh = _claim("s", "btc:x")
+    fresh["claimed_at_utc"] = "2026-12-04T10:00:00Z"
+    assert stale_claims([fresh], now) == []
+
+
+def test_an_old_claim_is_reported_stale_with_its_age():
+    from pulse_publication_claim import stale_claims
+    now = dt.datetime(2026, 12, 4, 12, 0, tzinfo=dt.timezone.utc)
+    old = _claim("s", "btc:x")
+    old["claimed_at_utc"] = "2026-12-03T01:00:00Z"        # 35 h
+    rows = stale_claims([old], now)
+    assert len(rows) == 1
+    assert rows[0]["age_hours"] == 35.0
+    assert rows[0]["event_id"] == "btc:x"
+
+
+def test_finished_claims_are_never_stale():
+    from pulse_publication_claim import stale_claims
+    now = dt.datetime(2026, 12, 4, 12, 0, tzinfo=dt.timezone.utc)
+    done = _claim("s", "btc:x", "completed")
+    done["claimed_at_utc"] = "2026-12-01T00:00:00Z"
+    released = _claim("s", "btc:y", "released_no_upload")
+    released["claimed_at_utc"] = "2026-12-01T00:00:00Z"
+    assert stale_claims([done, released], now) == []
+
+
+def test_the_watchdog_alerts_on_a_stale_lock():
+    import cron_publish_watchdog as watchdog
+    now = dt.datetime(2026, 12, 4, 12, 0, tzinfo=dt.timezone.utc)
+    history = [{"id": "btc:a", "accepted_at_utc": "2026-12-04T10:00:00Z"}]
+    stuck = _claim("s", "btc:stuck")
+    stuck["claimed_at_utc"] = "2026-12-03T01:00:00Z"
+    result = watchdog.inspect(history, now, claims=[stuck])
+    assert result["alert"] is True
+    assert result["stale_lock_count"] == 1
+    assert "btc:stuck" in result["alert_reason"]
+
+    healthy = watchdog.inspect(history, now, claims=[])
+    assert healthy["stale_lock_count"] == 0
+    assert "stale" not in healthy["alert_reason"].lower()
