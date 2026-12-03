@@ -74,18 +74,46 @@ def next_target(history: list[dict]) -> tuple[dt.datetime | None, int, str]:
     return last + dt.timedelta(minutes=interval_minutes(seed)), interval_minutes(seed), seed
 
 
-def resolve_pulse(history: list[dict], now_utc: dt.datetime | None = None, force: bool = False) -> dict:
-    """Resolve one stable target now or 4–5 hours after the latest accepted publication."""
+def _latest_unresolved_claim(claims: list[dict]) -> tuple[dt.datetime | None, str]:
+    latest: dt.datetime | None = None
+    event_id = ""
+    for claim in claims or []:
+        if claim.get("status") == "completed":
+            continue
+        stamp = parse_utc(str(claim.get("claimed_at_utc") or ""))
+        if stamp and (latest is None or stamp > latest):
+            latest = stamp
+            event_id = str(claim.get("event_id") or "")
+    return latest, event_id
+
+
+def _quarter_hour(now: dt.datetime) -> dt.datetime:
+    """Stable recovery slot for this cron tick after an overdue/unresolved claim."""
+    return now.replace(minute=(now.minute // 15) * 15, second=0, microsecond=0)
+
+
+def resolve_pulse(history: list[dict], now_utc: dt.datetime | None = None, force: bool = False,
+                  claims: list[dict] | None = None) -> dict:
+    """Resolve one stable target, recovering from overdue claims without reusing them."""
     now = now_utc or dt.datetime.now(UTC)
     now = now.replace(tzinfo=UTC) if now.tzinfo is None else now.astimezone(UTC)
     last, last_id = latest_publish(history)
+    last_claim, claim_id = _latest_unresolved_claim(claims or [])
     if force:
         target = now
         kind = "regular"
         publication_key = f"forced-{now.strftime('%Y%m%d-%H%M')}"
     else:
         kind = "random"
-        if last is None:
+        if last_claim and (last is None or last_claim > last):
+            anchor_seed = f"claim|{claim_id}|{last_claim.isoformat()}"
+            interval = interval_minutes(anchor_seed)
+            target = last_claim + dt.timedelta(minutes=interval)
+            # A stale lock must not freeze the service forever. Recover at this
+            # 15-minute cron tick, with a fresh slot key, while excluding its story.
+            if target < now - dt.timedelta(minutes=BUILD_LEAD_MINUTES):
+                target = _quarter_hour(now)
+        elif last is None:
             target = now
         else:
             target, _interval, _seed = next_target(history)
@@ -95,7 +123,7 @@ def resolve_pulse(history: list[dict], now_utc: dt.datetime | None = None, force
     local = target.astimezone(ALGIERS)
     eastern_day = target.astimezone(EASTERN).strftime("%Y%m%d")
     if kind == "random":
-        slot = f"pulse-random-{publication_key.rsplit('-', 1)[-1]}-{eastern_day}"
+        slot = f"pulse-{publication_key}"
     elif force:
         slot = f"pulse-now-{local.strftime('%Y%m%d-%H%M')}"
     else:
@@ -138,13 +166,16 @@ def too_soon(history: list[dict], now_utc: dt.datetime | None = None, min_hours:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--history", default=str(HISTORY_PATH))
+    parser.add_argument("--claims", default="state/napoleon_vvs_publication_claims.json")
     parser.add_argument("--github-output", default=os.environ.get("GITHUB_OUTPUT", ""))
     parser.add_argument("--force", action="store_true",
                         help="owner-authorized immediate publish (workflow_dispatch publish_now=true)")
     args = parser.parse_args()
     history = json.loads(Path(args.history).read_text(encoding="utf-8")) if Path(args.history).exists() else []
+    claim_data = json.loads(Path(args.claims).read_text(encoding="utf-8")) if Path(args.claims).exists() else {"claims": []}
+    claims = claim_data.get("claims", []) if isinstance(claim_data, dict) else []
     force = bool(args.force or os.environ.get("PULSE_FORCE", "").strip().lower() in {"1", "true", "yes"})
-    result = resolve_pulse(history, force=force)
+    result = resolve_pulse(history, force=force, claims=claims)
     print(
         f"[{PRODUCTION_SYSTEM}] due={result['due']} forced={result['forced']} last={result['last_publish_utc'] or 'never'} "
         f"kind={result['kind']} key={result['publication_key']} target={result['target_utc']} "
