@@ -270,6 +270,8 @@ class PublisherWiringTests(unittest.TestCase):
             self.assertEqual(r["fb"].call_args.args[0], video)
             self.assertEqual(r["row"]["book_endcard"]["status"], "failed")
             self.assertEqual(r["row"]["facebook_status"], "published")
+            self.assertEqual(r["row"]["youtube_status"], "skipped_book_endcard_failed")
+            r["publish_yt"].assert_not_called()
 
     def test_switch_off_leaves_everything_as_before(self):
         with tempfile.TemporaryDirectory() as tmp:
