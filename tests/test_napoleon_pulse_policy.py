@@ -181,6 +181,8 @@ class PulseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn("if ! grep -qx 'claimed=true'", workflow)
         self.assertIn("Duplicate slot safely skipped", workflow)
         self.assertIn("steps.claim.outputs.claimed != 'false'", workflow)
+        self.assertIn("git add state/napoleon_vvs_publication_claims.json state/napoleon_vvs_history.json", workflow)
+        self.assertEqual(workflow.count("git -c rebase.autoStash=true pull --rebase origin main"), 2)
         self.assertIn("--history state/napoleon_vvs_history.json", workflow)
         self.assertIn('state/napoleon_vvs_history_ch2.json,$claim_exclusions', workflow)
         self.assertIn("NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '4' }}", workflow)
