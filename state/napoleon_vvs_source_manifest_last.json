@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:trinity_nuclear_test_",
-  "topic": "Trinity (nuclear test)",
+  "event_id": "btc:doolittle_raid",
+  "topic": "Doolittle Raid",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Trinity_(nuclear_test)"
+    "https://en.wikipedia.org/wiki/Doolittle_Raid"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Trinity_shot_color.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 2426,
-      "height": 2790
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-1720Z/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/B-25_bomber_by_James_Doolittle_took_off_from_the_USS_Hornet_for_Doolittle_Raid_in_1942.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 2700,
+      "height": 2100
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/1995_Trinity_Site.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1190,
-      "height": 789
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Closeup_of_Plaque_on_Monument_at_Trinity_Site.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1500,
-      "height": 2030
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/scout/images/arch_04.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Crowds_gathering_around_the_Ground_Zero_Obelisk_at_Trinity_Site.jpg/1920px-Crowds_gathering_around_the_Ground_Zero_Obelisk_at_Trinity_Site.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-1720Z/scout/images/arch_02.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/060217-F-1234P-002_Doolittle_Raid_Crew_15.jpg/1920px-060217-F-1234P-002_Doolittle_Raid_Crew_15.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1050
+      "height": 1528
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/scout/images/arch_05.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Fat_Man_design_model.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1883,
-      "height": 1493
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-1720Z/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/35/060217-F-1234P-003_Doolittle_Raid_Crew_14.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1137,
+      "height": 899
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-1720Z/scout/images/arch_04.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/060217-F-1234P-004_Doolittle_Raid_Crew_13.jpg/1920px-060217-F-1234P-004_Doolittle_Raid_Crew_13.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1517
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-1720Z/scout/images/arch_05.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/060217-F-1234P-005_Doolittle_Raid_Crew_12.jpg/1920px-060217-F-1234P-005_Doolittle_Raid_Crew_12.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1517
     }
   ],
   "ai_generated_visuals": false,
@@ -47,28 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-steffan",
-    "voice": "en-US-SteffanNeural",
-    "rate": "+4%",
-    "pitch": "-1Hz"
+    "id": "au-natasha",
+    "voice": "en-AU-NatashaNeural",
+    "rate": "+5%",
+    "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-17",
+    "id": "archive-cut-04",
     "clip_order": [
-      0,
-      2,
-      3,
-      1
-    ],
-    "still_order": [
       0,
       1,
       2,
+      3
+    ],
+    "still_order": [
+      0,
       3,
+      2,
+      1,
       4
     ],
-    "clip_seconds": 8.0,
-    "still_motion": "slow_push",
+    "clip_seconds": 7.5,
+    "still_motion": "gentle_right",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "curated sourced event/operation/place catalog",
@@ -82,22 +82,12 @@
   "moving_archive_required": true,
   "archival_videos": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/archive_video_try_1/v20_wikimedia_exact_FileTrinitytestogv_c01.mp4",
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-1720Z/archive_video_try_3/v20_wikimedia_exact_FileDoolittleRaidOverTok_c01.mp4",
       "source": "wikimedia_exact",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Trinity_test.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "source_start_sec": 2.31,
-      "source_duration_sec": 12.852244897959183,
-      "tag": "Trinity test.ogv [distinct cut 1/1 @ 2.3s]",
-      "is_archival": true,
-      "exact_story": true
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261203-1234Z/archive_video_try_1/v20_wikimedia_exact_FileBusirogameagainstGom_c01.mp4",
-      "source": "wikimedia_exact",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Busiro_game_against_Gomba_Lions_at_Trinity_College_in_Nabbingo_grounds.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "source_start_sec": 3.11,
-      "source_duration_sec": 17.283,
-      "tag": "Busiro game against Gomba Lions at Trinity College in Nabbingo grounds.webm [distinct cut 1/1 @ 3.1s]",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Doolittle_Raid_Over_Tokyo.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 28.85,
+      "source_duration_sec": 577.0097666666667,
+      "tag": "Doolittle Raid Over Tokyo.ogv [distinct cut 1/4 @ 28.9s]",
       "is_archival": true,
       "exact_story": true
     }
@@ -110,10 +100,10 @@
     "frames": 2160,
     "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
     "custom_miniature": false,
-    "exact_archival_video_count": 2,
-    "moving_archive_seconds": 17.0,
+    "exact_archival_video_count": 1,
+    "moving_archive_seconds": 8.467,
     "first_frame_mode": "exact-story moving archival film",
-    "first_frame_pixel_sha256": "48fd20de21c0ccf4c4003d6de63387ef4d53d19dae443aa418c8f90fbc8fe26e",
+    "first_frame_pixel_sha256": "1ee059cafc24a0749a4674ec3b5e77f1c2bf27c84e6e92ad26bab078eb465b91",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
