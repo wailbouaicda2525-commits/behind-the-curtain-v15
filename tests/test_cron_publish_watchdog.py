@@ -1,7 +1,15 @@
 import datetime as dt
+from pathlib import Path
 
 from cron_publish_watchdog import GRACE_MINUTES, inspect
 from napoleon_pulse_schedule import UTC, interval_minutes
+
+
+def test_watchdog_runs_on_pulse_completion_as_well_as_schedule():
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/btc_publish_cron_watchdog.yml").read_text()
+    assert "workflow_run:" in workflow
+    assert "types: [completed]" in workflow
+    assert "NAPOLEON VVS — Endless Pulse (rolling randomized 4–5 hour cadence)" in workflow
 
 
 def test_watchdog_only_alerts_after_due_time_plus_grace():

@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - NAPOLEON VVS — Endless Pulse (rolling randomized 4–5 hour cadence)
+    types: [completed]
 permissions:
   contents: read
   issues: write
