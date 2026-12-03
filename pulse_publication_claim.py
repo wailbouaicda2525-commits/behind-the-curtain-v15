@@ -20,6 +20,10 @@ DEFAULT_STATE = Path("state/napoleon_vvs_publication_claims.json")
 CONFLICT_MARKERS = ("<<<<<<< ", ">>>>>>> ", "\n=======\n")
 # Completed/released rows are an audit trail; keep a bounded window of them.
 COMPLETED_HISTORY_LIMIT = 200
+# A failed platform call can leave a lock with no receipt written yet (the receipt is
+# only created at the very end of publication). Automatic release is therefore unsafe
+# while the request might still be in flight: only surface it to the owner after this.
+STALE_CLAIM_HOURS = 6
 SUCCESS = {
     "tiktok": ("tiktok_status", {"sent", "published"}),
     "facebook_reels": ("facebook_status", {"published"}),
@@ -234,6 +238,77 @@ def finalize_claim(slot: str, receipt_path: Path, state_path: Path = DEFAULT_STA
             "slot": slot, "event_id": claim.get("event_id")}
 
 
+def stale_claims(claims: list[dict], now: dt.datetime | None = None,
+                 hours: float = STALE_CLAIM_HOURS) -> list[dict[str, Any]]:
+    """Claims that have been `claimed` long enough that an owner must adjudicate.
+
+    Never released automatically: a platform request may have been accepted even when
+    the receipt was never written, so resolving one is an owner decision.
+    """
+    now = now or dt.datetime.now(UTC)
+    stale = []
+    for row in claims or []:
+        if row.get("status") != "claimed":
+            continue
+        stamp = str(row.get("claimed_at_utc") or "")
+        try:
+            claimed_at = dt.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if claimed_at.tzinfo is None:
+            claimed_at = claimed_at.replace(tzinfo=UTC)
+        age = (now - claimed_at.astimezone(UTC)).total_seconds() / 3600.0
+        if age >= hours:
+            stale.append({**row, "age_hours": round(age, 1)})
+    return stale
+
+
+def release_unpushed_claim(slot: str, story_id: str, run_id: str,
+                           state_path: Path = DEFAULT_STATE) -> dict[str, Any]:
+    """Drop this run's own claim when it provably never reached any platform.
+
+    The claim commit can be lost to a failed push: the lock then exists only in the
+    runner that just gave up and the next wake-up re-claims the same story, fails the
+    same push and publishes nothing — indefinitely (btc:berlin_wall sat 11 hours).
+    Releasing requires BOTH proofs: the row belongs to this run, and no receipt was
+    written by the publisher.
+    """
+    data = _read(state_path)
+    matches = [row for row in data["claims"] if row.get("slot") == str(slot)]
+    if not matches:
+        return {"released": False, "reason": "no matching claim"}
+    claim = matches[-1]
+    if str(claim.get("event_id") or "") != str(story_id):
+        return {"released": False, "reason": "claim belongs to a different story"}
+    if str(claim.get("run_id") or "") != str(run_id):
+        return {"released": False, "reason": "claim was written by another run"}
+    if claim.get("status") != "claimed":
+        return {"released": False, "reason": f"claim already {claim.get('status')}"}
+    claim["status"] = "released_no_upload"
+    claim["resolved_at_utc"] = _now()
+    claim["resolution_note"] = (
+        "Released from the active lock: this run's claim commit never reached origin "
+        "and the publisher wrote no receipt, so no platform upload was invoked. "
+        "Audit row retained; the story remains excluded from future generation."
+    )
+    claim["resolution_evidence"] = {"release_trigger": "claim-push-failed", "run_id": str(run_id)}
+    _write(state_path, data)
+    return {"released": True, "slot": slot, "event_id": story_id}
+
+
+def receipt_confirms_upload(receipt_path: Path, slot: str, story_id: str) -> bool:
+    """True when the publisher wrote a receipt for this exact slot/story."""
+    if not receipt_path.exists():
+        return False
+    try:
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    return (isinstance(receipt, dict)
+            and str(receipt.get("social_slot") or "") == str(slot)
+            and str(receipt.get("event_id") or "") == str(story_id))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
@@ -249,9 +324,21 @@ def main() -> None:
     finalize_parser.add_argument("--state", type=Path, default=DEFAULT_STATE)
     finalize_parser.add_argument("--remote-state", type=Path, default=None,
                                  help="the same file as fetched from origin/main (merged before finalizing)")
+    receipt_parser = sub.add_parser("receipt-confirms")
+    receipt_parser.add_argument("--receipt", type=Path, required=True)
+    receipt_parser.add_argument("--slot", required=True)
+    receipt_parser.add_argument("--story-id", required=True)
+    release_parser = sub.add_parser("release-unpushed")
+    release_parser.add_argument("--slot", required=True)
+    release_parser.add_argument("--story-id", required=True)
+    release_parser.add_argument("--run-id", required=True)
+    release_parser.add_argument("--state", type=Path, default=DEFAULT_STATE)
     merge_parser = sub.add_parser("merge")
     merge_parser.add_argument("--remote-state", type=Path, required=True)
     merge_parser.add_argument("--state", type=Path, default=DEFAULT_STATE)
+    stale_parser = sub.add_parser("stale")
+    stale_parser.add_argument("--state", type=Path, default=DEFAULT_STATE)
+    stale_parser.add_argument("--hours", type=float, default=STALE_CLAIM_HOURS)
     exclusions_parser = sub.add_parser("export-exclusions")
     exclusions_parser.add_argument("--output", type=Path, required=True)
     exclusions_parser.add_argument("--state", type=Path, default=DEFAULT_STATE)
@@ -289,6 +376,29 @@ def main() -> None:
                 if not claimed:
                     handle.write("claim_reason=duplicate_slot_or_story\n")
         print(json.dumps(result, ensure_ascii=False))
+    elif args.command == "stale":
+        try:
+            data = _read(args.state)
+        except (RuntimeError, json.JSONDecodeError):
+            data = {"claims": []}
+        rows = stale_claims(data["claims"], hours=args.hours)
+        print(json.dumps({"stale_count": len(rows), "stale": [
+            {"slot": r.get("slot"), "event_id": r.get("event_id"), "age_hours": r["age_hours"]}
+            for r in rows]}, ensure_ascii=False))
+        out = os.environ.get("GITHUB_OUTPUT")
+        if out:
+            with open(out, "a", encoding="utf-8") as handle:
+                handle.write(f"stale_count={len(rows)}\n")
+        raise SystemExit(0)
+    elif args.command == "receipt-confirms":
+        confirmed = receipt_confirms_upload(args.receipt, args.slot, args.story_id)
+        print(json.dumps({"confirmed": confirmed}))
+        raise SystemExit(0 if confirmed else 1)
+    elif args.command == "release-unpushed":
+        result = release_unpushed_claim(args.slot, args.story_id, args.run_id, args.state)
+        print(json.dumps(result, ensure_ascii=False))
+        if not result.get("released"):
+            raise SystemExit(1)
     elif args.command == "merge":
         local = {"version": 1, "claims": []}
         if args.state.exists():

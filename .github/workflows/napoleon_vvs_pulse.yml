@@ -121,6 +121,22 @@ jobs:
           if delay:
               time.sleep(delay + 5)                     # never publish before the selected target
 
+      - name: Announce stale locks that need an owner decision
+        if: steps.pulse.outputs.due == 'true'
+        run: |
+          set -euo pipefail
+          git fetch -q origin main
+          remote_claims=/tmp/napoleon_vvs_stale_${GITHUB_RUN_ID}.json
+          if git show origin/main:state/napoleon_vvs_publication_claims.json > "$remote_claims" 2>/dev/null; then
+            python3 pulse_publication_claim.py stale --state "$remote_claims" | tee /tmp/stale.json
+            count="$(python3 -c 'import json;print(json.load(open("/tmp/stale.json"))["stale_count"])')"
+            if [[ "$count" != '0' ]]; then
+                  # A warning, never ::error: an annotation must not abort a due pulse.
+              echo "::warning title=STALE PULSE LOCK::${count} claim(s) have held for over 6 h with no receipt. Resolve with tools/resolve_pulse_claim.py — see run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+            fi
+          fi
+          rm -f "$remote_claims"
+
       - name: Sync the durable lock with origin before claiming
         if: steps.pulse.outputs.due == 'true'
         run: |
@@ -186,10 +202,19 @@ jobs:
               git commit -m 'chore(napoleon-vvs): merge concurrent pulse state [skip ci]'
             fi
           fi
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          # The lock must exist on origin before anything is uploaded.
+          echo "claim_pushed=true" >> "$GITHUB_OUTPUT"
+          if ! git push origin "HEAD:${GITHUB_REF_NAME}"; then
+            git fetch -q origin main || true
+            git -c rebase.autoStash=true pull --rebase origin main || git rebase --abort || true
+            git push origin "HEAD:${GITHUB_REF_NAME}" || {
+              echo '::error title=DURABLE CLAIM NOT PUSHED::origin rejected the claim commit twice; no platform upload will run.'
+              echo "claim_pushed=false" >> "$GITHUB_OUTPUT"
+            }
+          fi
 
       - name: Publish the story as Shorts to TikTok, Facebook Reels and YouTube (official specs per platform)
-        if: steps.pulse.outputs.due == 'true' && steps.claim.outputs.claimed == 'true'
+        if: steps.pulse.outputs.due == 'true' && steps.claim.outputs.claimed == 'true' && steps.claim.outputs.claim_pushed != 'false'
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_BTC_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_BTC_TIKTOK_CHANNEL_ID }}
@@ -247,8 +272,24 @@ jobs:
         if: always() && steps.pulse.outputs.due == 'true' && steps.claim.outputs.claimed == 'true'
         env:
           PULSE_SLOT: ${{ steps.pulse.outputs.slot }}
+          CLAIM_PUSHED: ${{ steps.claim.outputs.claim_pushed }}
+          WORK_DIR: /tmp/napoleon_vvs_${{ steps.pulse.outputs.slot }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
+          if [[ "${CLAIM_PUSHED}" != 'true' ]]; then
+            # The lock never reached origin, so it exists only here. Release it —
+            # but only if the publisher wrote no receipt, otherwise the upload would
+            # be untracked and the story must stay locked.
+            story_id="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["item"]["history_entry"]["id"])' "$WORK_DIR/plan.json")"
+            if python3 pulse_publication_claim.py receipt-confirms \
+                 --receipt state/napoleon_vvs_receipt.json --slot "$PULSE_SLOT" --story-id "$story_id"; then
+              echo '::error title=UPLOAD WITHOUT DURABLE LOCK::a receipt exists for an unpushed claim; leaving it locked for owner review.'
+            else
+              python3 pulse_publication_claim.py release-unpushed \
+                --slot "$PULSE_SLOT" --story-id "$story_id" --run-id "$GITHUB_RUN_ID" || true
+            fi
+          fi
           # The claim file this run holds may be stale or left unparseable by a failed
           # rebase. Compare against origin/main's copy so finalize() sees every lock.
           git fetch -q origin main

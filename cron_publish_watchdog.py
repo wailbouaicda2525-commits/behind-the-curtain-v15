@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 
 from napoleon_pulse_schedule import UTC, next_target, latest_publish
+from pulse_publication_claim import stale_claims
 
 GRACE_MINUTES = 30
 SUCCESS = {
@@ -18,7 +19,8 @@ SUCCESS = {
 }
 
 
-def inspect(history: list[dict], now: dt.datetime | None = None, latest_run: dict | None = None) -> dict:
+def inspect(history: list[dict], now: dt.datetime | None = None, latest_run: dict | None = None,
+            claims: list[dict] | None = None) -> dict:
     now = now or dt.datetime.now(UTC)
     if now.tzinfo is None:
         now = now.replace(tzinfo=UTC)
@@ -57,7 +59,11 @@ def inspect(history: list[dict], now: dt.datetime | None = None, latest_run: dic
         failed_run = run_status == "completed" and conclusion not in {"success", ""}
         run_summary = f"run {latest_run.get('databaseId','?')} {run_status}/{conclusion} {latest_run.get('url','')}".strip()
 
+    stale = stale_claims(claims or [], now)
     reasons = []
+    if stale:
+        reasons.append("stale publication lock(s) awaiting owner review: " +
+                       ", ".join(f"{row.get('event_id')} ({row['age_hours']}h)" for row in stale))
     if overdue:
         reasons.append("publication overdue")
     if platform_failures:
@@ -73,6 +79,8 @@ def inspect(history: list[dict], now: dt.datetime | None = None, latest_run: dic
         "pulse_run_issue": failed_run,
         "pulse_run_summary": run_summary,
         "alert_reason": "; ".join(reasons),
+        "stale_lock_count": len(stale),
+        "stale_locks": ", ".join(str(row.get("event_id")) for row in stale),
         "last_publish_utc": last.isoformat().replace("+00:00", "Z") if last else "",
         "last_story_id": last_id,
         "interval_minutes": interval,
@@ -86,12 +94,21 @@ def inspect(history: list[dict], now: dt.datetime | None = None, latest_run: dic
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--history", default="state/napoleon_vvs_history.json")
+    parser.add_argument("--claims", default="state/napoleon_vvs_publication_claims.json")
     args = parser.parse_args()
     history_path = Path(args.history)
     history = json.loads(history_path.read_text(encoding="utf-8")) if history_path.exists() else []
+    claims_path = Path(args.claims)
+    claims: list[dict] = []
+    if claims_path.exists():
+        try:
+            data = json.loads(claims_path.read_text(encoding="utf-8"))
+            claims = data.get("claims", []) if isinstance(data, dict) else []
+        except (OSError, json.JSONDecodeError):
+            claims = []
     raw_run = os.environ.get("LATEST_PULSE_RUN", "").strip()
     latest_run = json.loads(raw_run) if raw_run else None
-    result = inspect(history, latest_run=latest_run)
+    result = inspect(history, latest_run=latest_run, claims=claims)
     print(json.dumps(result, ensure_ascii=False))
     print(f"::notice title=BTC PUBLISH WATCHDOG::alert={str(result['alert']).lower()} "
           f"reason={result['alert_reason'] or 'healthy'} target={result['target_utc']}")
