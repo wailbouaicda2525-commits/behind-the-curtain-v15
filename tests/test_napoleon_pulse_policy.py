@@ -67,6 +67,16 @@ class PulseClockTests(unittest.TestCase):
         self.assertEqual(first["target_utc"], again["target_utc"])
         self.assertNotEqual(first["slot"], claims[0]["slot"])
 
+    def test_released_no_upload_claim_does_not_delay_next_published_story(self):
+        history = [{"id": "btc:checkpoint_charlie", "accepted_at_utc": "2026-12-03T08:07:34Z"}]
+        claims = [{"event_id": "btc:castle_bravo", "status": "released_no_upload",
+                   "claimed_at_utc": "2026-12-03T12:34:39Z"}]
+        now = dt.datetime(2026, 12, 3, 12, 45, tzinfo=UTC)
+        result = pulse.resolve_pulse(history, now, claims=claims)
+        target = pulse.parse_utc(result["target_utc"])
+        assert target is not None
+        self.assertEqual(target, pulse.next_target(history)[0])
+
     def test_recent_unresolved_claim_sets_the_next_four_to_five_hour_target(self):
         claims = [{"event_id": "btc:locked", "status": "claimed",
                    "claimed_at_utc": "2026-12-03T07:00:00Z"}]
