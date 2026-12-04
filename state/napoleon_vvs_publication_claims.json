@@ -215,6 +215,16 @@
       },
       "finalized_at_utc": "2026-12-04T12:57:01.138179Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-04",
+      "event_id": "btc:operation_chrome_dome",
+      "story_title": "How B‑52s Flew Nuclear Bombs 24/7 Over the Cold War Sky",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-04T17:30:06.888929Z",
+      "run_id": "47385056782",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
