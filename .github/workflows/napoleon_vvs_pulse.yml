@@ -222,8 +222,13 @@ jobs:
           # The lock must exist on origin before anything is uploaded.
           echo "claim_pushed=true" >> "$GITHUB_OUTPUT"
           if ! git push origin "HEAD:${GITHUB_REF_NAME}"; then
-            git fetch -q origin main || true
-            git -c rebase.autoStash=true pull --rebase origin main || git rebase --abort || true
+            # The push is rejected when origin moved on while we built the story.
+            # Rebasing the claim commit onto it replays that commit as a patch
+            # against rows it already contains, so it conflicts with itself and
+            # leaves markers in the claim file. Merge structurally instead:
+            # merge_state_with_origin merges by identity or, when a textual
+            # conflict cannot be resolved, falls back to a plain rebase.
+            python3 pulse_state_merge.py --merge-state-with-origin || true
             git push origin "HEAD:${GITHUB_REF_NAME}" || {
               echo '::error title=DURABLE CLAIM NOT PUSHED::origin rejected the claim commit twice; no platform upload will run.'
               echo "claim_pushed=false" >> "$GITHUB_OUTPUT"
@@ -347,7 +352,19 @@ jobs:
             fi
           fi
           # Manual runs persist on their dispatch branch; cron-job.org dispatches target main.
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          if ! git push origin "HEAD:${GITHUB_REF_NAME}"; then
+            # Another wake pushed while this one ran. Never lose the receipt and the
+            # history row over a race: merge by identity, then push again. Losing this
+            # push would strand the claim lock on origin and stall the next pulse.
+            python3 pulse_state_merge.py --merge-state-with-origin || {
+              git rebase --abort || true
+              git -c rebase.autoStash=true pull --rebase origin main || git rebase --abort || true
+            }
+            git push origin "HEAD:${GITHUB_REF_NAME}" || {
+              echo '::error title=PULSE STATE NOT PERSISTED::origin rejected the persist commit twice; the claim lock is still on origin and needs an owner check.'
+              exit 1
+            }
+          fi
 
       - name: Upload production evidence
         if: always() && steps.pulse.outputs.due == 'true'

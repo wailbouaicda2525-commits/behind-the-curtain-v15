@@ -71,22 +71,75 @@ def merge_history(local: list[dict], remote: list[dict]) -> list[dict]:
     return (merged + anonymous)[-5000:]
 
 
-def main() -> int:
+def _run(*args: str) -> int:
+    return subprocess.run(list(args), capture_output=True, text=True, check=False).returncode
+
+
+def merge_state_with_origin(claims: Path, history: Path) -> int:
+    """Bring the checkout up to origin/main without letting git touch the state JSON.
+
+    Used when a push is rejected because origin moved on. Rebasing the commit that
+    is already in the tree replays it as a patch against rows it already contains,
+    so git conflicts with itself and writes markers into the claim file — the exact
+    failure that killed run 47248313237. Merging structurally is the only safe move,
+    and when even that cannot be resolved the caller falls back to a plain rebase.
+    """
+    if _run("git", "fetch", "-q", "origin", "main") != 0:
+        print("::warning title=PULSE STATE MERGE SKIPPED::could not fetch origin/main; leaving the tree as is.",
+              flush=True)
+        return 0
+    if _run("git", "rev-parse", "--verify", "-q", "MERGE_HEAD") == 0 or _run(
+            "git", "rev-parse", "--verify", "-q", "REBASE_HEAD") == 0:
+        # A previous step left a half-finished operation behind; refuse to build on it.
+        _run("git", "rebase", "--abort")
+        _run("git", "merge", "--abort")
+    if _run("git", "merge", "--no-edit", "-m",
+            "chore(napoleon-vvs): merge concurrent pulse state [skip ci]", "origin/main") == 0:
+        print(json.dumps({"merge": "clean", "claims": str(claims), "history": str(history)}), flush=True)
+        return 0
+    # Textual conflict: resolve the two JSON files by identity, then commit.
+    code = main(["--ref", "MERGE_HEAD", "--claims", str(claims), "--history", str(history)])
+    if code != 0:
+        print("::warning title=PULSE STATE MERGE FAILED::falling back to the caller's rebase.", flush=True)
+        _run("git", "merge", "--abort")
+        return code
+    _run("git", "add", claims.as_posix(), history.as_posix())
+    if _run("git", "commit", "--no-edit", "-m",
+            "chore(napoleon-vvs): merge concurrent pulse state [skip ci]") != 0:
+        _run("git", "merge", "--abort")
+        return 1
+    print(json.dumps({"merge": "resolved_by_identity", "claims": str(claims), "history": str(history)}),
+          flush=True)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--ref", default="FETCH_HEAD", help="git ref holding origin/main's copy")
     parser.add_argument("--claims", type=Path, default=Path("state/napoleon_vvs_publication_claims.json"))
     parser.add_argument("--history", type=Path, default=Path("state/napoleon_vvs_history.json"))
     parser.add_argument("--dry-run", action="store_true")
-    args = parser.parse_args()
+    parser.add_argument("--merge-state-with-origin", action="store_true",
+                        help="merge the checkout onto origin/main by identity (push-rejected recovery)")
+    args = parser.parse_args(argv)
+    if args.merge_state_with_origin:
+        return merge_state_with_origin(args.claims, args.history)
 
     summary: dict[str, Any] = {"ref": args.ref}
 
     # When we are called inside an unfinished merge/rebase, the working-tree file is
     # already full of conflict markers; the clean sides are git's index stages 2 (ours)
     # and 3 (theirs). Prefer those whenever they exist.
-    in_merge = subprocess.run(["git", "ls-files", "-u", "--", args.claims.as_posix()],
+    def _unmerged(path: Path) -> bool:
+        return subprocess.run(["git", "ls-files", "-u", "--", path.as_posix()],
                               capture_output=True, text=True, check=False).stdout.strip() != ""
 
+    in_merge = _unmerged(args.claims)
+
+    # Only fall back to git's merge stages for the file that actually conflicted.
+    # When just one of the two JSON files conflicts the other is already merged in
+    # the working tree, and reading its (absent) stages would yield an empty file —
+    # silently dropping every durable lock. Never merge a file against nothing.
     if in_merge:
         ours_claims = _parse(_git_show(args.ref, args.claims, stage=2))
         theirs_claims = _parse(_git_show(args.ref, args.claims, stage=3))
@@ -127,8 +180,7 @@ def main() -> int:
         if not args.dry_run:
             args.claims.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    if in_merge and subprocess.run(["git", "ls-files", "-u", "--", args.history.as_posix()],
-                                   capture_output=True, text=True, check=False).stdout.strip():
+    if _unmerged(args.history):
         merged_history = merge_history(_parse(_git_show(args.ref, args.history, stage=2)) or [],
                                        _parse(_git_show(args.ref, args.history, stage=3)) or [])
         summary["history"] = {"total": len(merged_history), "resolved_from": "merge stages"}

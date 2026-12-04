@@ -229,3 +229,90 @@ def test_the_sync_step_rebases_before_it_commits():
     rebase_at = step.index("pull --rebase origin main")
     assert step.index("python3 pulse_state_merge.py --ref MERGE_HEAD") > rebase_at
     assert step.index("git commit -m") > rebase_at, "never commit then rebase: it replays the diff"
+
+
+def test_a_rejected_push_merges_by_identity_instead_of_rebasing_the_commit(tmp_path, monkeypatch):
+    """Run 47248313237's failure was a commit replayed against itself.
+
+    When the push is rejected, rebasing the claim commit onto origin replays it as a
+    patch against rows it already contains: git conflicts with itself and writes
+    markers into the claim file. ``--merge-state-with-origin`` must land the checkout
+    on origin with both runs' locks intact and no markers.
+    """
+    mine = [claim("slot-mine", "btc:mine", "claimed")]
+    theirs = [claim("slot-theirs", "btc:theirs", "claimed")]
+    base = [claim("slot-done", "btc:done", "completed")]
+    bare, seed = setup_remote_and_worktree(tmp_path, base, [{"id": "btc:done"}])
+    repo = dispatch_checkout(bare, tmp_path)
+    git(repo, "config", "user.email", "bot@behindthecurtain.local")
+    git(repo, "config", "user.name", "Pulse Bot")
+
+    # This run claims its slot and commits, exactly as the claim step does.
+    write_state(repo, base + mine, [{"id": "btc:done"}, {"id": "btc:mine"}])
+    commit(repo, "chore(napoleon-vvs): claim pulse slot [skip ci]")
+    # Meanwhile the other run pushes its own state; our push would now be rejected.
+    overlapping_run(seed, base + theirs, [{"id": "btc:done"}, {"id": "btc:theirs"}])
+
+    monkeypatch.chdir(repo)
+    assert merge_tool.merge_state_with_origin(Path(CLAIMS), Path(HISTORY)) == 0
+
+    raw = (repo / CLAIMS).read_text(encoding="utf-8")
+    assert "<<<<<<<" not in raw and ">>>>>>>" not in raw
+    merged = json.loads(raw)
+    statuses = {(row["slot"], row["status"]) for row in merged["claims"]}
+    assert ("slot-mine", "claimed") in statuses, "our durable lock was dropped"
+    assert ("slot-theirs", "claimed") in statuses, "their durable lock was dropped"
+    assert ("slot-done", "completed") in statuses
+    history = json.loads((repo / HISTORY).read_text(encoding="utf-8"))
+    assert {"btc:done", "btc:mine", "btc:theirs"} <= {row["id"] for row in history}
+    # The push can now succeed: nothing left to do, no commit behind.
+    assert git(repo, "rev-list", "--count", "HEAD..origin/main").stdout.strip() == "0"
+    assert git(repo, "status", "--porcelain").stdout.strip() == ""
+
+
+def test_a_conflict_in_only_one_state_file_never_empties_the_other(tmp_path, monkeypatch):
+    """Reading git merge stages for a file that did not conflict yields nothing.
+
+    Only ``history`` can conflict while ``claims`` merges cleanly. Merging the claims
+    file against absent stages returned an empty claim list — every durable lock
+    silently gone. The merge must keep the working copy for the file that merged.
+    """
+    base = [claim("slot-done", "btc:done", "completed")]
+    bare, seed = setup_remote_and_worktree(tmp_path, base, [{"id": "btc:done"}])
+    repo = dispatch_checkout(bare, tmp_path)
+    git(repo, "config", "user.email", "bot@behindthecurtain.local")
+    git(repo, "config", "user.name", "Pulse Bot")
+
+    # This run adds a lock; the other run only advances history (claims still match).
+    write_state(repo, base + [claim("slot-mine", "btc:mine", "claimed")],
+                [{"id": "btc:done"}, {"id": "btc:mine"}])
+    commit(repo, "chore(napoleon-vvs): claim pulse slot [skip ci]")
+    overlapping_run(seed, base, [{"id": "btc:done"}, {"id": "btc:theirs"}])
+
+    monkeypatch.chdir(repo)
+    assert merge_tool.merge_state_with_origin(Path(CLAIMS), Path(HISTORY)) == 0
+
+    merged = json.loads((repo / CLAIMS).read_text(encoding="utf-8"))
+    assert [row["slot"] for row in merged["claims"]] == ["slot-done", "slot-mine"], \
+        "a non-conflicting claim file must never be replaced with an empty one"
+
+
+def test_persist_and_claim_steps_recover_from_a_rejected_push():
+    """Both push sites must survive origin moving on — losing either stalls the pulse.
+
+    The persist step's single bare ``git push`` was fatal: a rejected push lost the
+    receipt, left the claim lock on origin and failed the run.
+    """
+    workflow = (ROOT / ".github/workflows/napoleon_vvs_pulse.yml").read_text(encoding="utf-8")
+    claim_step = workflow[workflow.index("Durably claim this slot/story"):
+                          workflow.index("Publish the story as Shorts")]
+    assert "--merge-state-with-origin" in claim_step
+    # The rejected-push recovery must not rebase a commit that already contains the
+    # merged rows: that is the self-conflict this whole change is about.
+    recovery = claim_step[claim_step.index("if ! git push origin"):]
+    assert "pull --rebase" not in recovery
+
+    persist_step = workflow[workflow.index("Persist history and evidence"):
+                            workflow.index("Upload production evidence")]
+    assert persist_step.count("git push origin") >= 2, "a rejected persist push fails the run"
+    assert "--merge-state-with-origin" in persist_step
