@@ -207,8 +207,8 @@ class PulseWorkflowPolicyTests(unittest.TestCase):
         # so assert the safety net exists rather than pinning exact repetition counts
         # (each new push-retry would otherwise break the test for no good reason).
         self.assertGreaterEqual(workflow.count("git -c rebase.autoStash=true pull --rebase origin main"), 3)
-        self.assertEqual(workflow.count("git merge -m 'chore(napoleon-vvs): merge concurrent pulse state [skip ci]' origin/main"), 2)
-        self.assertEqual(workflow.count("python3 pulse_state_merge.py --ref MERGE_HEAD"), 2)
+        self.assertGreaterEqual(workflow.count("git merge -m 'chore(napoleon-vvs): merge concurrent pulse state [skip ci]' origin/main"), 2)
+        self.assertGreaterEqual(workflow.count("python3 pulse_state_merge.py --ref MERGE_HEAD"), 2)
         self.assertGreaterEqual(workflow.count("git rebase --abort || true"), 2)
         self.assertIn("--remote-state \"$remote_claims\"", workflow)
         self.assertIn("git show origin/main:state/napoleon_vvs_publication_claims.json", workflow)
