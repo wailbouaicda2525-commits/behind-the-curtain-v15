@@ -1130,5 +1130,17 @@
     "crossposted_same_asset": false,
     "youtube_status": "skipped_book_endcard_failed",
     "youtube_skip_reason": "required YouTube-only book end card did not pass render/verification; no plain-story fallback uploaded"
+  },
+  {
+    "id": "btc:black_tom_explosion",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-04T01:51:40.591873+00:00"
+  },
+  {
+    "id": "btc:uss_indianapolis_ca_35_",
+    "status": "skipped_no_exact_moving_archive",
+    "reason": "photo-only story prohibited by owner policy",
+    "checked_at_utc": "2026-12-04T01:51:40.591873+00:00"
   }
 ]
