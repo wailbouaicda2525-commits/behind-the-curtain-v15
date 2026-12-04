@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import datetime as dt
 import os
-import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,7 +19,6 @@ import platform_specs as ps
 import tiktok_oneframe_cover as tof
 
 ROOT = Path(__file__).resolve().parents[1]
-PHOTO = ROOT / "image-search" / "berlin-airlift-1948-douglas-c-54-landing-1.jpg"
 UTC = dt.timezone.utc
 
 
@@ -161,7 +159,9 @@ class IdeaImageSourceTests(unittest.TestCase):
             ai_image.parent.mkdir(parents=True)
             Image.new("L", (768, 1280), 80).save(ai_image, "JPEG")
             fake_photo = Path(tmp) / "photo.jpg"
-            shutil.copy(PHOTO, fake_photo)
+            # Keep this test self-contained; archival production assets are not
+            # guaranteed to be checked out in a clean CI environment.
+            Image.new("RGB", (1200, 1600), (70, 80, 90)).save(fake_photo, "JPEG")
             fake_choose = mock.Mock(return_value=(fake_photo, {"photo_mode": "manifest", "photo_path": str(fake_photo),
                                                                 "photo_sha256": tof.sha256_file(fake_photo)}))
             result = {"path": str(ai_image), "engine": "gemini", "prompt": "p", "tier_errors": []}

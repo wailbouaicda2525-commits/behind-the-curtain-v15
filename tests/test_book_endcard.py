@@ -33,11 +33,11 @@ def _fake_voice(text: str, mp3_path, **_) -> Path:
     return mp3_path
 
 
-def _master(path: Path, seconds: float = 4.0) -> Path:
+def _master(path: Path, seconds: float = 4.0, sar: str = "1") -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([tof.ffmpeg_exe(), "-y", "-v", "error", "-f", "lavfi", "-i", f"testsrc2=size=1080x1920:rate=30:duration={seconds}",
                     "-f", "lavfi", "-i", f"sine=frequency=330:sample_rate=48000:duration={seconds}", "-map", "0:v", "-map", "1:a",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
+                    "-vf", f"setsar={sar}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
                     "-shortest", str(path)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     return path
 
@@ -84,6 +84,15 @@ class EndcardRenderTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_FFMPEG, "ffmpeg required")
 class EndcardAppendTests(unittest.TestCase):
+    def test_non_square_story_sar_is_normalized_before_concat(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            master = _master(root / "story_non_square_sar.mp4", seconds=2.0, sar="10240/10239")
+            card = be.render_endcard(root / "card.png", with_url=True)
+            output = be.append_endcard(master, card["endcard_path"], root / "with_card.mp4", 1.0)
+            self.assertTrue(output.is_file())
+            self.assertGreater(be.media_duration(output), be.media_duration(master))
+
     def test_youtube_ending_is_glued_after_the_last_frame_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

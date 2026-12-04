@@ -204,9 +204,13 @@ def append_endcard(video_in: Path | str, endcard_png: Path | str, video_out: Pat
     audio_in = _ffprobe_audio(video_in)
     fmt = f"aformat=sample_rates={audio_in['sample_rate']}:channel_layouts={audio_in['layout']}"
     graph = (
+        # Normalize *both* inputs: real masters can carry a subtly non-square SAR
+        # (for example 10240:10239), while the rendered card is square-pixel 1:1.
+        # concat requires exact agreement even when the visible canvas is identical.
+        f"[0:v]setsar=1[storyv];"
         f"[1:v]scale=w='{CANVAS_W}*(1+{ZOOM}*t/{seconds})':h='{CANVAS_H}*(1+{ZOOM}*t/{seconds})':eval=frame,"
         f"crop={CANVAS_W}:{CANVAS_H},fps={FPS},format=yuv420p,setsar=1[card];"
-        f"[0:v][card]concat=n=2:v=1:a=0,format=yuv420p[v];"
+        f"[storyv][card]concat=n=2:v=1:a=0,format=yuv420p[v];"
         f"[0:a]apad=whole_dur={total:.3f},{fmt}[story]"
     )
     inputs = ["-i", str(video_in), "-loop", "1", "-framerate", str(FPS), "-t", f"{seconds}", "-i", str(endcard_png)]
