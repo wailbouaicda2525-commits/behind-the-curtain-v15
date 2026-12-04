@@ -32,9 +32,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          latest=$(gh run list --repo "$GH_REPO" --workflow napoleon_vvs_pulse.yml --branch main --limit 1 --json databaseId,status,conclusion,url)
-          echo "LATEST_PULSE_RUN=$latest" >> "$GITHUB_ENV"
-          python3 cron_publish_watchdog.py
+          latest=$(gh run list --repo "$GH_REPO" --workflow napoleon_vvs_pulse.yml --branch main --limit 1 --json databaseId,status,conclusion,url --jq '.[0] // {}')
+          LATEST_PULSE_RUN="$latest" python3 cron_publish_watchdog.py
       - name: Open or refresh one alert for any publishing problem
         if: steps.check.outputs.alert == 'true'
         env:

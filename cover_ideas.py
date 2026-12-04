@@ -33,7 +33,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 
 from tiktok_oneframe_cover import (
-    CANVAS_W, CANVAS_H, CRIMSON, CRIMSON_DEEP, GRID_SAFE_BOTTOM, GRID_SAFE_TOP, HAIRLINE, INK, PAPER,
+    CANVAS_W, CANVAS_H, CRIMSON_DEEP, GRID_SAFE_BOTTOM, GRID_SAFE_TOP, HAIRLINE, INK, PAPER,
     TITLE_MAX_LINES, _load_font, _paper, break_balanced_lines,
 )
 

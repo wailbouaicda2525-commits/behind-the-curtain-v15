@@ -159,6 +159,7 @@ def test_merge_history_never_replaces_a_publication_with_a_skip_marker():
                  "platforms": ["tiktok", "facebook_reels"]}
     skipped = {"id": "btc:midway", "status": "skipped_no_exact_moving_archive"}
     assert merge_tool.merge_history([published], [skipped]) == [published]
+    assert merge_tool.merge_history([skipped], [published]) == [published]
     assert merge_tool.merge_history([published], [published]) == [published]
 
 

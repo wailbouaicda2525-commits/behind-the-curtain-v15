@@ -77,17 +77,28 @@ def _superseded(row: dict[str, Any]) -> bool:
     return str(row.get("status") or "") in {"completed", "released_no_upload"}
 
 
+def _claim_rank(row: dict[str, Any]) -> int:
+    """Lifecycle progression rank so a stale checkout never reverts a finalized/resolved claim."""
+    status = str(row.get("status") or "")
+    if status in {"completed", "released_no_upload"}:
+        return 2
+    if status == "ambiguous":
+        return 1
+    return 0
+
+
 def merge_claims(local: dict[str, Any], remote: dict[str, Any]) -> dict[str, Any]:
     """Union two claim files by (slot, story) without losing a lock or duplicating a story.
 
     Git's line merge cannot do this safely: both sides insert rows at the same spot of
     the same JSON object, and a conflicting rewrite leaves the file unparseable between
-    the publisher and the finalizer.  The newest state for each identity wins, so a
-    durable claim is never dropped and a story can never be claimed twice.
+    the publisher and the finalizer.  The furthest-progressed state for each identity wins
+    (with ``local`` winning ties), so a durable claim is never dropped, a finalized or
+    owner-resolved claim never regresses to ``claimed``, and a story cannot be claimed twice.
     """
     rows: dict[tuple[str, str], dict[str, Any]] = {}
     order: list[tuple[str, str]] = []
-    for source in (remote, local):                      # local last: the run's own facts win
+    for source in (remote, local):                      # local last: wins ties at equal lifecycle rank
         for row in source.get("claims") or []:
             if not isinstance(row, dict):
                 continue
@@ -96,7 +107,9 @@ def merge_claims(local: dict[str, Any], remote: dict[str, Any]) -> dict[str, Any
                 continue
             if identity not in rows:
                 order.append(identity)
-            rows[identity] = row
+                rows[identity] = row
+            elif _claim_rank(row) >= _claim_rank(rows[identity]):
+                rows[identity] = row
     # Never reorder: an existing row must keep its line, or every merge would rewrite
     # finished claims and collide with whatever the other run committed. Only the
     # oldest superseded rows are dropped, and only once the history is over budget.

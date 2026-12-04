@@ -121,7 +121,6 @@ def resolve_pulse(history: list[dict], now_utc: dt.datetime | None = None, force
 
     due = force or now >= target - dt.timedelta(minutes=BUILD_LEAD_MINUTES)
     local = target.astimezone(ALGIERS)
-    eastern_day = target.astimezone(EASTERN).strftime("%Y%m%d")
     if kind == "random":
         slot = f"pulse-{publication_key}"
     elif force:

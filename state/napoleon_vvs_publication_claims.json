@@ -153,11 +153,11 @@
       "slot": "pulse-rolling-20261204-0640Z",
       "event_id": "btc:chernobyl_disaster",
       "story_title": "How Moscow Hid the Chernobyl Meltdown for 36 Hours – What They Covered U",
-      "status": "ambiguous",
+      "status": "completed",
       "claimed_at_utc": "2026-12-04T06:40:59.376172Z",
       "run_id": "47281929908",
       "run_attempt": "1",
-      "resolution_note": "At least one platform outcome is missing/failed; same story/slot remains blocked pending owner review.",
+      "resolution_note": "TikTok (6b1260a916836f9ea148937a) and Facebook Reels (2196485934274173) both accepted and are live. YouTube Shorts was skipped due to the pre-PR#49 FFmpeg SAR mismatch in book_endcard (since fixed in 4a1ddbf), so no retry is owed and the story must not be re-published.",
       "platform_post_ids": {
         "tiktok": "6b1260a916836f9ea148937a",
         "facebook_reels": "2196485934274173",
@@ -166,17 +166,38 @@
       "finalized_at_utc": "2026-12-04T06:43:41.354456Z",
       "platform_failures": [
         "youtube_shorts=skipped_book_endcard_failed"
-      ]
+      ],
+      "resolved_at_utc": "2026-12-04T12:14:40.143090Z",
+      "resolved_by": "owner",
+      "resolution_evidence": {
+        "live_platforms_with_post_ids": {
+          "tiktok": "6b1260a916836f9ea148937a",
+          "facebook_reels": "2196485934274173"
+        },
+        "platform_failures_at_finalize": [
+          "youtube_shorts=skipped_book_endcard_failed"
+        ],
+        "story_title": "How Moscow Hid the Chernobyl Meltdown for 36 Hours – What They Covered U"
+      }
     },
     {
       "slot": "pulse-now-20261204-1214",
       "event_id": "btc:operation_fortitude",
       "story_title": "How a Phantom Army Led by Patton Fooled the Nazis and Saved D‑Day",
-      "status": "claimed",
+      "status": "released_no_upload",
       "claimed_at_utc": "2026-12-04T11:16:17.827710Z",
       "run_id": "47323347857",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "Workflow run 47323347857 crashed immediately in validate_plan() (photo/B-roll fallback mismatch) before any TikTok, Facebook, or YouTube API request was invoked. Released from active lock so rolling cadence is no longer blocked.",
+      "resolved_at_utc": "2026-12-04T12:14:40.104919Z",
+      "resolved_by": "owner",
+      "resolution_evidence": {
+        "live_platforms_with_post_ids": {},
+        "platform_failures_at_finalize": [],
+        "story_title": "How a Phantom Army Led by Patton Fooled the Nazis and Saved D‑Day",
+        "publisher_never_ran": "run 47323347857: publish step failed in 1s inside validate_plan() before any platform upload call; no receipt and no history row",
+        "claim_run_id": "47323347857"
+      }
     }
   ]
 }

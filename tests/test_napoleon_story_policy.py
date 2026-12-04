@@ -138,13 +138,74 @@ class NapoleonStoryPolicyTests(unittest.TestCase):
             photo_only = json.loads(manifest.read_text(encoding="utf-8"))
             photo_only["archival_videos"] = []
             manifest.write_text(json.dumps(photo_only), encoding="utf-8")
+            plan["item"]["qa"]["exact_archival_video_count"] = 0
+            plan["item"]["qa"]["moving_archive_seconds"] = 0.0
             capture2 = mock.Mock()
             capture2.get.side_effect = [30.0, 2160, 1080, 1920]
+            with mock.patch.object(v41_napoleon_story_publish.cv2, "VideoCapture", return_value=capture2):
+                _item2, _video2, media2 = v41_napoleon_story_publish.validate_plan(plan)
+            self.assertEqual(media2["duration_seconds"], 72.0)
+
+            unsourced_clip = json.loads(manifest.read_text(encoding="utf-8"))
+            unsourced_clip["archival_videos"] = [{"source_url": "", "exact_story": False, "is_archival": False}]
+            manifest.write_text(json.dumps(unsourced_clip), encoding="utf-8")
+            capture3 = mock.Mock()
+            capture3.get.side_effect = [30.0, 2160, 1080, 1920]
             with (
-                mock.patch.object(v41_napoleon_story_publish.cv2, "VideoCapture", return_value=capture2),
-                self.assertRaisesRegex(RuntimeError, "moving archival footage"),
+                mock.patch.object(v41_napoleon_story_publish.cv2, "VideoCapture", return_value=capture3),
+                self.assertRaisesRegex(RuntimeError, "source_url"),
             ):
                 v41_napoleon_story_publish.validate_plan(plan)
+
+    def test_preflight_story_validates_before_any_claim_or_upload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "story.mp4"
+            video.write_bytes(b"test")
+            manifest = root / "SOURCE_MANIFEST.json"
+            manifest.write_text(json.dumps({
+                "format": "story",
+                "person_led": False,
+                "custom_miniature": False,
+                "ai_generated_visuals": False,
+                "fact_sources": ["https://example.com/fact"],
+                "archival_images": [
+                    {"source_url": "https://example.com/1"},
+                    {"source_url": "https://example.com/2"},
+                    {"source_url": "https://example.com/3"},
+                ],
+                "archival_videos": [],
+            }), encoding="utf-8")
+            plan_path = root / "plan.json"
+            plan_path.write_text(json.dumps({
+                "created": True,
+                "item": {
+                    "asset_local_path": str(video),
+                    "history_entry": {"id": "btc:operation_fortitude"},
+                    "qa": {
+                        "production_system": "NAPOLEON VVS",
+                        "auto_qa_passed": True,
+                        "story_only": True,
+                        "character_only": False,
+                        "person_led": False,
+                        "source_only_visuals": True,
+                        "ai_generated_visuals": False,
+                        "custom_miniature": False,
+                        "platforms": ["tiktok", "facebook_reels"],
+                        "source_manifest": str(manifest),
+                        "exact_archival_video_count": 0,
+                        "moving_archive_seconds": 0.0,
+                    },
+                },
+            }), encoding="utf-8")
+            history_path = root / "history.json"
+            history_path.write_text("[]", encoding="utf-8")
+            capture = mock.Mock()
+            capture.get.side_effect = [30.0, 2160, 1080, 1920]
+            with mock.patch.object(v41_napoleon_story_publish.cv2, "VideoCapture", return_value=capture):
+                result = v41_napoleon_story_publish.preflight_story(plan_path, history_path)
+            self.assertTrue(result["ok"])
+            self.assertEqual(result["event_id"], "btc:operation_fortitude")
 
     def test_napoleon_vvs_runtime_and_current_workflow_policy(self):
         retired_workflow = ROOT / ".github/workflows/napoleon_vvs.yml"

@@ -488,3 +488,23 @@ def test_a_real_youtube_failure_still_locks_the_claim(tmp_path):
     result = finalize_claim(slot, receipt, state)
     assert result["status"] == "ambiguous"
     assert result["platform_failures"] == ["youtube_shorts=skipped_book_endcard_failed"]
+
+
+def test_merge_claims_never_regresses_a_finalized_or_resolved_claim_to_claimed():
+    """A stale concurrent checkout holding status='claimed' must never overwrite completed/ambiguous/released."""
+    stale_local = {"version": 1, "claims": [
+        _claim("pulse-1", "btc:done", "claimed"),
+        _claim("pulse-2", "btc:partial", "claimed"),
+        _claim("pulse-3", "btc:released", "claimed"),
+    ]}
+    progressed_remote = {"version": 1, "claims": [
+        _claim("pulse-1", "btc:done", "completed", platform_post_ids={"tiktok": "tt-1"}),
+        _claim("pulse-2", "btc:partial", "ambiguous", platform_failures=["youtube_shorts=failed"]),
+        _claim("pulse-3", "btc:released", "released_no_upload"),
+    ]}
+    merged = merge_claims(stale_local, progressed_remote)
+    by_slot = {row["slot"]: row for row in merged["claims"]}
+    assert by_slot["pulse-1"]["status"] == "completed"
+    assert by_slot["pulse-1"]["platform_post_ids"] == {"tiktok": "tt-1"}
+    assert by_slot["pulse-2"]["status"] == "ambiguous"
+    assert by_slot["pulse-3"]["status"] == "released_no_upload"

@@ -18,13 +18,10 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
-import sys
 from pathlib import Path
 from typing import Any
 
 from pulse_publication_claim import (
-    COMPLETED_HISTORY_LIMIT,
-    _claim_identity,
     _superseded,
     merge_claims,
 )
@@ -49,6 +46,12 @@ def _parse(text: str | None) -> Any:
         return None
 
 
+def _is_skip_marker(row: dict[str, Any]) -> bool:
+    return str(row.get("status") or "").startswith("skipped") and not any(
+        row.get(k) for k in ("accepted_at_utc", "buffer_post_id", "facebook_reel_id", "youtube_video_id")
+    )
+
+
 def merge_history(local: list[dict], remote: list[dict]) -> list[dict]:
     """Union history rows by story id, keeping genuine publication records."""
     rows: dict[str, dict] = {}
@@ -64,9 +67,13 @@ def merge_history(local: list[dict], remote: list[dict]) -> list[dict]:
                 continue
             if story_id not in rows:
                 order.append(story_id)
+                rows[story_id] = row
+                continue
+            # Rows that recorded a real publication must never be replaced by a bare
+            # "skipped..." marker coming from either side of the merge.
+            if _is_skip_marker(row) and not _is_skip_marker(rows[story_id]):
+                continue
             rows[story_id] = row
-    # Rows that recorded a real publication must never be replaced by a bare
-    # "skipped..." marker coming from the other side of the merge.
     merged = [rows[story_id] for story_id in order]
     return (merged + anonymous)[-5000:]
 

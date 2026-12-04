@@ -483,8 +483,10 @@ def render_video(images: list[str], words: list[dict], mix: Path, captions: Path
         for row in clips:
             source = Path(str(row["path"]))
             capture = cv2.VideoCapture(str(source))
-            available = int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+            raw_frames = int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+            src_fps = float(capture.get(cv2.CAP_PROP_FPS) or 0.0)
             capture.release()
+            available = int(round((raw_frames / src_fps) * FPS)) if src_fps > 0 else raw_frames
             clip_seconds = max(5.0, min(9.0, float(edit_template.get("clip_seconds") or 7.0)))
             count = min(available, int(clip_seconds * FPS))
             if count >= int(5.0 * FPS):
@@ -526,11 +528,11 @@ def render_video(images: list[str], words: list[dict], mix: Path, captions: Path
     for idx, (kind, source, count) in enumerate(sequence):
         segment = segment_dir / f"{idx:02d}.mp4"
         if kind == "video":
-            vf = "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black,fps=30,format=yuv420p"
+            vf = "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black,fps=30,format=yuv420p,setsar=1"
             run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(source), "-vf", vf, "-frames:v", str(count), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", str(segment)])
         else:
             if source.name == "00_professional_miniature.png":
-                vf = "scale=1080:1920,fps=30,format=yuv420p"
+                vf = "scale=1080:1920,fps=30,format=yuv420p,setsar=1"
             else:
                 motion = str(edit_template.get("still_motion") or "slow_push")
                 if motion == "slow_pull":
@@ -546,14 +548,14 @@ def render_video(images: list[str], words: list[dict], mix: Path, captions: Path
                     zoom = "min(1.012,1+0.000025*on)"
                     x_motion = "iw/2-iw/zoom/2"
                 vf = (f"scale=1080:1920,zoompan=z='{zoom}':x='{x_motion}':"
-                      "y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30,format=yuv420p")
+                      "y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30,format=yuv420p,setsar=1")
             run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-loop", "1", "-i", str(source), "-vf", vf, "-frames:v", str(count), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", str(segment)])
         segments.append(segment)
     concat = segment_dir / "list.txt"; concat.write_text("\n".join(f"file '{x}'" for x in segments))
     base = work / "base.mp4"
     run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat), "-c", "copy", str(base)])
     output.parent.mkdir(parents=True, exist_ok=True)
-    filter_complex = f"[0:v]subtitles='{captions}':fontsdir='/usr/share/fonts/truetype/dejavu',drawbox=x=842:y=72:w=208:h=68:color=black@0.30:t=fill:enable='gte(t,{lead_seconds})'[vb];[1:a]asplit=2[aout][av];[av]showwaves=s=184x40:mode=line:colors=0xDAB44C@0.8:scale=sqrt:rate=30,format=rgba[w];[vb][w]overlay=854:86:shortest=0:eof_action=pass:enable='gte(t,{lead_seconds})',fade=t=out:st={TOTAL - 0.7}:d=0.7[vout]"
+    filter_complex = f"[0:v]subtitles='{captions}':fontsdir='/usr/share/fonts/truetype/dejavu',drawbox=x=842:y=72:w=208:h=68:color=black@0.30:t=fill:enable='gte(t,{lead_seconds})'[vb];[1:a]asplit=2[aout][av];[av]showwaves=s=184x40:mode=line:colors=0xDAB44C@0.8:scale=sqrt:rate=30,format=rgba[w];[vb][w]overlay=854:86:shortest=0:eof_action=pass:enable='gte(t,{lead_seconds})',fade=t=out:st={TOTAL - 0.7}:d=0.7,setsar=1[vout]"
     run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(base), "-i", str(mix), "-filter_complex", filter_complex, "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-t", str(TOTAL), str(output)])
 
 
@@ -752,14 +754,23 @@ def main() -> int:
             "cut_style": edit_template["cut_style"],
         },
     }
+    exact_video_count = sum(
+        1 for row in archival_videos
+        if row.get("exact_story") is True and row.get("is_archival") is True
+    )
     if story_mode:
         source_manifest.update({
             "story_discovery": event.get("story_discovery"),
             "story_first": True,
             "person_led": False,
             "platforms": ["tiktok", "facebook_reels"],
-            "opening": "story begins at frame 0 with exact-story moving archival film; no miniature is rendered",
-            "moving_archive_required": True,
+            "opening": (
+                "story begins at frame 0 with exact-story moving archival film; no miniature is rendered"
+                if exact_video_count > 0 else
+                "story begins at frame 0 with verified archival stills/B-roll; no miniature is rendered"
+            ),
+            "moving_archive_required": False,
+            "visual_fallback_used": exact_video_count == 0,
             "archival_videos": [
                 {
                     "path": str(row["path"]),
@@ -768,8 +779,8 @@ def main() -> int:
                     "source_start_sec": row.get("source_start_sec"),
                     "source_duration_sec": row.get("source_duration_sec"),
                     "tag": row.get("tag"),
-                    "is_archival": True,
-                    "exact_story": True,
+                    "is_archival": bool(row.get("is_archival", False)),
+                    "exact_story": bool(row.get("exact_story", False)),
                 }
                 for row in archival_videos
             ],
@@ -832,7 +843,7 @@ def main() -> int:
         "fps": fps, "frames": frames,
         "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY" if story_mode else "BTC DECLASSIFIED ARCHIVAL DOSSIER",
         "custom_miniature": not story_mode,
-        "exact_archival_video_count": len(archival_videos) if story_mode else 0,
+        "exact_archival_video_count": exact_video_count if story_mode else 0,
         "moving_archive_seconds": round(moving_archive_seconds, 3) if story_mode else 0.0,
     }
     cover_path = None
@@ -840,7 +851,9 @@ def main() -> int:
     grid_path = None
     if story_mode:
         output_qa.update({
-            "first_frame_mode": "exact-story moving archival film",
+            "first_frame_mode": (
+                "exact-story moving archival film" if exact_video_count > 0 else "verified archival stills/B-roll"
+            ),
             "first_frame_pixel_sha256": hashlib.sha256(frame0.tobytes()).hexdigest(),
             "narration_starts_at_seconds": 0.0,
             "thumbnail_offset_ms": None,
@@ -908,8 +921,9 @@ def main() -> int:
             "platforms": ["tiktok", "facebook_reels"],
             "thumbnail_offset_ms": None,
             "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
-            "moving_archive_required": True,
-            "exact_archival_video_count": len(archival_videos),
+            "moving_archive_required": False,
+            "visual_fallback_used": exact_video_count == 0,
+            "exact_archival_video_count": exact_video_count,
             "moving_archive_seconds": round(moving_archive_seconds, 3),
         })
         history_entry.update({
@@ -919,7 +933,7 @@ def main() -> int:
             "person_led": False,
             "platforms": ["tiktok", "facebook_reels"],
             "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
-            "exact_archival_video_count": len(archival_videos),
+            "exact_archival_video_count": exact_video_count,
             "moving_archive_seconds": round(moving_archive_seconds, 3),
         })
     else:

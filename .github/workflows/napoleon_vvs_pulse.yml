@@ -49,6 +49,9 @@ jobs:
           PULSE_FORCE: ${{ inputs.publish_now }}
           PULSE_TRIGGER_SOURCE: ${{ inputs.external_cron == true && 'cron-job.org' || 'manual' }}
         run: |
+          if [[ "${GITHUB_REF_NAME:-}" == 'main' ]]; then
+            git fetch -q origin main && git reset --hard origin/main
+          fi
           echo "::notice title=Pulse trigger source::$PULSE_TRIGGER_SOURCE (external cron is wake-up only; publish_now is the only force)"
           python3 napoleon_pulse_schedule.py --claims state/napoleon_vvs_publication_claims.json
 
@@ -186,8 +189,14 @@ jobs:
           WORK_DIR: /tmp/napoleon_vvs_${{ steps.pulse.outputs.slot }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          NAPOLEON_MIN_PUBLISH_INTERVAL_HOURS: ${{ inputs.publish_now == true && '0' || '4' }}
+          NAPOLEON_VVS_LOCAL_DATE: ${{ steps.pulse.outputs.local_date }}
+          V41_NAPOLEON_YOUTUBE_SHORTS_ENABLED: '1'
+          V41_NAPOLEON_YOUTUBE_SHORTS_APPROVAL_TOKEN: 'OWNER-APPROVED-V41-NAPOLEON-YOUTUBE-SHORTS-OFFICIAL-SPECS-2026-12-01'
+          FACEBOOK_YOUTUBE_ONLY: ${{ inputs.facebook_youtube_only }}
         run: |
           set -euo pipefail
+          python3 -c 'import os; from pathlib import Path; import v41_napoleon_story_publish as pub; pub.preflight_story(Path(os.environ["WORK_DIR"]) / "plan.json", Path("state/napoleon_vvs_history.json"), facebook_youtube_only=(os.environ.get("FACEBOOK_YOUTUBE_ONLY") == "true"))'
           python3 pulse_publication_claim.py claim \
             --slot "$PULSE_SLOT" \
             --plan "$WORK_DIR/plan.json" \

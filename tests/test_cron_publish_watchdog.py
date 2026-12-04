@@ -65,3 +65,22 @@ def test_latest_failed_pulse_is_alerted_but_in_progress_run_is_not():
                       {"databaseId": 124, "status": "in_progress", "conclusion": "", "url": "run"})
     assert failed["alert"] is True and failed["pulse_run_issue"] is True
     assert running["alert"] is False and running["pulse_run_issue"] is False
+
+
+def test_watchdog_handles_gh_run_list_array_and_ambiguous_claims():
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/btc_publish_cron_watchdog.yml").read_text()
+    assert "--jq '.[0] // {}'" in workflow
+    assert 'LATEST_PULSE_RUN="$latest" python3 cron_publish_watchdog.py' in workflow
+
+    history = [{"id": "btc:ok", "accepted_at_utc": "2026-12-02T08:00:00Z",
+                "platforms": ["tiktok", "facebook_reels"],
+                "tiktok_status": "sent", "facebook_status": "published"}]
+    as_list = inspect(history, dt.datetime(2026, 12, 2, 8, 5, tzinfo=UTC),
+                      [{"databaseId": 999, "status": "completed", "conclusion": "failure", "url": "u"}])
+    assert as_list["alert"] is True and as_list["pulse_run_issue"] is True
+
+    ambiguous = inspect(history, dt.datetime(2026, 12, 2, 8, 5, tzinfo=UTC),
+                        claims=[{"slot": "pulse-1", "event_id": "btc:partial", "status": "ambiguous"}])
+    assert ambiguous["alert"] is True
+    assert ambiguous["ambiguous_lock_count"] == 1
+    assert "btc:partial" in ambiguous["alert_reason"]
