@@ -603,6 +603,9 @@ def main() -> int:
         rejected_no_video = set()
         max_attempts = 1 if args.topic else 8
         event = None
+        fallback_candidate = None
+        fallback_subject = ""
+        fallback_clips: list[dict] = []
         for attempt in range(max_attempts):
             candidate = scout_story_event(
                 history_path=args.history,
@@ -622,6 +625,10 @@ def main() -> int:
                 target_clips=4,
                 dur_sec=8.5,
             )
+            if fallback_candidate is None:
+                fallback_candidate = candidate
+                fallback_subject = subject_candidate
+                fallback_clips = [row for row in clips if row.get("source_url")]
             exact_clips = [
                 row for row in clips
                 if row.get("exact_story") is True
@@ -638,6 +645,16 @@ def main() -> int:
             print(
                 f"[V41 ARCHIVE VIDEO GATE] Rejected {subject_candidate}: no exact-story moving archive; "
                 "trying a different story.",
+                flush=True,
+            )
+        if event is None and fallback_candidate is not None:
+            event = fallback_candidate
+            subject = fallback_subject
+            archival_videos = fallback_clips
+            rejected_no_video.discard(str(event.get("id") or ""))
+            print(
+                f"[V41 ARCHIVE VIDEO FALLBACK] No exact-story moving archive found after {max_attempts} attempts; "
+                f"proceeding with verified archival photos/B-roll for {subject}.",
                 flush=True,
             )
         if rejected_no_video:
