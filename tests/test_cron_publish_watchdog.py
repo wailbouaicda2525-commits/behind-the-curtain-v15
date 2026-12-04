@@ -2,21 +2,22 @@ import datetime as dt
 from pathlib import Path
 
 from cron_publish_watchdog import GRACE_MINUTES, inspect
-from napoleon_pulse_schedule import UTC, interval_minutes
+from napoleon_pulse_schedule import UTC, next_target
 
 
 def test_watchdog_runs_on_pulse_completion_as_well_as_schedule():
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/btc_publish_cron_watchdog.yml").read_text()
     assert "workflow_run:" in workflow
     assert "types: [completed]" in workflow
-    assert "NAPOLEON VVS — Endless Pulse (rolling randomized 4–5 hour cadence)" in workflow
+    assert "NAPOLEON VVS — Endless Pulse (3x daily US morning, lunch & dinner)" in workflow
 
 
 def test_watchdog_only_alerts_after_due_time_plus_grace():
-    last = dt.datetime(2026, 12, 1, 17, 16, tzinfo=UTC)
+    last = dt.datetime(2026, 12, 1, 17, 16, tzinfo=UTC)  # 12:16 EST (lunch)
     history = [{"id": "btc:test", "accepted_at_utc": last.isoformat()}]
-    interval = interval_minutes("btc:test|" + last.isoformat())
-    target = last + dt.timedelta(minutes=interval)
+    target, _interval, key = next_target(history)
+    assert key == "peak-dinner-2026-12-01"
+    assert target == dt.datetime(2026, 12, 1, 23, 30, tzinfo=UTC)
     before = inspect(history, target + dt.timedelta(minutes=GRACE_MINUTES - 1))
     overdue = inspect(history, target + dt.timedelta(minutes=GRACE_MINUTES))
     assert before["overdue"] is False

@@ -25,7 +25,7 @@ def inspect(history: list[dict], now: dt.datetime | None = None, latest_run: dic
     if now.tzinfo is None:
         now = now.replace(tzinfo=UTC)
     now = now.astimezone(UTC)
-    target, interval, _ = next_target(history)
+    target, interval, _ = next_target(history, claims=claims)
     last, last_id = latest_publish(history)
     deadline = target + dt.timedelta(minutes=GRACE_MINUTES) if target else None
     overdue = bool(deadline and now >= deadline)

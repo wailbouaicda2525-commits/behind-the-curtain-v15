@@ -1,6 +1,9 @@
-name: NAPOLEON VVS — Endless Pulse (rolling randomized 4–5 hour cadence)
+name: NAPOLEON VVS — Endless Pulse (3x daily US morning, lunch & dinner)
 
-# Owner policy: publish immediately when authorized, then use a stable randomized 4–5 hour cadence.
+# Owner policy (2026-12-04): publish 3 Shorts per day at US prime meal windows (America/New_York):
+#   1) Morning: 08:00 ET
+#   2) Lunch:   12:30 ET
+#   3) Dinner:  18:30 ET
 # YouTube remains capped at five Shorts per Pacific quota day; no publisher bypasses the durable claim lock.
 # Owner policy (2026-12-01, later): the same story is a SHORT on TikTok, Facebook Reels and YouTube — each
 # with its platform's official specs (platform_specs.py) — and the 16:9 long-form is disabled.
@@ -60,12 +63,12 @@ jobs:
         run: |
           echo "::notice title=NAPOLEON VVS PULSE::${{ steps.pulse.outputs.kind }} — publish at ${{ steps.pulse.outputs.target_utc }} (${{ steps.pulse.outputs.target_eastern }} ET, ${{ steps.pulse.outputs.local_time }} Africa/Algiers); daily plan ${{ steps.pulse.outputs.daily_post_count }} posts"
           {
-            echo "## NAPOLEON VVS · endless pulse"
-            echo "- Policy: **rolling cadence with a stable randomized 4–5 h interval**"
+            echo "## NAPOLEON VVS · US 3x daily pulse"
+            echo "- Policy: **3 daily US prime slots (08:00, 12:30, 18:30 America/New_York)**"
             echo "- Last story: **${{ steps.pulse.outputs.last_publish_utc }}** (`${{ steps.pulse.outputs.last_story_id }}`)"
             echo "- Kind: **${{ steps.pulse.outputs.kind }}** (`${{ steps.pulse.outputs.publication_key }}`) → target **${{ steps.pulse.outputs.target_utc }}**"
             echo "- Publish time: **${{ steps.pulse.outputs.target_eastern }}** · **${{ steps.pulse.outputs.local_time }} Africa/Algiers**"
-            echo "- Duplicate-content guard: never a story already used; regular posts are spaced 4–5 h apart"
+            echo "- Duplicate-content guard: never a story already used; regular posts are spaced >= 4 h apart"
             echo "- TikTok post cover: **one clean frame at 0.00 s (1/30 s), Buffer thumbnailOffset = 0**"
           } >> "$GITHUB_STEP_SUMMARY"
 

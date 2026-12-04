@@ -719,7 +719,7 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     verification = (oneframe_report or {}).get("verification") or {}
     receipt = {
         "system": ("NAPOLEON VVS — second TikTok channel: a different story every 4 hours at a random minute"
-                   if secondary else "NAPOLEON VVS — endless pulse: one story every 4–5 h as Shorts on TikTok + Facebook Reels + YouTube"),
+                   if secondary else "NAPOLEON VVS — 3x daily US morning, lunch & dinner Shorts on TikTok + Facebook Reels + YouTube"),
         "production_system": PRODUCTION_SYSTEM,
         "production_local_date": row["production_local_date"],
         "content_id": item["content_id"],
