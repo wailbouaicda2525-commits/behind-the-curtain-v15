@@ -1,36 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:operation_chrome_dome",
-  "topic": "Operation Chrome Dome",
+  "event_id": "btc:1968_thule_air_base_b_52_crash",
+  "topic": "1968 Thule Air Base B-52 crash",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Operation_Chrome_Dome"
+    "https://en.wikipedia.org/wiki/1968_Thule_Air_Base_B-52_crash"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-04/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/ChromeDome1964B52Mission.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 2550,
-      "height": 3295
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-04/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Boeing_B-52G_in_flight_061026-F-1234S-021.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 1800,
+      "height": 1191
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-04/scout/images/arch_02.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Chrome_Dome_1961.jpg/1920px-Chrome_Dome_1961.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-04/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Camp_Hunziker.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 640,
+      "height": 431
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-04/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Crested_Ice_Tank_Loading.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 942,
+      "height": 624
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-04/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Mark_28_Thermonuclear_Bomb.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1800,
+      "height": 1197
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-04/scout/images/arch_05.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Submersible_named_Star_III_in_front_of_Scripps_Institution_of_Oceanography.JPG/1920px-Submersible_named_Star_III_in_front_of_Scripps_Institution_of_Oceanography.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1298
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-04/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Operation_Chrome_Dome.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1174,
-      "height": 611
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-04/scout/images/arch_04.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Operation_Chrome_Dome_route.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1475,
-      "height": 923
+      "height": 1280
     }
   ],
   "ai_generated_visuals": false,
@@ -41,13 +47,13 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-andrew",
-    "voice": "en-US-AndrewNeural",
-    "rate": "+5%",
-    "pitch": "-1Hz"
+    "id": "gb-sonia",
+    "voice": "en-GB-SoniaNeural",
+    "rate": "+4%",
+    "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-05",
+    "id": "archive-cut-06",
     "clip_order": [
       0,
       2,
@@ -56,12 +62,13 @@
     ],
     "still_order": [
       0,
-      1,
+      4,
+      3,
       2,
-      3
+      1
     ],
-    "clip_seconds": 6.5,
-    "still_motion": "gentle_left",
+    "clip_seconds": 7.0,
+    "still_motion": "gentle_right",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "curated sourced event/operation/place catalog",
@@ -86,7 +93,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "23fdb4b84d266e031152a6c6d96b0193c63ce6f70dfb670f6256a0c2cc690cd7",
+    "first_frame_pixel_sha256": "840432ddac7569f5e19e388864cfdb1984d5559b98e9c60a28dece641a719ed1",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
