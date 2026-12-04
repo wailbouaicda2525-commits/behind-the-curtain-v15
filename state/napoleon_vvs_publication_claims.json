@@ -198,6 +198,16 @@
         "publisher_never_ran": "run 47323347857: publish step failed in 1s inside validate_plan() before any platform upload call; no receipt and no history row",
         "claim_run_id": "47323347857"
       }
+    },
+    {
+      "slot": "pulse-rolling-20261204-1140Z",
+      "event_id": "btc:project_horizon",
+      "story_title": "What Was the U.S. Army’s 1959 Moon Base Plan?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-04T12:50:04.735870Z",
+      "run_id": "47337616075",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
