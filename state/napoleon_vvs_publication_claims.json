@@ -203,11 +203,18 @@
       "slot": "pulse-rolling-20261204-1140Z",
       "event_id": "btc:project_horizon",
       "story_title": "What Was the U.S. Army’s 1959 Moon Base Plan?",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-04T12:50:04.735870Z",
       "run_id": "47337616075",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b12b745c8db71093f711e52",
+        "facebook_reels": "1869792377366187",
+        "youtube_shorts": "abF1ufX3K-M"
+      },
+      "finalized_at_utc": "2026-12-04T12:57:01.138179Z",
+      "platform_failures": []
     }
   ]
 }

@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:chernobyl_disaster",
-  "topic": "Chernobyl disaster",
+  "event_id": "btc:project_horizon",
+  "topic": "Project Horizon",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Chernobyl_disaster"
+    "https://en.wikipedia.org/wiki/Project_Horizon"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0640Z/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/87/IAEA_02790015_%285613115146%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 1328,
-      "height": 2040
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-1140Z/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Project_Horizon_-_Final_Base.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 1026,
+      "height": 684
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0640Z/scout/images/arch_02.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/20110426-IWHO-22.jpg/1920px-20110426-IWHO-22.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1019
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-1140Z/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Horizon_-_Lunar_Area_of_Interest_with_Most_Promising_Outpost_Locations.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1275,
+      "height": 1005
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0640Z/scout/images/arch_03.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Anti-Atom-Demo_Berlin_Potsdamer_Platz_2011-03-26.jpg/1920px-Anti-Atom-Demo_Berlin_Potsdamer_Platz_2011-03-26.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1440
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-1140Z/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Horizon_LERV.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 606,
+      "height": 1034
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0640Z/scout/images/arch_04.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Checkpoint_ditkatky_chernobyl_zone.JPG/1920px-Checkpoint_ditkatky_chernobyl_zone.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1440
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-1140Z/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Project_Horizon_-_2_man_round_trip_to_lunar_surface.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 980,
+      "height": 793
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0640Z/scout/images/arch_05.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Chernobyl_-_power_plant_-_reactor_4_02.jpg/1920px-Chernobyl_-_power_plant_-_reactor_4_02.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1277
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-1140Z/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Project_Horizon_-_Layout_Basic_12-Man_Outpost.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 974,
+      "height": 672
     }
   ],
   "ai_generated_visuals": false,
@@ -47,28 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-aria",
-    "voice": "en-US-AriaNeural",
-    "rate": "+4%",
+    "id": "gb-maisie",
+    "voice": "en-GB-MaisieNeural",
+    "rate": "+5%",
     "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-13",
+    "id": "archive-cut-20",
     "clip_order": [
       0,
-      1,
+      2,
       3,
-      2
+      1
     ],
     "still_order": [
       0,
-      1,
-      2,
       3,
+      2,
+      1,
       4
     ],
-    "clip_seconds": 7.5,
-    "still_motion": "gentle_left",
+    "clip_seconds": 7.0,
+    "still_motion": "gentle_right",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "curated sourced event/operation/place catalog",
@@ -79,15 +79,36 @@
     "facebook_reels"
   ],
   "opening": "story begins at frame 0 with exact-story moving archival film; no miniature is rendered",
-  "moving_archive_required": true,
+  "moving_archive_required": false,
+  "visual_fallback_used": false,
   "archival_videos": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0640Z/archive_video_try_1/v20_wikimedia_exact_File30JahreTschernobylZe_c01.mp4",
-      "source": "wikimedia_exact",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/30_Jahre_Tschernobyl_%E2%80%93_Zeitzeugen_erinnern_sich.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "source_start_sec": 69.0,
-      "source_duration_sec": 1379.948,
-      "tag": "30 Jahre Tschernobyl – Zeitzeugen erinnern sich.webm [distinct cut 1/2 @ 69.0s]",
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-1140Z/archive_video_try_1/v20_nasa_exact_nasa_ksc011506nhweaver9_c01.mp4",
+      "source": "nasa_exact",
+      "source_url": "https://images-assets.nasa.gov/video/ksc_011506_nh_weaver9/ksc_011506_nh_weaver9~orig.mp4",
+      "source_start_sec": 3.0,
+      "source_duration_sec": 60.0,
+      "tag": "KSC-06-S-00034 [distinct cut 1/2 @ 3.0s]",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-1140Z/archive_video_try_1/v20_nasa_exact_nasa_ksc011506nhweaver9_c02.mp4",
+      "source": "nasa_exact",
+      "source_url": "https://images-assets.nasa.gov/video/ksc_011506_nh_weaver9/ksc_011506_nh_weaver9~orig.mp4",
+      "source_start_sec": 50.5,
+      "source_duration_sec": 60.0,
+      "tag": "KSC-06-S-00034 [distinct cut 2/2 @ 50.5s]",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-1140Z/archive_video_try_1/v20_nasa_exact_nasa_ksc011506nhweaver2_c01.mp4",
+      "source": "nasa_exact",
+      "source_url": "https://images-assets.nasa.gov/video/ksc_011506_nh_weaver2/ksc_011506_nh_weaver2~orig.mp4",
+      "source_start_sec": 3.0,
+      "source_duration_sec": 60.0,
+      "tag": "KSC-06-S-00027 [distinct cut 1/2 @ 3.0s]",
       "is_archival": true,
       "exact_story": true
     }
@@ -100,10 +121,10 @@
     "frames": 2160,
     "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
     "custom_miniature": false,
-    "exact_archival_video_count": 1,
-    "moving_archive_seconds": 8.5,
+    "exact_archival_video_count": 3,
+    "moving_archive_seconds": 25.5,
     "first_frame_mode": "exact-story moving archival film",
-    "first_frame_pixel_sha256": "15c143afa3aa611b7883602383d0f9dae2a1929845ec2ec8cc190bdc5f4e2886",
+    "first_frame_pixel_sha256": "8a483cdb146262a96a75b17b1aa432d896af022f2cb3b19550348ea43f8da089",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
