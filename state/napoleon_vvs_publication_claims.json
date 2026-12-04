@@ -153,11 +153,20 @@
       "slot": "pulse-rolling-20261204-0640Z",
       "event_id": "btc:chernobyl_disaster",
       "story_title": "How Moscow Hid the Chernobyl Meltdown for 36 Hours – What They Covered U",
-      "status": "claimed",
+      "status": "ambiguous",
       "claimed_at_utc": "2026-12-04T06:40:59.376172Z",
       "run_id": "47281929908",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "At least one platform outcome is missing/failed; same story/slot remains blocked pending owner review.",
+      "platform_post_ids": {
+        "tiktok": "6b1260a916836f9ea148937a",
+        "facebook_reels": "2196485934274173",
+        "youtube_shorts": null
+      },
+      "finalized_at_utc": "2026-12-04T06:43:41.354456Z",
+      "platform_failures": [
+        "youtube_shorts=skipped_book_endcard_failed"
+      ]
     }
   ]
 }

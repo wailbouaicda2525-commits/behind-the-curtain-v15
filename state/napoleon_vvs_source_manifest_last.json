@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:apollo_13",
-  "topic": "Apollo 13",
+  "event_id": "btc:chernobyl_disaster",
+  "topic": "Chernobyl disaster",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Apollo_13"
+    "https://en.wikipedia.org/wiki/Chernobyl_disaster"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0201Z/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Apollo_13-insignia.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 3604,
-      "height": 3610
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0640Z/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/87/IAEA_02790015_%285613115146%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 1328,
+      "height": 2040
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0201Z/scout/images/arch_02.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/1970_Mission_Control_Apollo_13.jpg/1920px-1970_Mission_Control_Apollo_13.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0640Z/scout/images/arch_02.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/20110426-IWHO-22.jpg/1920px-20110426-IWHO-22.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1298
+      "height": 1019
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0201Z/scout/images/arch_03.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/ALSEP_Ap13-70-HC-77.jpg/1920px-ALSEP_Ap13-70-HC-77.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 2377
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0201Z/scout/images/arch_04.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/APOLLO_13_LUNAR_PLAQUE_replica.jpg/1920px-APOLLO_13_LUNAR_PLAQUE_replica.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0640Z/scout/images/arch_03.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Anti-Atom-Demo_Berlin_Potsdamer_Platz_2011-03-26.jpg/1920px-Anti-Atom-Demo_Berlin_Potsdamer_Platz_2011-03-26.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
       "height": 1440
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0201Z/scout/images/arch_05.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Apollo13-booster-crater.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 778,
-      "height": 778
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0640Z/scout/images/arch_04.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Checkpoint_ditkatky_chernobyl_zone.JPG/1920px-Checkpoint_ditkatky_chernobyl_zone.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0640Z/scout/images/arch_05.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Chernobyl_-_power_plant_-_reactor_4_02.jpg/1920px-Chernobyl_-_power_plant_-_reactor_4_02.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1277
     }
   ],
   "ai_generated_visuals": false,
@@ -47,28 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-jenny",
-    "voice": "en-US-JennyNeural",
-    "rate": "+5%",
+    "id": "us-aria",
+    "voice": "en-US-AriaNeural",
+    "rate": "+4%",
     "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-08",
+    "id": "archive-cut-13",
     "clip_order": [
       0,
-      2,
       1,
-      3
+      3,
+      2
     ],
     "still_order": [
       0,
-      3,
-      2,
       1,
+      2,
+      3,
       4
     ],
-    "clip_seconds": 8.0,
-    "still_motion": "slow_pull",
+    "clip_seconds": 7.5,
+    "still_motion": "gentle_left",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "curated sourced event/operation/place catalog",
@@ -82,22 +82,12 @@
   "moving_archive_required": true,
   "archival_videos": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0201Z/archive_video_try_3/v20_wikimedia_exact_FileApollo13HoustonWeveG_c01.mp4",
+      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0640Z/archive_video_try_1/v20_wikimedia_exact_File30JahreTschernobylZe_c01.mp4",
       "source": "wikimedia_exact",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Apollo_13_Houston%2C_We%27ve_Got_a_Problem.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "source_start_sec": 85.04,
-      "source_duration_sec": 1700.800800800801,
-      "tag": "Apollo 13 Houston, We've Got a Problem.ogv [distinct cut 1/2 @ 85.0s]",
-      "is_archival": true,
-      "exact_story": true
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-rolling-20261204-0201Z/archive_video_try_3/v20_wikimedia_exact_FileNASAApollo13ViewsOfM_c02.mp4",
-      "source": "wikimedia_exact",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/13/NASA-Apollo13-ViewsOfMoon-20200224.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "source_start_sec": 126.92,
-      "source_duration_sec": 144.227,
-      "tag": "NASA-Apollo13-ViewsOfMoon-20200224.webm [distinct cut 2/2 @ 126.9s]",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/30_Jahre_Tschernobyl_%E2%80%93_Zeitzeugen_erinnern_sich.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 69.0,
+      "source_duration_sec": 1379.948,
+      "tag": "30 Jahre Tschernobyl – Zeitzeugen erinnern sich.webm [distinct cut 1/2 @ 69.0s]",
       "is_archival": true,
       "exact_story": true
     }
@@ -110,10 +100,10 @@
     "frames": 2160,
     "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
     "custom_miniature": false,
-    "exact_archival_video_count": 2,
-    "moving_archive_seconds": 17.0,
+    "exact_archival_video_count": 1,
+    "moving_archive_seconds": 8.5,
     "first_frame_mode": "exact-story moving archival film",
-    "first_frame_pixel_sha256": "07bc00bbc256afb802e5aadcbd99f5dc122f0e5fddfd4ff07c7b88bfc7c2e997",
+    "first_frame_pixel_sha256": "15c143afa3aa611b7883602383d0f9dae2a1929845ec2ec8cc190bdc5f4e2886",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
