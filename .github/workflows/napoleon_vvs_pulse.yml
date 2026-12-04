@@ -148,17 +148,34 @@ jobs:
           # append instead of a rewrite of lines the other run already committed.
           git config user.name 'NAPOLEON VVS Pulse Bot'
           git config user.email 'bot@behindthecurtain.local'
+          # Move the checkout onto origin's tip FIRST. Rebase before creating any
+          # commit: committing the merge and then rebasing replays that commit as a
+          # diff, which conflicts with the very rows it already contains (the
+          # 2026-12-04 02:01 failure on state/napoleon_vvs_history.json).
+          if ! git -c rebase.autoStash=true pull --rebase origin main; then
+            git rebase --abort || true
+            git fetch -q origin main
+            if ! git merge -m 'chore(napoleon-vvs): sync concurrent pulse state [skip ci]' origin/main; then
+              python3 pulse_state_merge.py --ref MERGE_HEAD \
+                --claims state/napoleon_vvs_publication_claims.json \
+                --history state/napoleon_vvs_history.json
+              git add state/napoleon_vvs_publication_claims.json state/napoleon_vvs_history.json
+              git commit -m 'chore(napoleon-vvs): sync concurrent pulse state [skip ci]'
+            fi
+          fi
+          # Belt and braces: if the checkout still trails origin (an autoStash stash
+          # popped over newer rows), union the files again now that no commit exists.
           git fetch -q origin main
-          python3 pulse_state_merge.py --ref FETCH_HEAD \
-            --claims state/napoleon_vvs_publication_claims.json \
-            --history state/napoleon_vvs_history.json
-          git add state/napoleon_vvs_publication_claims.json state/napoleon_vvs_history.json
-          if git diff --cached --quiet; then
-            echo '::notice title=PULSE STATE ALREADY CURRENT::No concurrent publish changed the lock.'
-          else
-            git commit -m 'chore(napoleon-vvs): sync concurrent pulse state [skip ci]'
+          stale="$(git rev-list --count HEAD..FETCH_HEAD)"
+          if [[ "${stale}" != '0' ]]; then
+            python3 pulse_state_merge.py --ref FETCH_HEAD \
+              --claims state/napoleon_vvs_publication_claims.json \
+              --history state/napoleon_vvs_history.json
+            git add state/napoleon_vvs_publication_claims.json state/napoleon_vvs_history.json
+            if ! git diff --cached --quiet; then
+              git commit -m 'chore(napoleon-vvs): sync concurrent pulse state [skip ci]'
+            fi
             git -c rebase.autoStash=true pull --rebase origin main
-            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
       - name: Durably claim this slot/story before any platform upload

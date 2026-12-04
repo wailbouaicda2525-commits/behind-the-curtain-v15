@@ -455,3 +455,36 @@ def test_the_watchdog_alerts_on_a_stale_lock():
     healthy = watchdog.inspect(history, now, claims=[])
     assert healthy["stale_lock_count"] == 0
     assert "stale" not in healthy["alert_reason"].lower()
+
+
+# --- Policy skips must not deadlock (btc:apollo_13, 2026-12-04) --------------------
+
+@pytest.mark.parametrize("youtube_status", ["skipped_peak_quota_reserve", "skipped_daily_quota_cap"])
+def test_a_deliberate_youtube_quota_skip_completes_the_claim(tmp_path, youtube_status):
+    """The YouTube cap is the owner's own policy, not an incident: never lock on it."""
+    state = tmp_path / "claims.json"
+    slot = "pulse-20261204-0201"
+    claim_slot(slot, make_plan(tmp_path / "plan.json", event_id="btc:apollo_13"), "1", state_path=state)
+    receipt = make_receipt(tmp_path / "r.json", slot=slot, event_id="btc:apollo_13", youtube=youtube_status)
+
+    result = finalize_claim(slot, receipt, state)
+
+    assert result["status"] == "completed"
+    assert result["platform_failures"] == []
+    assert result["platform_policy_skips"] == [f"youtube_shorts={youtube_status}"]
+    row = json.loads(state.read_text())["claims"][0]
+    assert row["platform_policy_skips"] == [f"youtube_shorts={youtube_status}"]
+    # The story/slot can never be published twice, but it is not stuck either.
+    with pytest.raises(RuntimeError, match="Duplicate publish blocked"):
+        claim_slot(slot, make_plan(tmp_path / "p2.json", event_id="btc:apollo_13"), "2", state_path=state)
+
+
+def test_a_real_youtube_failure_still_locks_the_claim(tmp_path):
+    """Only an explicit policy skip is forgiven; anything else stays fail-closed."""
+    state = tmp_path / "claims.json"
+    slot = "pulse-20261204-0201"
+    claim_slot(slot, make_plan(tmp_path / "plan.json"), "1", state_path=state)
+    receipt = make_receipt(tmp_path / "r.json", slot=slot, youtube="skipped_book_endcard_failed")
+    result = finalize_claim(slot, receipt, state)
+    assert result["status"] == "ambiguous"
+    assert result["platform_failures"] == ["youtube_shorts=skipped_book_endcard_failed"]

@@ -29,6 +29,12 @@ SUCCESS = {
     "facebook_reels": ("facebook_status", {"published"}),
     "youtube_shorts": ("youtube_status", {"published"}),
 }
+# A deliberate skip is the owner's own policy saying "this platform gets no copy":
+# the YouTube quota cap and the peak reserve are configured limits, not incidents.
+# Treating them as failures deadlocked every 3-4 hours (btc:apollo_13, 2026-12-04).
+DELIBERATE_SKIPS = {
+    "youtube_shorts": {"skipped_daily_quota_cap", "skipped_peak_quota_reserve"},
+}
 
 
 def _now() -> str:
@@ -208,14 +214,20 @@ def finalize_claim(slot: str, receipt_path: Path, state_path: Path = DEFAULT_STA
         # cannot define what was requested on a partial failure. Use the routed mode.
         platforms = ["tiktok", "facebook_reels", "youtube_shorts"]
     failures = []
+    skipped_by_policy: list[str] = []
     for platform in platforms:
         if platform not in SUCCESS:
             failures.append(f"{platform}=unknown_platform")
             continue
         field, allowed = SUCCESS[platform]
         status = str(receipt.get(field) or "missing").lower()
-        if status not in allowed:
-            failures.append(f"{platform}={status}")
+        if status in allowed:
+            continue
+        if status in DELIBERATE_SKIPS.get(platform, set()):
+            # Policy skip: record it as a decision, never as an unresolved failure.
+            skipped_by_policy.append(f"{platform}={status}")
+            continue
+        failures.append(f"{platform}={status}")
     youtube_receipt = receipt.get("youtube_short")
     if not isinstance(youtube_receipt, dict):
         youtube_receipt = {}
@@ -228,6 +240,8 @@ def finalize_claim(slot: str, receipt_path: Path, state_path: Path = DEFAULT_STA
     claim["finalized_at_utc"] = _now()
     claim["status"] = "completed" if platforms and not failures else "ambiguous"
     claim["platform_failures"] = failures
+    if skipped_by_policy:
+        claim["platform_policy_skips"] = skipped_by_policy
     claim["resolution_note"] = (
         "All requested platform receipts match; same story/slot cannot be claimed again."
         if claim["status"] == "completed" else
@@ -235,6 +249,7 @@ def finalize_claim(slot: str, receipt_path: Path, state_path: Path = DEFAULT_STA
     )
     _write(state_path, data)
     return {"updated": True, "status": claim["status"], "platform_failures": failures,
+            "platform_policy_skips": skipped_by_policy,
             "slot": slot, "event_id": claim.get("event_id")}
 
 
