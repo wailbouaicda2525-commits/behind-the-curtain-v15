@@ -122,11 +122,11 @@
       "slot": "pulse-rolling-20261204-0201Z",
       "event_id": "btc:apollo_13",
       "story_title": "Houston, We've Had a Problem: How Duct Tape Saved Apollo 13’s Crew",
-      "status": "ambiguous",
+      "status": "completed",
       "claimed_at_utc": "2026-12-04T02:01:57.265541Z",
       "run_id": "47246196454",
       "run_attempt": "1",
-      "resolution_note": "At least one platform outcome is missing/failed; same story/slot remains blocked pending owner review.",
+      "resolution_note": "TikTok (6b121f9387adb08dd0b55652) and Facebook Reels (1649681723558402) both accepted and are live. YouTube was deliberately skipped by the owner's quota policy (peak reserve), not by a failure; the claim is completed after the DELIBERATE_SKIPS fix so a policy skip can no longer deadlock a story.",
       "platform_post_ids": {
         "tiktok": "6b121f9387adb08dd0b55652",
         "facebook_reels": "1649681723558402",
@@ -135,7 +135,19 @@
       "finalized_at_utc": "2026-12-04T02:06:02.581817Z",
       "platform_failures": [
         "youtube_shorts=skipped_peak_quota_reserve"
-      ]
+      ],
+      "resolved_at_utc": "2026-12-04T03:20:49.307905Z",
+      "resolved_by": "owner",
+      "resolution_evidence": {
+        "live_platforms_with_post_ids": {
+          "tiktok": "6b121f9387adb08dd0b55652",
+          "facebook_reels": "1649681723558402"
+        },
+        "platform_failures_at_finalize": [
+          "youtube_shorts=skipped_peak_quota_reserve"
+        ],
+        "story_title": "Houston, We've Had a Problem: How Duct Tape Saved Apollo 13’s Crew"
+      }
     }
   ]
 }

@@ -184,3 +184,48 @@ def test_refuses_to_guess_when_no_good_copy_exists_at_all(tmp_path, monkeypatch,
 
     assert run_merge_tool(repo, monkeypatch, ref="HEAD") == 1
     assert "PULSE STATE UNREADABLE" in capsys.readouterr().out
+
+
+def test_moving_onto_origin_before_merging_keeps_both_runs_intact(tmp_path, monkeypatch):
+    """Run 47248313237 (2026-12-04 02:01) failed in the sync step.
+
+    That step merged origin into the checkout, committed, and only then rebased —
+    replaying its own commit as a diff over rows it already contained, which
+    conflicted on state/napoleon_vvs_history.json and skipped the whole pulse.
+    """
+    base_claims = [claim("pulse-a", "btc:a", "completed")]
+    base_history = [{"id": "btc:a", "accepted_at_utc": "2026-12-03T10:00:00Z"}]
+    bare, seed = setup_remote_and_worktree(tmp_path, base_claims, base_history)
+    repo = dispatch_checkout(bare, tmp_path)
+
+    overlapping_run(seed, base_claims + [claim("pulse-other", "btc:other", "ambiguous")],
+                    base_history + [{"id": "btc:other", "accepted_at_utc": "2026-12-04T02:00:00Z"}])
+
+    # The fix: move onto origin's tip before creating any commit.
+    first = git(repo, "-c", "rebase.autoStash=true", "pull", "--rebase", "origin", "main")
+    assert first.returncode == 0, first.stderr
+    git(repo, "fetch", "-q", "origin", "main")
+    assert git(repo, "rev-list", "--count", "HEAD..FETCH_HEAD").stdout.strip() == "0"
+
+    # The claim is then a pure append on top of the newest file.
+    claims_now = json.loads((repo / CLAIMS).read_text())["claims"]
+    claims_now.append(claim("pulse-c", "btc:c", "claimed"))
+    write_state(repo, claims_now, json.loads((repo / HISTORY).read_text()))
+    commit(repo, "chore(napoleon-vvs): claim pulse slot [skip ci]")
+    assert git(repo, "-c", "rebase.autoStash=true", "pull", "--rebase", "origin", "main").returncode == 0
+
+    history = json.loads((repo / HISTORY).read_text())
+    claims = json.loads((repo / CLAIMS).read_text())["claims"]
+    assert {row["id"] for row in history} == {"btc:a", "btc:other"}
+    assert {row["slot"] for row in claims} == {"pulse-a", "pulse-other", "pulse-c"}
+    assert "<<<<<<<" not in (repo / HISTORY).read_text()
+
+
+def test_the_sync_step_rebases_before_it_commits():
+    """Guard the ordering itself: committing first is what broke 2026-12-04."""
+    workflow = (ROOT / ".github/workflows/napoleon_vvs_pulse.yml").read_text(encoding="utf-8")
+    step = workflow[workflow.index("Sync the durable lock with origin before claiming"):
+                    workflow.index("Durably claim this slot/story")]
+    rebase_at = step.index("pull --rebase origin main")
+    assert step.index("python3 pulse_state_merge.py --ref MERGE_HEAD") > rebase_at
+    assert step.index("git commit -m") > rebase_at, "never commit then rebase: it replays the diff"
