@@ -601,7 +601,7 @@ def main() -> int:
     archival_videos: list[dict] = []
     if story_mode:
         rejected_no_video = set()
-        max_attempts = 1 if args.topic else 8
+        max_attempts = 1
         event = None
         fallback_candidate = None
         fallback_subject = ""
