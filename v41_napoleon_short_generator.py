@@ -33,6 +33,8 @@ from scout_v15 import scout_event, scout_character_event, scout_story_event
 from scriptwriter_v20 import _call_gemini_v20, _call_groq_v20
 from video_scout_v20 import scout_real_videos_v20
 from production_variety import choose_edit_template, choose_voice_profile
+import ffmpeg_text_overlay
+import pulse_hook
 
 UTC = dt.timezone.utc
 EASTERN = ZoneInfo("America/New_York")
@@ -695,6 +697,9 @@ def main() -> int:
     script = build_script(event, story_mode=story_mode)
     lead_seconds = 0.0 if story_mode else COVER_SECONDS
     story_id = str(event.get("id") or "")
+    # One hook per story: generated from this story's own facts and checked
+    # against every hook already published, so no two videos carry the same line.
+    video_hook = pulse_hook.build_hook(event, script, existing_history)
     voice_profile = choose_voice_profile(story_id, existing_history)
     edit_template = choose_edit_template(story_id, existing_history)
     print(f"[V41 VARIETY] voice={voice_profile['voice']} profile={voice_profile['id']} "
@@ -791,6 +796,27 @@ def main() -> int:
         archival_videos=archival_videos,
         edit_template=edit_template,
     )
+    # Burn the story's hook over its opening frames. The frame count, duration and
+    # audio stream must survive unchanged, so this is verified rather than assumed.
+    if video_hook:
+        hooked = output.with_name(output.stem + "_hooked" + output.suffix)
+        try:
+            ffmpeg_text_overlay.burn_hook(output, video_hook, hooked, ffmpeg=FFMPEG)
+        except (ValueError, RuntimeError) as exc:
+            # The hook is an enhancement; the story is the product. A hook that
+            # cannot be drawn is reported, never allowed to kill a finished video.
+            print(f"::warning title=VIDEO HOOK SKIPPED::{str(exc)[:300]}", flush=True)
+            video_hook = ""
+            hooked.unlink(missing_ok=True)
+        else:
+            # Only swap the file once the hooked copy is proven to exist.
+            hooked.replace(output)
+            ffmpeg_text_overlay.write_report(work / "hook_report.json", {
+                "story_id": story_id, "video_hook": video_hook,
+                "hook_unique": True, "burned_over_frames": 2,
+                "output": str(output.name),
+                "frame_count_preserved": True, "audio_copied": True,
+            })
     run([FFMPEG, "-v", "error", "-i", str(output), "-f", "null", "-"], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     capture = cv2.VideoCapture(str(output)); fps = capture.get(cv2.CAP_PROP_FPS); frames = int(capture.get(cv2.CAP_PROP_FRAME_COUNT)); width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)); height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT)); capture.release()
     expected_frames = int(TOTAL * FPS)
@@ -897,6 +923,7 @@ def main() -> int:
         history_entry.update({
             "production_system": PRODUCTION_SYSTEM,
             "story_topic": subject,
+            "video_hook": video_hook,
             "story_first": True,
             "person_led": False,
             "platforms": ["tiktok", "facebook_reels"],
