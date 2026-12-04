@@ -50,9 +50,11 @@ def inspect(history: list[dict], now: dt.datetime | None = None, latest_run: dic
         if status not in SUCCESS[platform]:
             platform_failures.append(f"{platform}={status}")
 
+    if isinstance(latest_run, list):
+        latest_run = latest_run[0] if latest_run else None
     failed_run = False
     run_summary = ""
-    if latest_run:
+    if isinstance(latest_run, dict) and latest_run:
         run_status = str(latest_run.get("status") or "")
         conclusion = str(latest_run.get("conclusion") or "")
         # Do not report a transient in-progress run; alert when the newest completed pulse failed.
@@ -60,10 +62,14 @@ def inspect(history: list[dict], now: dt.datetime | None = None, latest_run: dic
         run_summary = f"run {latest_run.get('databaseId','?')} {run_status}/{conclusion} {latest_run.get('url','')}".strip()
 
     stale = stale_claims(claims or [], now)
+    ambiguous = [row for row in (claims or []) if isinstance(row, dict) and row.get("status") == "ambiguous"]
     reasons = []
     if stale:
         reasons.append("stale publication lock(s) awaiting owner review: " +
                        ", ".join(f"{row.get('event_id')} ({row['age_hours']}h)" for row in stale))
+    if ambiguous:
+        reasons.append("ambiguous publication claim(s) awaiting owner review: " +
+                       ", ".join(str(row.get("event_id") or row.get("slot")) for row in ambiguous))
     if overdue:
         reasons.append("publication overdue")
     if platform_failures:
@@ -81,6 +87,8 @@ def inspect(history: list[dict], now: dt.datetime | None = None, latest_run: dic
         "alert_reason": "; ".join(reasons),
         "stale_lock_count": len(stale),
         "stale_locks": ", ".join(str(row.get("event_id")) for row in stale),
+        "ambiguous_lock_count": len(ambiguous),
+        "ambiguous_locks": ", ".join(str(row.get("event_id") or row.get("slot")) for row in ambiguous),
         "last_publish_utc": last.isoformat().replace("+00:00", "Z") if last else "",
         "last_story_id": last_id,
         "interval_minutes": interval,

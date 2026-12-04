@@ -421,16 +421,27 @@ def bake_oneframe_cover(video_in: Path | str, cover_path: Path | str, video_out:
     frames = max(1, int(frames))
     video_out = Path(video_out)
     video_out.parent.mkdir(parents=True, exist_ok=True)
-    _run([
+    graph = (
+        f"[0:v]setsar=1[base];[1:v]setsar=1[cov];"
+        f"[base][cov]overlay=0:0:enable='lt(n,{frames})':format=yuv420,setsar=1[v]"
+    )
+    base = [
         ffmpeg_exe(), "-y", "-v", "error",
         "-i", str(video_in), "-i", str(cover_path),
-        "-filter_complex", f"[0:v][1:v]overlay=0:0:enable='lt(n,{frames})':format=yuv420[v]",
+        "-filter_complex", graph,
         "-map", "[v]", "-map", "0:a?", "-c:a", "copy",
         "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.1", "-preset", "medium",
-        "-crf", str(crf), "-pix_fmt", "yuv420p", "-fps_mode", "passthrough",
+        "-crf", str(crf), "-pix_fmt", "yuv420p",
         "-movflags", "+faststart", "-map_metadata", "-1", "-fflags", "+bitexact",
-        str(video_out),
-    ])
+    ]
+    try:
+        _run([*base, "-fps_mode", "passthrough", str(video_out)])
+    except RuntimeError as exc:
+        if "fps_mode" not in str(exc):
+            raise
+        print(f"::warning title=FFMPEG WITHOUT FPS_MODE::{str(exc)[:200]} — retrying without frame-rate passthrough.",
+              flush=True)
+        _run([*base, str(video_out)])
 
 
 def verify_oneframe(video_in: Path | str, video_out: Path | str, cover_path: Path | str,
@@ -500,7 +511,7 @@ def proof_sheet(video_out: Path | str, out_path: Path | str, frames: int = ONEFR
     sheet.paste(b, (w + 24, 48))
     draw = ImageDraw.Draw(sheet)
     font = ImageFont.truetype(str(MICRO_FONT_PATH), 18)
-    draw.text((12, 14), f"FRAME 0 · 0.000 s · THE COVER (thumbnailOffset 0)", font=font, fill=INK)
+    draw.text((12, 14), "FRAME 0 · 0.000 s · THE COVER (thumbnailOffset 0)", font=font, fill=INK)
     draw.text((w + 24, 14), f"FRAME {frames} · {frames / FPS:.3f} s · LIVE STORY + SOUND", font=font, fill=INK)
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)

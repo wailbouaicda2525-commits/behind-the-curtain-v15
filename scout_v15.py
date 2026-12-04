@@ -1049,13 +1049,13 @@ def scout_event(mode="daily_archive", month=None, day=None, topic_override=None,
 
         img_urls = []
         seen_keys = set()
-        def _add_url(u):
+        def _add_url(u, _seen=seen_keys, _urls=img_urls):
             if not u or u.lower().endswith((".svg", ".gif")):
                 return
             base = re.sub(r"^\d+px-", "", u.split("?")[0].split("/")[-1].lower())
-            if base not in seen_keys:
-                seen_keys.add(base)
-                img_urls.append(u)
+            if base not in _seen:
+                _seen.add(base)
+                _urls.append(u)
 
         for p in pages:
             src = (p.get("originalimage") or {}).get("source") or (p.get("thumbnail") or {}).get("source")

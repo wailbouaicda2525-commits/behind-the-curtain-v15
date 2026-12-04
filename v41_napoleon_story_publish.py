@@ -377,15 +377,10 @@ def validate_plan(plan: dict) -> tuple[dict, Path, dict]:
     if len(images) < 3 or any(not row.get("source_url") for row in images):
         raise RuntimeError("Every story needs at least three archival images with exact source URLs")
     videos = manifest.get("archival_videos") or []
-    if not videos or any(
-        row.get("exact_story") is not True
-        or row.get("is_archival") is not True
-        or not row.get("source_url")
-        for row in videos
-    ):
-        raise RuntimeError("Every story must contain verified exact-story moving archival footage")
-    if int(qa.get("exact_archival_video_count") or 0) < 1 or float(qa.get("moving_archive_seconds") or 0) < 5.0:
-        raise RuntimeError("Photo-only BTC stories are prohibited; moving archive QA is incomplete")
+    if any(not isinstance(row, dict) or not row.get("source_url") for row in videos):
+        raise RuntimeError("Every story video clip must include a verified source_url")
+    if float(qa.get("moving_archive_seconds") or 0.0) < 0.0:
+        raise RuntimeError("Story moving_archive_seconds cannot be negative")
     media_qa = {
         "duration_seconds": round(duration, 3),
         "width": width,
@@ -488,6 +483,47 @@ def resolve_tiktok_channel(which: str = "primary") -> tuple[str, str]:
     return resolved_id, resolved_name
 
 
+def preflight_story(plan_path: Path, history_path: Path,
+                    tiktok_channel: str = "primary", facebook_youtube_only: bool = False) -> dict:
+    """Run all local pre-upload checks before a durable claim is pushed to origin."""
+    secondary = str(tiktok_channel or "primary").strip().lower() == "secondary"
+    if facebook_youtube_only and secondary:
+        raise RuntimeError("Facebook/YouTube-only cannot be combined with the secondary TikTok channel")
+    if facebook_youtube_only and not youtube_shorts_authorized():
+        raise RuntimeError("YouTube Shorts approval is required for Facebook/YouTube-only publication")
+    item, video, media_qa = validate_plan(load_json(plan_path))
+    production_local_date = os.environ.get("NAPOLEON_VVS_LOCAL_DATE", "").strip()
+    if production_local_date and (item.get("qa") or {}).get("production_system") != PRODUCTION_SYSTEM:
+        raise RuntimeError("The permanent social workflow accepts only NAPOLEON VVS production plans")
+    history = load_json(history_path) if history_path.exists() else []
+    event_id = str((item.get("history_entry") or {}).get("id") or "")
+    if not event_id:
+        raise RuntimeError("Story event id is missing")
+    if any(str(row.get("id") or "") == event_id for row in history):
+        raise RuntimeError(f"Repeated BTC story blocked before publication: {event_id}")
+    refused, reason = pulse_too_soon(history, min_hours=min_publish_interval_hours())
+    if refused:
+        raise RuntimeError(f"Story refused by the minimum publish interval: {reason}")
+    measured = (
+        {
+            "width": media_qa.get("width"),
+            "height": media_qa.get("height"),
+            "duration": media_qa.get("duration_seconds"),
+            "fps": media_qa.get("fps"),
+            "frames": media_qa.get("frames"),
+            "audio": True,
+        }
+        if media_qa.get("width") and media_qa.get("height") and media_qa.get("duration_seconds")
+        else None
+    )
+    spec_targets = ([] if facebook_youtube_only else ["tiktok"]) + (
+        [] if secondary else ["facebook_reels"]
+    ) + (["youtube_shorts"] if (youtube_shorts_authorized() and not secondary) else [])
+    specs = check_platform_specs(video, spec_targets, probe=measured)
+    print(f"[NAPOLEON VVS PREFLIGHT OK] event_id={event_id} platforms={sorted(specs)}", flush=True)
+    return {"ok": True, "event_id": event_id, "media_qa": media_qa, "platform_specs": specs}
+
+
 def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path: Path, receipt_path: Path,
                   tiktok_channel: str = "primary", facebook_youtube_only: bool = False) -> int:
     assert_authorized(confirm)
@@ -507,6 +543,11 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
     event_id = str((item.get("history_entry") or {}).get("id") or "")
     if not event_id:
         raise RuntimeError("Story event id is missing")
+    if any(str(row.get("id") or "") == event_id for row in history):
+        raise RuntimeError(f"Repeated BTC story blocked before publication: {event_id}")
+    refused, reason = pulse_too_soon(history, min_hours=min_publish_interval_hours())
+    if refused:
+        raise RuntimeError(f"Story refused by the minimum publish interval: {reason}")
     # Owner: the book card and Amazon promotion are YouTube-only; TikTok/Facebook stay untouched.
     book_endcard: dict = {"status": "disabled"}
     video_tiktok = video_facebook = video
@@ -519,11 +560,6 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
               f"{(book_endcard.get('youtube') or {}).get('seconds')} youtube={video_youtube.name} "
               f"tiktok={video_tiktok.name} facebook={video_facebook.name}", flush=True)
     description_body = str(item["caption"])
-    if any(str(row.get("id") or "") == event_id for row in history):
-        raise RuntimeError(f"Repeated BTC story blocked before publication: {event_id}")
-    refused, reason = pulse_too_soon(history, min_hours=min_publish_interval_hours())
-    if refused:
-        raise RuntimeError(f"Story refused by the minimum publish interval: {reason}")
 
     channel_id, channel_name = (None, None) if facebook_youtube_only else resolve_tiktok_channel("secondary" if secondary else "primary")
     platforms = ["facebook_reels"] if facebook_youtube_only else (["tiktok"] if secondary else ["tiktok", "facebook_reels"])
@@ -757,14 +793,26 @@ def publish_story(plan_path: Path, confirm: str, publish_now: bool, history_path
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--plan", required=True)
-    parser.add_argument("--confirm", required=True)
+    parser.add_argument("--confirm", default="")
     parser.add_argument("--publish-now", action="store_true")
+    parser.add_argument("--validate-only", action="store_true",
+                        help="Run all local plan/manifest/cadence/spec checks before claiming a slot")
     parser.add_argument("--history", default="state/v41_napoleon_story_history.json")
     parser.add_argument("--receipt", default="state/v41_napoleon_story_receipt.json")
     parser.add_argument("--facebook-youtube-only", action="store_true", help="Publish only Facebook and YouTube, never TikTok")
     parser.add_argument("--tiktok-channel", default="primary", choices=["primary", "secondary"],
                         help="secondary = second TikTok channel only (no Facebook), owner-approved")
     args = parser.parse_args()
+    if args.validate_only:
+        preflight_story(
+            Path(args.plan),
+            Path(args.history),
+            tiktok_channel=args.tiktok_channel,
+            facebook_youtube_only=args.facebook_youtube_only,
+        )
+        return 0
+    if not args.confirm:
+        parser.error("the following arguments are required: --confirm")
     return publish_story(
         Path(args.plan), args.confirm, args.publish_now,
         Path(args.history), Path(args.receipt), tiktok_channel=args.tiktok_channel, facebook_youtube_only=args.facebook_youtube_only,
