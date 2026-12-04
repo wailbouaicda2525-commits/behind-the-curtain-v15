@@ -167,6 +167,16 @@
       "platform_failures": [
         "youtube_shorts=skipped_book_endcard_failed"
       ]
+    },
+    {
+      "slot": "pulse-now-20261204-1214",
+      "event_id": "btc:operation_fortitude",
+      "story_title": "How a Phantom Army Led by Patton Fooled the Nazis and Saved D‑Day",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-04T11:16:17.827710Z",
+      "run_id": "47323347857",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
