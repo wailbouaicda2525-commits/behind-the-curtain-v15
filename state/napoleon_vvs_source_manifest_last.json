@@ -1,30 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:bat_bomb",
-  "topic": "Bat bomb",
+  "event_id": "btc:operation_chastise",
+  "topic": "Operation Chastise",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Bat_bomb"
+    "https://en.wikipedia.org/wiki/Operation_Chastise"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-now-20261205-1156/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Bat_Bomb_Canister.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 1081,
-      "height": 426
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-05/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Mohne_Dam_Breached.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 1151,
+      "height": 1173
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-now-20261205-1156/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Carlsbad_AAF_Fire_after_Bat_Bomb_Accident.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 791,
-      "height": 1122
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-05/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/617SquadronMemorial.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 640,
+      "height": 427
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-now-20261205-1156/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Trinity_-_Explosion_15s.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 800,
-      "height": 635
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-05/scout/images/arch_03.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Bouncing_bomb_training_-_IWM_FLM_2343.jpg/1920px-Bouncing_bomb_training_-_IWM_FLM_2343.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1700
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-05/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Bundesarchiv_Bild_101I-637-4192-20%2C_Zerst%C3%B6rte_M%C3%B6hnetalsperre.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 788,
+      "height": 501
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-05/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Bundesarchiv_Bild_183-C0212-0043-012%2C_Edertalsperre%2C_Zerst%C3%B6rung.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 794,
+      "height": 592
     }
   ],
   "ai_generated_visuals": false,
@@ -35,26 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "ca-liam",
-    "voice": "en-CA-LiamNeural",
-    "rate": "+5%",
+    "id": "au-william",
+    "voice": "en-AU-WilliamNeural",
+    "rate": "+4%",
     "pitch": "-1Hz"
   },
   "edit_template": {
-    "id": "archive-cut-09",
+    "id": "archive-cut-19",
     "clip_order": [
       0,
+      2,
       3,
-      1,
-      2
+      1
     ],
     "still_order": [
       0,
+      2,
+      4,
       1,
-      2
+      3
     ],
-    "clip_seconds": 7.0,
-    "still_motion": "slow_push",
+    "clip_seconds": 6.5,
+    "still_motion": "gentle_left",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "curated sourced event/operation/place catalog",
@@ -79,7 +93,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "5a5f098d345d6c731d85e8d192bc223cce19faa1e53bbc12cf352ac588a29ab7",
+    "first_frame_pixel_sha256": "fef7e227415c85934959410b5fa89a5416cc9f5039d1c213bdd7814d8a4696fe",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
