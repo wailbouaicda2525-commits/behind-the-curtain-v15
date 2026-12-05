@@ -266,6 +266,16 @@
       },
       "finalized_at_utc": "2026-12-05T11:07:20.244777Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-05",
+      "event_id": "btc:operation_chastise",
+      "story_title": "How the Bouncing Bomb Cracked Germany’s Ruhr Dams – What Happened Next?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-05T17:30:07.124414Z",
+      "run_id": "47546784729",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
