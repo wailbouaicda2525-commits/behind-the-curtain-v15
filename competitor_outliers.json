@@ -1,35 +1,26 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-04T06:31:19Z",
+  "updated_utc": "2026-12-05T06:31:20Z",
   "outliers": [
-    {
-      "channel": "The Infographics Show",
-      "video_id": "mYfm059EHHU",
-      "title": "Boeing and Airbus Are Facing a Windowless Challenger",
-      "views": 905054,
-      "median": 230801,
-      "multiplier": 3.92
-    },
     {
       "channel": "The Infographics Show",
       "video_id": "IaXKgPdoZwQ",
       "title": "People are reporting Ozempic babies now...",
-      "views": 897286,
-      "median": 230801,
-      "multiplier": 3.89
+      "views": 901939,
+      "median": 217992,
+      "multiplier": 4.14
     },
     {
       "channel": "The Infographics Show",
       "video_id": "DGPt7QEc0lc",
       "title": "Real Reason War in Ukraine is Still Not Over",
-      "views": 576290,
-      "median": 230801,
-      "multiplier": 2.5
+      "views": 626350,
+      "median": 217992,
+      "multiplier": 2.87
     }
   ],
   "top_outlier_patterns": [
-    "(3.92x) Boeing and Airbus Are Facing a Windowless Challenger",
-    "(3.89x) People are reporting Ozempic babies now...",
-    "(2.5x) Real Reason War in Ukraine is Still Not Over"
+    "(4.14x) People are reporting Ozempic babies now...",
+    "(2.87x) Real Reason War in Ukraine is Still Not Over"
   ]
 }
