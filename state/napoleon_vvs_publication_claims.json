@@ -288,11 +288,18 @@
       "slot": "pulse-peak-dinner-2026-12-05",
       "event_id": "btc:operation_vengeance",
       "story_title": "How Cracked Japanese Codes Led to the Secret 1943 Ambush of Admiral Yama",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-05T23:30:06.696986Z",
       "run_id": "47581447066",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b149ece1c202fc1dc344d05",
+        "facebook_reels": "1823595162266128",
+        "youtube_shorts": "286YdmMLPtI"
+      },
+      "finalized_at_utc": "2026-12-05T23:36:42.226508Z",
+      "platform_failures": []
     }
   ]
 }
