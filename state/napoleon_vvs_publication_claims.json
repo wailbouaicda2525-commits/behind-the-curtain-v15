@@ -249,6 +249,16 @@
       },
       "finalized_at_utc": "2026-12-04T23:36:39.540920Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-now-20261205-1156",
+      "event_id": "btc:bat_bomb",
+      "story_title": "How a Bat‑Bomb Test Ignited Its Own Secret Base in New Mexico",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-05T10:58:35.311774Z",
+      "run_id": "47511885759",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
