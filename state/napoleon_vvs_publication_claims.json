@@ -300,6 +300,16 @@
       },
       "finalized_at_utc": "2026-12-05T23:36:42.226508Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-06",
+      "event_id": "btc:cambridge_five",
+      "story_title": "How Five Cambridge Graduates Became the KGB’s Most Dangerous Double Agen",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-06T13:00:07.531644Z",
+      "run_id": "47651083371",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
