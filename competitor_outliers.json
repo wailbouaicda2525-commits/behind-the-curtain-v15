@@ -1,26 +1,35 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-05T06:31:20Z",
+  "updated_utc": "2026-12-06T06:31:16Z",
   "outliers": [
     {
       "channel": "The Infographics Show",
       "video_id": "IaXKgPdoZwQ",
       "title": "People are reporting Ozempic babies now...",
-      "views": 901939,
-      "median": 217992,
-      "multiplier": 4.14
+      "views": 904931,
+      "median": 237839,
+      "multiplier": 3.8
+    },
+    {
+      "channel": "The Infographics Show",
+      "video_id": "kC9QN-9591w",
+      "title": "Adobe Is (Finally) Paying for Its Subscription Traps...",
+      "views": 790640,
+      "median": 237839,
+      "multiplier": 3.32
     },
     {
       "channel": "The Infographics Show",
       "video_id": "DGPt7QEc0lc",
       "title": "Real Reason War in Ukraine is Still Not Over",
-      "views": 626350,
-      "median": 217992,
-      "multiplier": 2.87
+      "views": 653706,
+      "median": 237839,
+      "multiplier": 2.75
     }
   ],
   "top_outlier_patterns": [
-    "(4.14x) People are reporting Ozempic babies now...",
-    "(2.87x) Real Reason War in Ukraine is Still Not Over"
+    "(3.8x) People are reporting Ozempic babies now...",
+    "(3.32x) Adobe Is (Finally) Paying for Its Subscription Traps...",
+    "(2.75x) Real Reason War in Ukraine is Still Not Over"
   ]
 }
