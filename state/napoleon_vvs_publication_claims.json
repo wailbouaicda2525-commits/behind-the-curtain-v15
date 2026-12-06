@@ -322,11 +322,18 @@
       "slot": "pulse-peak-lunch-2026-12-06",
       "event_id": "btc:operation_cyclone",
       "story_title": "Inside Operation Cyclone: How the CIA Fueled the Afghan War",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-06T17:30:06.697395Z",
       "run_id": "47678030917",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b159bf1b623788d98c173c8",
+        "facebook_reels": "1399154575449175",
+        "youtube_shorts": "teSmzcewlEQ"
+      },
+      "finalized_at_utc": "2026-12-06T17:39:36.647601Z",
+      "platform_failures": []
     }
   ]
 }
