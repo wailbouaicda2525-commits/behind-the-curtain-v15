@@ -339,11 +339,18 @@
       "slot": "pulse-peak-dinner-2026-12-06",
       "event_id": "btc:bay_of_pigs_invasion",
       "story_title": "72 Hours on a Cuban Beach: Inside the CIA’s Most Infamous Cold War Failu",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-06T23:30:06.658450Z",
       "run_id": "47715125767",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b15f058e154bdb5d42edd1f",
+        "facebook_reels": "1475976567296957",
+        "youtube_shorts": "nTitKH8CuZM"
+      },
+      "finalized_at_utc": "2026-12-06T23:38:35.787485Z",
+      "platform_failures": []
     }
   ]
 }
