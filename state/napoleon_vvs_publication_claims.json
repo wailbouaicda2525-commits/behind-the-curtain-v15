@@ -317,6 +317,16 @@
       },
       "finalized_at_utc": "2026-12-06T13:08:48.184091Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-06",
+      "event_id": "btc:operation_cyclone",
+      "story_title": "Inside Operation Cyclone: How the CIA Fueled the Afghan War",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-06T17:30:06.697395Z",
+      "run_id": "47678030917",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
