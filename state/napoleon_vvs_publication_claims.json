@@ -351,6 +351,16 @@
       },
       "finalized_at_utc": "2026-12-06T23:38:35.787485Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-07",
+      "event_id": "btc:operation_mongoose",
+      "story_title": "Inside JMWAVE: How a Fake Miami Campus Fueled Operation Mongoose",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-07T13:00:07.161383Z",
+      "run_id": "47823406211",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
