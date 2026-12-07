@@ -1,35 +1,43 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-06T06:31:16Z",
+  "updated_utc": "2026-12-07T06:31:13Z",
   "outliers": [
-    {
-      "channel": "The Infographics Show",
-      "video_id": "IaXKgPdoZwQ",
-      "title": "People are reporting Ozempic babies now...",
-      "views": 904931,
-      "median": 237839,
-      "multiplier": 3.8
-    },
     {
       "channel": "The Infographics Show",
       "video_id": "kC9QN-9591w",
       "title": "Adobe Is (Finally) Paying for Its Subscription Traps...",
-      "views": 790640,
-      "median": 237839,
-      "multiplier": 3.32
+      "views": 1412807,
+      "median": 253823,
+      "multiplier": 5.57
+    },
+    {
+      "channel": "The Infographics Show",
+      "video_id": "IaXKgPdoZwQ",
+      "title": "People are reporting Ozempic babies now...",
+      "views": 907529,
+      "median": 253823,
+      "multiplier": 3.58
     },
     {
       "channel": "The Infographics Show",
       "video_id": "DGPt7QEc0lc",
       "title": "Real Reason War in Ukraine is Still Not Over",
-      "views": 653706,
-      "median": 237839,
-      "multiplier": 2.75
+      "views": 677733,
+      "median": 253823,
+      "multiplier": 2.67
+    },
+    {
+      "channel": "Weird History",
+      "video_id": "3i_D7psVb74",
+      "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
+      "views": 222922,
+      "median": 89477,
+      "multiplier": 2.49
     }
   ],
   "top_outlier_patterns": [
-    "(3.8x) People are reporting Ozempic babies now...",
-    "(3.32x) Adobe Is (Finally) Paying for Its Subscription Traps...",
-    "(2.75x) Real Reason War in Ukraine is Still Not Over"
+    "(5.57x) Adobe Is (Finally) Paying for Its Subscription Traps...",
+    "(3.58x) People are reporting Ozempic babies now...",
+    "(2.67x) Real Reason War in Ukraine is Still Not Over"
   ]
 }
