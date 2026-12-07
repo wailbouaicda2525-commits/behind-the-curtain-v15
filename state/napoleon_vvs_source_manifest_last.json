@@ -1,36 +1,30 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:operation_mongoose",
-  "topic": "Operation Mongoose",
+  "event_id": "btc:cointelpro",
+  "topic": "COINTELPRO",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Operation_Mongoose"
+    "https://en.wikipedia.org/wiki/COINTELPRO"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-07/scout/images/arch_01.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Seal_of_the_Central_Intelligence_Agency.svg/960px-Seal_of_the_Central_Intelligence_Agency.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "width": 960,
-      "height": 960
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-07/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/COINTELPRO_-_Jean_Seberg.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 687,
+      "height": 809
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-07/scout/images/arch_02.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Mangoose.jpg/1920px-Mangoose.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-07/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Mlk-uncovered-letter.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1182,
+      "height": 1536
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-07/scout/images/arch_03.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/One_Vets_Sq_Media_Delco_PA.JPG/1920px-One_Vets_Sq_Media_Delco_PA.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 2572
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-07/scout/images/arch_03.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/PanamaM-113JustCauseUS-Invasion.jpg/1920px-PanamaM-113JustCauseUS-Invasion.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1390
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-07/scout/images/arch_04.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/U2_Image_of_Cuban_Missile_Crisis.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 591,
-      "height": 468
+      "height": 1280
     }
   ],
   "ai_generated_visuals": false,
@@ -41,13 +35,13 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "gb-libby",
-    "voice": "en-GB-LibbyNeural",
+    "id": "us-ava",
+    "voice": "en-US-AvaNeural",
     "rate": "+5%",
     "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-14",
+    "id": "archive-cut-16",
     "clip_order": [
       0,
       1,
@@ -56,12 +50,11 @@
     ],
     "still_order": [
       0,
-      3,
       2,
       1
     ],
-    "clip_seconds": 8.0,
-    "still_motion": "gentle_right",
+    "clip_seconds": 6.5,
+    "still_motion": "slow_pull",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "curated sourced event/operation/place catalog",
@@ -86,7 +79,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "3874d31c4701cda9724610ada1b2c15464b0c89dce1862da404f09687cab067e",
+    "first_frame_pixel_sha256": "18445cd43354ae4d458a7c91bb8d91d1203787e813064c1d9344ec0784c6b529",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
