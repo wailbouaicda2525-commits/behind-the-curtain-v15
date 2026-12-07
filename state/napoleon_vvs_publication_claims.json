@@ -390,11 +390,18 @@
       "slot": "pulse-peak-dinner-2026-12-07",
       "event_id": "btc:church_committee",
       "story_title": "What Explosive 1975 Senate Hearings Revealed About America’s Secret Spy ",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-07T23:30:07.376003Z",
       "run_id": "47942586220",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b17420a76c4ee6bb1d4e4b1",
+        "facebook_reels": "29294079366920259",
+        "youtube_shorts": "JOmPvTcI4Cs"
+      },
+      "finalized_at_utc": "2026-12-07T23:38:35.536735Z",
+      "platform_failures": []
     }
   ]
 }
