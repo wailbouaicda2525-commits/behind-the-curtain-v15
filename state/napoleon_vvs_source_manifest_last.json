@@ -1,36 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:duga_radar",
-  "topic": "Duga radar",
+  "event_id": "btc:project_orion_nuclear_propulsion_",
+  "topic": "Project Orion (nuclear propulsion)",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Duga_radar"
+    "https://en.wikipedia.org/wiki/Project_Orion_(nuclear_propulsion)"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-08/scout/images/arch_01.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/DUGA_Radar_Array_near_Chernobyl%2C_Ukraine_2014.jpg/3840px-DUGA_Radar_Array_near_Chernobyl%2C_Ukraine_2014.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "width": 3840,
-      "height": 2560
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-08/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/61/NASA-project-orion-artist.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 3000,
+      "height": 2400
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-08/scout/images/arch_02.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Duga_radar_station_within_the_Chernobyl_Exclusion_Zone%2C_Ukraine_%2809%29.JPG/1920px-Duga_radar_station_within_the_Chernobyl_Exclusion_Zone%2C_Ukraine_%2809%29.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-08/scout/images/arch_02.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Earth-moon.jpg/1920px-Earth-moon.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 2880
+      "height": 1536
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-08/scout/images/arch_03.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Radar_Duga.jpg/1920px-Radar_Duga.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-08/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Frederick_Reines%2C_early_1950s.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 942,
+      "height": 1198
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-08/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Freeman_Dyson_%282005%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1145,
+      "height": 1527
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-08/scout/images/arch_05.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Modern_Pulsed_Fission_Propulsion_Concept.jpg/1920px-Modern_Pulsed_Fission_Propulsion_Concept.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 960
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-08/scout/images/arch_04.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Woodpecker_array.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 900,
-      "height": 720
+      "height": 1531
     }
   ],
   "ai_generated_visuals": false,
@@ -41,27 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "gb-ryan",
-    "voice": "en-GB-RyanNeural",
-    "rate": "+6%",
+    "id": "us-christopher",
+    "voice": "en-US-ChristopherNeural",
+    "rate": "+5%",
     "pitch": "-1Hz"
   },
   "edit_template": {
-    "id": "archive-cut-01",
+    "id": "archive-cut-18",
     "clip_order": [
       0,
-      1,
       2,
-      3
+      3,
+      1
     ],
     "still_order": [
       0,
-      1,
+      4,
+      3,
       2,
-      3
+      1
     ],
     "clip_seconds": 6.0,
-    "still_motion": "slow_push",
+    "still_motion": "slow_pull",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "curated sourced event/operation/place catalog",
@@ -71,10 +78,31 @@
     "tiktok",
     "facebook_reels"
   ],
-  "opening": "story begins at frame 0 with verified archival stills/B-roll; no miniature is rendered",
+  "opening": "story begins at frame 0 with exact-story moving archival film; no miniature is rendered",
   "moving_archive_required": false,
-  "visual_fallback_used": true,
-  "archival_videos": [],
+  "visual_fallback_used": false,
+  "archival_videos": [
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-08/archive_video_try_1/v20_nasa_exact_nasa_jsc2026m000687_c01.mp4",
+      "source": "nasa_exact",
+      "source_url": "https://images-assets.nasa.gov/video/jsc2026m000687/jsc2026m000687~medium.mp4",
+      "source_start_sec": 3.0,
+      "source_duration_sec": 60.0,
+      "tag": "Orion Mission Evaluation Room (MER) and Orion Mission Simulator B-Roll [distinct cut 1/2 @ 3.0s]",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-08/archive_video_try_1/v20_nasa_exact_nasa_jsc2026m000687_c02.mp4",
+      "source": "nasa_exact",
+      "source_url": "https://images-assets.nasa.gov/video/jsc2026m000687/jsc2026m000687~medium.mp4",
+      "source_start_sec": 50.5,
+      "source_duration_sec": 60.0,
+      "tag": "Orion Mission Evaluation Room (MER) and Orion Mission Simulator B-Roll [distinct cut 2/2 @ 50.5s]",
+      "is_archival": true,
+      "exact_story": true
+    }
+  ],
   "output_qa": {
     "duration_seconds": 72.0,
     "width": 1080,
@@ -83,10 +111,10 @@
     "frames": 2160,
     "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
     "custom_miniature": false,
-    "exact_archival_video_count": 0,
-    "moving_archive_seconds": 0.0,
-    "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "b3a7f74c598a2109c031ca7af1f8c2b383638885c3842a1573165e5b8139c32b",
+    "exact_archival_video_count": 2,
+    "moving_archive_seconds": 17.0,
+    "first_frame_mode": "exact-story moving archival film",
+    "first_frame_pixel_sha256": "03db73918a3862a7b88cea88ae58032a458a863ede3b90e3eba212ea1dd396d2",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
