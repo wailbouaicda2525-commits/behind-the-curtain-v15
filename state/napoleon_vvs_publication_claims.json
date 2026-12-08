@@ -402,6 +402,16 @@
       },
       "finalized_at_utc": "2026-12-07T23:38:35.536735Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-08",
+      "event_id": "btc:pine_gap",
+      "story_title": "How a Remote Outback Base Became the World’s Biggest Spy Hub – What Is P",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-08T13:00:07.762557Z",
+      "run_id": "48062969909",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
