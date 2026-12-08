@@ -419,6 +419,16 @@
       },
       "finalized_at_utc": "2026-12-08T13:09:21.272020Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-08",
+      "event_id": "btc:duga_radar",
+      "story_title": "What Was the Soviet 'Russian Woodpecker' That Shook Global Radio Waves?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-08T17:30:07.361431Z",
+      "run_id": "48116111345",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
