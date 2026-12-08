@@ -436,6 +436,16 @@
       },
       "finalized_at_utc": "2026-12-08T17:39:18.178299Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-08",
+      "event_id": "btc:project_orion_nuclear_propulsion_",
+      "story_title": "What If a Bomb-Powered Rocket Could Reach Mars in 125 Days?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-08T23:30:07.193434Z",
+      "run_id": "48184913513",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
