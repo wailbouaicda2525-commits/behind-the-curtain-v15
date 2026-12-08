@@ -1,30 +1,36 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:pine_gap",
-  "topic": "Pine Gap",
+  "event_id": "btc:duga_radar",
+  "topic": "Duga radar",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Pine_Gap"
+    "https://en.wikipedia.org/wiki/Duga_radar"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-08/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Pine_Gap_by_Skyring.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 800,
-      "height": 600
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-08/scout/images/arch_01.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/DUGA_Radar_Array_near_Chernobyl%2C_Ukraine_2014.jpg/3840px-DUGA_Radar_Array_near_Chernobyl%2C_Ukraine_2014.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 3840,
+      "height": 2560
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-08/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/PineGap-sign.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1741,
-      "height": 1159
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-08/scout/images/arch_03.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Protest_at_the_gates_of_Pine_Gap.jpg/1920px-Protest_at_the_gates_of_Pine_Gap.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-08/scout/images/arch_02.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Duga_radar_station_within_the_Chernobyl_Exclusion_Zone%2C_Ukraine_%2809%29.JPG/1920px-Duga_radar_station_within_the_Chernobyl_Exclusion_Zone%2C_Ukraine_%2809%29.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1129
+      "height": 2880
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-08/scout/images/arch_03.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Radar_Duga.jpg/1920px-Radar_Duga.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 960
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-08/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Woodpecker_array.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 900,
+      "height": 720
     }
   ],
   "ai_generated_visuals": false,
@@ -35,13 +41,13 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-guy",
-    "voice": "en-US-GuyNeural",
-    "rate": "+4%",
+    "id": "gb-ryan",
+    "voice": "en-GB-RyanNeural",
+    "rate": "+6%",
     "pitch": "-1Hz"
   },
   "edit_template": {
-    "id": "archive-cut-02",
+    "id": "archive-cut-01",
     "clip_order": [
       0,
       1,
@@ -50,11 +56,12 @@
     ],
     "still_order": [
       0,
+      1,
       2,
-      1
+      3
     ],
-    "clip_seconds": 6.5,
-    "still_motion": "slow_pull",
+    "clip_seconds": 6.0,
+    "still_motion": "slow_push",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "curated sourced event/operation/place catalog",
@@ -79,7 +86,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "08b3e3efa0c2845f74b960841bc8095f1dfc5b3622bc1371d59e174ec0989560",
+    "first_frame_pixel_sha256": "b3a7f74c598a2109c031ca7af1f8c2b383638885c3842a1573165e5b8139c32b",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
