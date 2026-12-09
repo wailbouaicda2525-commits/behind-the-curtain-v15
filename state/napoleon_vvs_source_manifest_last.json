@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:project_pluto",
-  "topic": "Project Pluto",
+  "event_id": "btc:lockheed_u_2",
+  "topic": "Lockheed U-2",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Project_Pluto"
+    "https://en.wikipedia.org/wiki/Lockheed_U-2"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-09/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Tory-IIC_at_Jackass_flats.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 3209,
-      "height": 2411
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-09/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Usaf.u2.750pix.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 2830,
+      "height": 1890
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-09/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Building_2201_from_above.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 764,
-      "height": 956
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-09/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Building_2201_in_2007.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 708,
-      "height": 393
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-09/scout/images/arch_04.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/L-63-6601_Pluto_SLAM_%28LASV%29_Test_198_1963.jpg/1920px-L-63-6601_Pluto_SLAM_%28LASV%29_Test_198_1963.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-09/scout/images/arch_02.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/509916main_ER-2_Charger_landing_430c.jpg/1920px-509916main_ER-2_Charger_landing_430c.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1497
+      "height": 1536
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-09/scout/images/arch_05.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Schematic_cross-section_of_Tory_reactor.png/1920px-Schematic_cross-section_of_Tory_reactor.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-09/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Aviacionavion.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1600,
+      "height": 1600
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-09/scout/images/arch_04.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Christopher_Michel_in_a_U-2_Dragon_Lady.jpg/1920px-Christopher_Michel_in_a_U-2_Dragon_Lady.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1055
+      "height": 1406
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-09/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Francis_Gary_Powers_U2_at_Moscow.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1536,
+      "height": 1024
     }
   ],
   "ai_generated_visuals": false,
@@ -47,28 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-steffan",
-    "voice": "en-US-SteffanNeural",
-    "rate": "+4%",
-    "pitch": "-1Hz"
+    "id": "au-natasha",
+    "voice": "en-AU-NatashaNeural",
+    "rate": "+5%",
+    "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-17",
+    "id": "archive-cut-04",
     "clip_order": [
-      0,
-      2,
-      3,
-      1
-    ],
-    "still_order": [
       0,
       1,
       2,
+      3
+    ],
+    "still_order": [
+      0,
       3,
+      2,
+      1,
       4
     ],
-    "clip_seconds": 8.0,
-    "still_motion": "slow_push",
+    "clip_seconds": 7.5,
+    "still_motion": "gentle_right",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "curated sourced event/operation/place catalog",
@@ -78,10 +78,31 @@
     "tiktok",
     "facebook_reels"
   ],
-  "opening": "story begins at frame 0 with verified archival stills/B-roll; no miniature is rendered",
+  "opening": "story begins at frame 0 with exact-story moving archival film; no miniature is rendered",
   "moving_archive_required": false,
-  "visual_fallback_used": true,
-  "archival_videos": [],
+  "visual_fallback_used": false,
+  "archival_videos": [
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-09/archive_video_try_1/v20_wikimedia_exact_FileLockheedU2ogv_c01.mp4",
+      "source": "wikimedia_exact",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Lockheed_U-2.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 3.19,
+      "source_duration_sec": 63.86666666666667,
+      "tag": "Lockheed U-2.ogv [distinct cut 1/2 @ 3.2s]",
+      "is_archival": true,
+      "exact_story": true
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-09/archive_video_try_1/v20_wikimedia_exact_FileLockheedU2ogv_c02.mp4",
+      "source": "wikimedia_exact",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Lockheed_U-2.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 54.37,
+      "source_duration_sec": 63.86666666666667,
+      "tag": "Lockheed U-2.ogv [distinct cut 2/2 @ 54.4s]",
+      "is_archival": true,
+      "exact_story": true
+    }
+  ],
   "output_qa": {
     "duration_seconds": 72.0,
     "width": 1080,
@@ -90,10 +111,10 @@
     "frames": 2160,
     "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
     "custom_miniature": false,
-    "exact_archival_video_count": 0,
-    "moving_archive_seconds": 0.0,
-    "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "454ade84ed581962f973f35b7d02212f9f1dab495b7d329d4b2a11c643831028",
+    "exact_archival_video_count": 2,
+    "moving_archive_seconds": 17.0,
+    "first_frame_mode": "exact-story moving archival film",
+    "first_frame_pixel_sha256": "b06bc3c5ed79a7afd162a7a61455e3495e36206b37fdc7f1e9f85cf69584ca86",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
