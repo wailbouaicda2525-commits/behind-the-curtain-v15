@@ -492,11 +492,18 @@
       "slot": "pulse-peak-dinner-2026-12-09",
       "event_id": "btc:lockheed_f_117_nighthawk",
       "story_title": "How the Secret F‑117 Flew Invisible Over Tonopah for a Decade",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-09T23:30:06.547988Z",
       "run_id": "48428713543",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b19e4e3d456f1c6e62bc25b",
+        "facebook_reels": "1187379830377719",
+        "youtube_shorts": "3ybkzJsOurM"
+      },
+      "finalized_at_utc": "2026-12-09T23:37:11.269620Z",
+      "platform_failures": []
     }
   ]
 }
