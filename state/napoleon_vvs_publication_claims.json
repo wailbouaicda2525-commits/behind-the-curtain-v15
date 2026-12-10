@@ -504,6 +504,16 @@
       },
       "finalized_at_utc": "2026-12-09T23:37:11.269620Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-10",
+      "event_id": "btc:northrop_b_2_spirit",
+      "story_title": "Inside the $2 Billion B‑2 Spirit Flying Wing That Vanished in the 1980s",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-10T13:00:06.782841Z",
+      "run_id": "48548954393",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
