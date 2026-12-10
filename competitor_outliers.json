@@ -1,35 +1,35 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-09T06:31:17Z",
+  "updated_utc": "2026-12-10T06:31:21Z",
   "outliers": [
     {
       "channel": "The Infographics Show",
       "video_id": "kC9QN-9591w",
       "title": "Adobe Is (Finally) Paying for Its Subscription Traps...",
-      "views": 2130923,
-      "median": 261064,
-      "multiplier": 8.16
+      "views": 2319225,
+      "median": 262258,
+      "multiplier": 8.84
     },
     {
       "channel": "The Infographics Show",
       "video_id": "DGPt7QEc0lc",
       "title": "Real Reason War in Ukraine is Still Not Over",
-      "views": 721535,
-      "median": 261064,
-      "multiplier": 2.76
+      "views": 740930,
+      "median": 262258,
+      "multiplier": 2.83
     },
     {
       "channel": "Weird History",
       "video_id": "3i_D7psVb74",
       "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
-      "views": 249377,
-      "median": 103223,
-      "multiplier": 2.42
+      "views": 254862,
+      "median": 103663,
+      "multiplier": 2.46
     }
   ],
   "top_outlier_patterns": [
-    "(8.16x) Adobe Is (Finally) Paying for Its Subscription Traps...",
-    "(2.76x) Real Reason War in Ukraine is Still Not Over",
-    "(2.42x) How the World’s Most Famous Nightclub Fell Apart | Last Days"
+    "(8.84x) Adobe Is (Finally) Paying for Its Subscription Traps...",
+    "(2.83x) Real Reason War in Ukraine is Still Not Over",
+    "(2.46x) How the World’s Most Famous Nightclub Fell Apart | Last Days"
   ]
 }
