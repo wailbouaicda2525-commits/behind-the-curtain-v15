@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:northrop_b_2_spirit",
-  "topic": "Northrop B-2 Spirit",
+  "event_id": "btc:kh_9_hexagon",
+  "topic": "KH-9 Hexagon",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Northrop_B-2_Spirit"
+    "https://en.wikipedia.org/wiki/KH-9_Hexagon"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-10/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/77/RAF_F-35B_integration_flying_training_with_USAF_B-2_30092019_-_4.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 3600,
-      "height": 2400
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-10/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/KH9_Hexagon_integration.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 687,
+      "height": 746
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-10/scout/images/arch_02.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/82-1068-B-2-Spirit-0349.jpg/1920px-82-1068-B-2-Spirit-0349.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-10/scout/images/arch_02.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/D3C1217-200676A005.jpg/1920px-D3C1217-200676A005.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1080
+      "height": 4888
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-10/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Aviacionavion.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1600,
-      "height": 1600
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-10/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/HEXAGON_12.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 713,
+      "height": 549
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-10/scout/images/arch_04.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/B-2.jpg/1920px-B-2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1438
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-10/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/HEXAGON_Factory_to_Launch_sequence.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 714,
+      "height": 536
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-10/scout/images/arch_05.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/B-2_Spirit_050404-F-1740G-001.jpg/1920px-B-2_Spirit_050404-F-1740G-001.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1272
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-10/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/HEXAGON_Film_being_despooled.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 719,
+      "height": 584
     }
   ],
   "ai_generated_visuals": false,
@@ -47,28 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-jenny",
-    "voice": "en-US-JennyNeural",
-    "rate": "+5%",
+    "id": "us-aria",
+    "voice": "en-US-AriaNeural",
+    "rate": "+4%",
     "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-08",
+    "id": "archive-cut-13",
     "clip_order": [
       0,
-      2,
       1,
-      3
+      3,
+      2
     ],
     "still_order": [
       0,
-      3,
-      2,
       1,
+      2,
+      3,
       4
     ],
-    "clip_seconds": 8.0,
-    "still_motion": "slow_pull",
+    "clip_seconds": 7.5,
+    "still_motion": "gentle_left",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "curated sourced event/operation/place catalog",
@@ -78,31 +78,10 @@
     "tiktok",
     "facebook_reels"
   ],
-  "opening": "story begins at frame 0 with exact-story moving archival film; no miniature is rendered",
+  "opening": "story begins at frame 0 with verified archival stills/B-roll; no miniature is rendered",
   "moving_archive_required": false,
-  "visual_fallback_used": false,
-  "archival_videos": [
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-10/archive_video_try_1/v20_wikimedia_exact_FileWhitemanAirForceBase_c01.mp4",
-      "source": "wikimedia_exact",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Whiteman_Air_Force_Base_B-2_Spirit_GBU-57_Massive_Ordnance_Penetrator_%28MOP%29_Pump_Up_Video.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "source_start_sec": 2.76,
-      "source_duration_sec": 55.221000000000004,
-      "tag": "Whiteman Air Force Base B-2 Spirit GBU-57 Massive Ordnance Penetrator (MOP) Pump Up Video.webm [distinct cut 1/3 @ 2.8s]",
-      "is_archival": true,
-      "exact_story": true
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-10/archive_video_try_1/v20_wikimedia_exact_FileWhitemanAirForceBase_c02.mp4",
-      "source": "wikimedia_exact",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Whiteman_Air_Force_Base_B-2_Spirit_GBU-57_Massive_Ordnance_Penetrator_%28MOP%29_Pump_Up_Video.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "source_start_sec": 24.24,
-      "source_duration_sec": 55.221000000000004,
-      "tag": "Whiteman Air Force Base B-2 Spirit GBU-57 Massive Ordnance Penetrator (MOP) Pump Up Video.webm [distinct cut 2/3 @ 24.2s]",
-      "is_archival": true,
-      "exact_story": true
-    }
-  ],
+  "visual_fallback_used": true,
+  "archival_videos": [],
   "output_qa": {
     "duration_seconds": 72.0,
     "width": 1080,
@@ -111,10 +90,10 @@
     "frames": 2160,
     "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
     "custom_miniature": false,
-    "exact_archival_video_count": 2,
-    "moving_archive_seconds": 17.0,
-    "first_frame_mode": "exact-story moving archival film",
-    "first_frame_pixel_sha256": "e783a35bca1a345f5e07e0d94bb5db45904ac940ff5bf30b13775e66cfaf5c06",
+    "exact_archival_video_count": 0,
+    "moving_archive_seconds": 0.0,
+    "first_frame_mode": "verified archival stills/B-roll",
+    "first_frame_pixel_sha256": "11b4747c72aa18228f670a79d4c3db21224356d0e9ab7a97bc512909b6eeb133",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
