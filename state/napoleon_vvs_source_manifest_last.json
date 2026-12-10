@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:kh_9_hexagon",
-  "topic": "KH-9 Hexagon",
+  "event_id": "btc:soviet_submarine_k_129_1960_",
+  "topic": "Soviet submarine K-129 (1960)",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/KH-9_Hexagon"
+    "https://en.wikipedia.org/wiki/Soviet_submarine_K-129_(1960)"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-10/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/KH9_Hexagon_integration.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 687,
-      "height": 746
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-10/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Soviet_ballistic_missile_submarine_K-129.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 511,
+      "height": 345
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-10/scout/images/arch_02.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/D3C1217-200676A005.jpg/1920px-D3C1217-200676A005.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-10/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/84/K129_HGE_recoverysite.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 657,
+      "height": 646
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-10/scout/images/arch_03.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Model_of_the_sunken_and_deteriorated_K-129_submarine_was_created_by_the_CIA_during_the_AZORIAN_mission_that_has_never_been_displayed_before_at_the_CIA_Museum_in_2022.jpg/1920px-thumbnail.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 4888
+      "height": 1281
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-10/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/HEXAGON_12.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 713,
-      "height": 549
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-10/scout/images/arch_04.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/SSN-579_BWN00174364_1968_03_page03.png/1920px-SSN-579_BWN00174364_1968_03_page03.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 2903
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-10/scout/images/arch_04.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/HEXAGON_Factory_to_Launch_sequence.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 714,
-      "height": 536
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-10/scout/images/arch_05.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/HEXAGON_Film_being_despooled.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 719,
-      "height": 584
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-10/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Ssb_golfii.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1580,
+      "height": 1056
     }
   ],
   "ai_generated_visuals": false,
@@ -47,28 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-aria",
-    "voice": "en-US-AriaNeural",
-    "rate": "+4%",
+    "id": "gb-maisie",
+    "voice": "en-GB-MaisieNeural",
+    "rate": "+5%",
     "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-13",
+    "id": "archive-cut-20",
     "clip_order": [
       0,
-      1,
+      2,
       3,
-      2
+      1
     ],
     "still_order": [
       0,
-      1,
-      2,
       3,
+      2,
+      1,
       4
     ],
-    "clip_seconds": 7.5,
-    "still_motion": "gentle_left",
+    "clip_seconds": 7.0,
+    "still_motion": "gentle_right",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "curated sourced event/operation/place catalog",
@@ -78,10 +78,21 @@
     "tiktok",
     "facebook_reels"
   ],
-  "opening": "story begins at frame 0 with verified archival stills/B-roll; no miniature is rendered",
+  "opening": "story begins at frame 0 with exact-story moving archival film; no miniature is rendered",
   "moving_archive_required": false,
-  "visual_fallback_used": true,
-  "archival_videos": [],
+  "visual_fallback_used": false,
+  "archival_videos": [
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-10/archive_video_try_1/v20_wikimedia_exact_FileBurialAtSeaofSovietS_c01.mp4",
+      "source": "wikimedia_exact",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Burial_At_Sea_of_Soviet_Submariners_from_Hughes_Glomar_Explorer.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_start_sec": 42.15,
+      "source_duration_sec": 843.057,
+      "tag": "Burial At Sea of Soviet Submariners from Hughes Glomar Explorer.webm [distinct cut 1/2 @ 42.2s]",
+      "is_archival": true,
+      "exact_story": true
+    }
+  ],
   "output_qa": {
     "duration_seconds": 72.0,
     "width": 1080,
@@ -90,10 +101,10 @@
     "frames": 2160,
     "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
     "custom_miniature": false,
-    "exact_archival_video_count": 0,
-    "moving_archive_seconds": 0.0,
-    "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "11b4747c72aa18228f670a79d4c3db21224356d0e9ab7a97bc512909b6eeb133",
+    "exact_archival_video_count": 1,
+    "moving_archive_seconds": 8.467,
+    "first_frame_mode": "exact-story moving archival film",
+    "first_frame_pixel_sha256": "7c33fe78c797bf5582117bc39e6431f2660962f2756130519f4c96d7b741c46f",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
