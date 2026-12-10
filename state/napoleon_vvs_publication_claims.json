@@ -538,6 +538,16 @@
       },
       "finalized_at_utc": "2026-12-10T17:37:44.211175Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-10",
+      "event_id": "btc:soviet_submarine_k_129_1960_",
+      "story_title": "What sank Soviet Sub K‑129 in the Pacific? The 1968 Mystery Unveiled",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-10T23:30:07.087524Z",
+      "run_id": "48670622210",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
