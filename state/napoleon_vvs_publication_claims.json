@@ -521,6 +521,16 @@
       },
       "finalized_at_utc": "2026-12-10T13:09:14.213189Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-10",
+      "event_id": "btc:kh_9_hexagon",
+      "story_title": "How the Bus‑Sized “Big Bird” Satellite Uncovered Soviet Secrets",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-10T17:30:07.099411Z",
+      "run_id": "48601766477",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
