@@ -594,11 +594,18 @@
       "slot": "pulse-peak-dinner-2026-12-11",
       "event_id": "btc:uss_liberty_incident",
       "story_title": "Why Did Israel Attack a U.S. Spy Ship in 1967? The USS Liberty Mystery",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-11T23:30:06.948615Z",
       "run_id": "48896305550",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b1c87f9eb81417f37db6c26",
+        "facebook_reels": "1150736664239165",
+        "youtube_shorts": "ak2fw9gTE9A"
+      },
+      "finalized_at_utc": "2026-12-11T23:37:36.434101Z",
+      "platform_failures": []
     }
   ]
 }
