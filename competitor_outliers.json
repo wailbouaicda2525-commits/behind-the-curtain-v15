@@ -1,35 +1,26 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-10T06:31:21Z",
+  "updated_utc": "2026-12-11T06:31:15Z",
   "outliers": [
     {
       "channel": "The Infographics Show",
       "video_id": "kC9QN-9591w",
       "title": "Adobe Is (Finally) Paying for Its Subscription Traps...",
-      "views": 2319225,
-      "median": 262258,
-      "multiplier": 8.84
-    },
-    {
-      "channel": "The Infographics Show",
-      "video_id": "DGPt7QEc0lc",
-      "title": "Real Reason War in Ukraine is Still Not Over",
-      "views": 740930,
-      "median": 262258,
-      "multiplier": 2.83
+      "views": 2405316,
+      "median": 282412,
+      "multiplier": 8.52
     },
     {
       "channel": "Weird History",
       "video_id": "3i_D7psVb74",
       "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
-      "views": 254862,
-      "median": 103663,
-      "multiplier": 2.46
+      "views": 260975,
+      "median": 104671,
+      "multiplier": 2.49
     }
   ],
   "top_outlier_patterns": [
-    "(8.84x) Adobe Is (Finally) Paying for Its Subscription Traps...",
-    "(2.83x) Real Reason War in Ukraine is Still Not Over",
-    "(2.46x) How the World’s Most Famous Nightclub Fell Apart | Last Days"
+    "(8.52x) Adobe Is (Finally) Paying for Its Subscription Traps...",
+    "(2.49x) How the World’s Most Famous Nightclub Fell Apart | Last Days"
   ]
 }
