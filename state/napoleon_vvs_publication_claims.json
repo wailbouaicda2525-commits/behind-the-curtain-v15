@@ -572,6 +572,16 @@
       },
       "finalized_at_utc": "2026-12-11T13:09:48.713885Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-11",
+      "event_id": "btc:operation_cedar_falls",
+      "story_title": "What Lurks Beneath the Iron Triangle? Inside the Hidden Tunnel Maze of O",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-11T17:30:07.578135Z",
+      "run_id": "48834245796",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
