@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:uss_thresher_ssn_593_",
-  "topic": "USS Thresher (SSN-593)",
+  "event_id": "btc:operation_cedar_falls",
+  "topic": "Operation Cedar Falls",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/USS_Thresher_(SSN-593)"
+    "https://en.wikipedia.org/wiki/Operation_Cedar_Falls"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-11/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/38/USS_Thresher%3B0859306.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 740,
-      "height": 584
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-11/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Operation_Cedar_Falls_map.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 690,
+      "height": 893
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-11/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/6707-ArlingtonCemetaryMemorialStone-USS_Thresher.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 677,
-      "height": 1140
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-11/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Cedar_1.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1495,
+      "height": 1420
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-11/scout/images/arch_03.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Model_of_USS_Thresher_submarine_in_parade.jpg/1920px-Model_of_USS_Thresher_submarine_in_parade.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-11/scout/images/arch_03.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Cedar_Falls_destroyed_house%2C_January_1967.png/1920px-Cedar_Falls_destroyed_house%2C_January_1967.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1086
+      "height": 1339
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-11/scout/images/arch_04.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Ships_searching_for_USS_Thresher_%28SSN-593%29%2C_15_April_1963_%28NH_97555%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 738,
-      "height": 586
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-11/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Jungle_clearing%2C_Operation_Cedar_Falls%2C_26_January_1967.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1842,
+      "height": 1428
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-11/scout/images/arch_05.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/USN_1048964_USS_Thresher_%28SSN-593%29.jpg/1920px-USN_1048964_USS_Thresher_%28SSN-593%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1532
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-11/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/M113_Jungle_Convoy_Vietnam_War.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1397,
+      "height": 1096
     }
   ],
   "ai_generated_visuals": false,
@@ -47,13 +47,13 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-andrew",
-    "voice": "en-US-AndrewNeural",
-    "rate": "+5%",
-    "pitch": "-1Hz"
+    "id": "gb-sonia",
+    "voice": "en-GB-SoniaNeural",
+    "rate": "+4%",
+    "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-05",
+    "id": "archive-cut-06",
     "clip_order": [
       0,
       2,
@@ -62,13 +62,13 @@
     ],
     "still_order": [
       0,
-      1,
-      2,
+      4,
       3,
-      4
+      2,
+      1
     ],
-    "clip_seconds": 6.5,
-    "still_motion": "gentle_left",
+    "clip_seconds": 7.0,
+    "still_motion": "gentle_right",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "curated sourced event/operation/place catalog",
@@ -93,7 +93,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "3c2ec2d286defa7f047dcb76a424f072be1a5dafc08259845e79667836806948",
+    "first_frame_pixel_sha256": "e6cb51258b2b2eeb0a9a91adca711426466981a037ff3bad60bee40b9d32db4c",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
