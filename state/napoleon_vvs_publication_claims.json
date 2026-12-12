@@ -611,11 +611,18 @@
       "slot": "pulse-peak-morning-2026-12-12",
       "event_id": "btc:balao_class_submarine",
       "story_title": "How a Steel Upgrade Let a WWII Sub Dive Past 600 Feet – What Happened?",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-12T13:00:07.575117Z",
       "run_id": "48975853509",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b1d45cc6424bceeb2198c44",
+        "facebook_reels": "1864609028023982",
+        "youtube_shorts": "SxWGrkb8Uag"
+      },
+      "finalized_at_utc": "2026-12-12T13:07:53.543319Z",
+      "platform_failures": []
     }
   ]
 }

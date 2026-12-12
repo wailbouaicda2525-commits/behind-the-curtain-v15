@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:uss_liberty_incident",
-  "topic": "USS Liberty incident",
+  "event_id": "btc:balao_class_submarine",
+  "topic": "Balao-class submarine",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/USS_Liberty_incident"
+    "https://en.wikipedia.org/wiki/Balao-class_submarine"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-11/scout/images/arch_01.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/SH-3A_Sea_King_hovers_over_the_damaged_USS_Liberty_%28AGTR-5%29_on_8_June_1967_%28USN_1123118%29.jpg/3840px-SH-3A_Sea_King_hovers_over_the_damaged_USS_Liberty_%28AGTR-5%29_on_8_June_1967_%28USN_1123118%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "width": 3840,
-      "height": 2873
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-12/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/USS_Balao_SS-285.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 740,
+      "height": 586
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-11/scout/images/arch_02.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Cdr._McGonagle_in_his_cabin_on_board_USS_Liberty%2C_June_1967.jpg/1920px-Cdr._McGonagle_in_his_cabin_on_board_USS_Liberty%2C_June_1967.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-12/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/db/5_inch_25_caliber_gun_USS_Bowfin.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 853,
+      "height": 1280
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-12/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/General_Motors_Model_16-248_V16_diesel_engine.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1150,
+      "height": 853
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-12/scout/images/arch_04.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/HMCS_Haida_Hamilton_Ontario_13.jpg/1920px-HMCS_Haida_Hamilton_Ontario_13.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1309
+      "height": 2560
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-11/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/HMS_Blean%2C_D2_1_b.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1268,
-      "height": 880
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-11/scout/images/arch_04.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Damage_to_USS_Liberty%2C_June_1967.jpg/1920px-Damage_to_USS_Liberty%2C_June_1967.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 2698
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-11/scout/images/arch_05.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/USS_LIBERTY_Memorial.jpg/1920px-USS_LIBERTY_Memorial.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1439
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-12/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Opposed_piston_engine_1.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1600,
+      "height": 1200
     }
   ],
   "ai_generated_visuals": false,
@@ -47,28 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "ca-liam",
-    "voice": "en-CA-LiamNeural",
-    "rate": "+5%",
+    "id": "au-william",
+    "voice": "en-AU-WilliamNeural",
+    "rate": "+4%",
     "pitch": "-1Hz"
   },
   "edit_template": {
-    "id": "archive-cut-09",
+    "id": "archive-cut-19",
     "clip_order": [
       0,
+      2,
       3,
-      1,
-      2
+      1
     ],
     "still_order": [
       0,
-      1,
       2,
-      3,
-      4
+      4,
+      1,
+      3
     ],
-    "clip_seconds": 7.0,
-    "still_motion": "slow_push",
+    "clip_seconds": 6.5,
+    "still_motion": "gentle_left",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "live event categories + Wikidata non-human gate",
@@ -93,7 +93,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "f7fede9e615e703e59c77022a8d24182d27573113e79c333fd033edca31a1060",
+    "first_frame_pixel_sha256": "91497d2211a9a53bae5c0e224f7d701f6f0b746e956d75b160eb5703fd2b1188",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
