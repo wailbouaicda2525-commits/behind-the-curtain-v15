@@ -1,26 +1,43 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-11T06:31:15Z",
+  "updated_utc": "2026-12-12T06:31:18Z",
   "outliers": [
     {
       "channel": "The Infographics Show",
       "video_id": "kC9QN-9591w",
       "title": "Adobe Is (Finally) Paying for Its Subscription Traps...",
-      "views": 2405316,
-      "median": 282412,
-      "multiplier": 8.52
+      "views": 2452398,
+      "median": 219418,
+      "multiplier": 11.18
+    },
+    {
+      "channel": "The Infographics Show",
+      "video_id": "vY6W3wUdN6Y",
+      "title": "If US yields hit eight f***ing percent...",
+      "views": 564679,
+      "median": 219418,
+      "multiplier": 2.57
     },
     {
       "channel": "Weird History",
       "video_id": "3i_D7psVb74",
       "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
-      "views": 260975,
-      "median": 104671,
-      "multiplier": 2.49
+      "views": 267340,
+      "median": 105869,
+      "multiplier": 2.53
+    },
+    {
+      "channel": "The Infographics Show",
+      "video_id": "-ckvD0-R0mY",
+      "title": "Insane Declassified Government Secrets You Can't Believe Are True",
+      "views": 506216,
+      "median": 219418,
+      "multiplier": 2.31
     }
   ],
   "top_outlier_patterns": [
-    "(8.52x) Adobe Is (Finally) Paying for Its Subscription Traps...",
-    "(2.49x) How the World’s Most Famous Nightclub Fell Apart | Last Days"
+    "(11.18x) Adobe Is (Finally) Paying for Its Subscription Traps...",
+    "(2.57x) If US yields hit eight f***ing percent...",
+    "(2.53x) How the World’s Most Famous Nightclub Fell Apart | Last Days"
   ]
 }
