@@ -628,11 +628,18 @@
       "slot": "pulse-peak-lunch-2026-12-12",
       "event_id": "btc:tench_class_submarine",
       "story_title": "How Did the Tench‑Class Submarines Extend the US Navy’s Reach in WWII?",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-12T17:30:07.320956Z",
       "run_id": "49002623479",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b1d85086424bceeb22d16c7",
+        "facebook_reels": "1105118262562310",
+        "youtube_shorts": "g0_JXOW_JV8"
+      },
+      "finalized_at_utc": "2026-12-12T17:39:22.505756Z",
+      "platform_failures": []
     }
   ]
 }
