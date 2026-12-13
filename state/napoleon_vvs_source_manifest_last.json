@@ -1,30 +1,30 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:hongdu_gj_11",
-  "topic": "Hongdu GJ-11",
+  "event_id": "btc:uss_batfish_ss_310_",
+  "topic": "USS Batfish (SS-310)",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Hongdu_GJ-11"
+    "https://en.wikipedia.org/wiki/USS_Batfish_(SS-310)"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-13/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Gongji-11_20221020.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 2048,
-      "height": 1152
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-13/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/USS_BATFISH_2013.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 2592,
+      "height": 1944
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-13/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/GJ-11_at_Airshow_China_Zhuhai_2021.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1700,
-      "height": 865
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-13/scout/images/arch_03.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/%D0%9B%D0%B8%D1%8F%D0%BD%D1%8C.jpg/1920px-%D0%9B%D0%B8%D1%8F%D0%BD%D1%8C.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-13/scout/images/arch_02.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/USS_Batfish_%28SS-310%29_in_2017.jpg/1920px-USS_Batfish_%28SS-310%29_in_2017.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1094
+      "height": 1440
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-13/scout/images/arch_03.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/USS_Batfish_%28SS-310%29_torpedo_room.jpg/1920px-USS_Batfish_%28SS-310%29_torpedo_room.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1440
     }
   ],
   "ai_generated_visuals": false,
@@ -35,17 +35,17 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-eric",
-    "voice": "en-US-EricNeural",
+    "id": "gb-libby",
+    "voice": "en-GB-LibbyNeural",
     "rate": "+5%",
-    "pitch": "-1Hz"
+    "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-12",
+    "id": "archive-cut-14",
     "clip_order": [
       0,
-      3,
       1,
+      3,
       2
     ],
     "still_order": [
@@ -53,7 +53,7 @@
       2,
       1
     ],
-    "clip_seconds": 6.0,
+    "clip_seconds": 8.0,
     "still_motion": "gentle_right",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
@@ -79,7 +79,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "f2df23d786ccb2d087c354f7864b60dacbe00dbc3870ba6aceecf12d04d0a4e1",
+    "first_frame_pixel_sha256": "af34e03b5959f24246df728365f524d002547073e420b35978ebd2a49d1f878e",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
