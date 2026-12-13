@@ -674,6 +674,16 @@
       },
       "finalized_at_utc": "2026-12-13T13:07:21.689050Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-13",
+      "event_id": "btc:hongdu_gj_11",
+      "story_title": "How China’s Sharp Sword UCAV Became a Stealth Wingman Drone",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-13T17:30:07.238821Z",
+      "run_id": "49139276048",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
