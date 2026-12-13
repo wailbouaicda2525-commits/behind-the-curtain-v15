@@ -691,6 +691,16 @@
       },
       "finalized_at_utc": "2026-12-13T17:38:35.598130Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-13",
+      "event_id": "btc:uss_batfish_ss_310_",
+      "story_title": "How USS Batfish Sank Three Japanese Submarines in 76 Hours – What Made I",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-13T23:30:06.445320Z",
+      "run_id": "49177600091",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
