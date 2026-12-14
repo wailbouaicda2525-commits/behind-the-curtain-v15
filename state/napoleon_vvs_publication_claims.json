@@ -713,11 +713,18 @@
       "slot": "pulse-peak-morning-2026-12-14",
       "event_id": "btc:fort_stevns",
       "story_title": "How Denmark Turned a Nazi Battery into a Cold War Strait Fortress",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-14T13:00:07.441685Z",
       "run_id": "49289367261",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b1fe8f0e708f23fdbd3ad75",
+        "facebook_reels": "1849828382963001",
+        "youtube_shorts": "SO6jJH5ly20"
+      },
+      "finalized_at_utc": "2026-12-14T13:09:23.402162Z",
+      "platform_failures": []
     }
   ]
 }
