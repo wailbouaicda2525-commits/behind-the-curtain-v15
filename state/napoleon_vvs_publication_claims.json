@@ -730,11 +730,18 @@
       "slot": "pulse-peak-lunch-2026-12-14",
       "event_id": "btc:soviet_submarine_k_77",
       "story_title": "What Soviet Sub K‑77 Was Built to Do in the Cold War?",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-14T17:30:06.939994Z",
       "run_id": "49345413240",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b202815a2bb583c7dcccc7a",
+        "facebook_reels": "1025583210026569",
+        "youtube_shorts": "LBUDWsu3YP8"
+      },
+      "finalized_at_utc": "2026-12-14T17:38:44.649102Z",
+      "platform_failures": []
     }
   ]
 }
