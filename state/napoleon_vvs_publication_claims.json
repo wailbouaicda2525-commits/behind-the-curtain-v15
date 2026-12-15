@@ -759,6 +759,16 @@
       },
       "finalized_at_utc": "2026-12-14T23:39:56.657112Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-15",
+      "event_id": "btc:cia_tibetan_program",
+      "story_title": "Inside the CIA’s Two‑Decade Tibetan Resistance Operation",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-15T13:00:07.195774Z",
+      "run_id": "49543137444",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
