@@ -1,35 +1,35 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-14T06:31:12Z",
+  "updated_utc": "2026-12-15T06:31:15Z",
   "outliers": [
-    {
-      "channel": "Weird History",
-      "video_id": "3i_D7psVb74",
-      "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
-      "views": 282017,
-      "median": 97328,
-      "multiplier": 2.9
-    },
     {
       "channel": "The Infographics Show",
       "video_id": "vY6W3wUdN6Y",
       "title": "If US yields hit eight f***ing percent...",
-      "views": 619822,
-      "median": 231204,
-      "multiplier": 2.68
+      "views": 642946,
+      "median": 205944,
+      "multiplier": 3.12
+    },
+    {
+      "channel": "Weird History",
+      "video_id": "3i_D7psVb74",
+      "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
+      "views": 289773,
+      "median": 98008,
+      "multiplier": 2.96
     },
     {
       "channel": "The Infographics Show",
-      "video_id": "-ckvD0-R0mY",
-      "title": "Insane Declassified Government Secrets You Can't Believe Are True",
-      "views": 558881,
-      "median": 231204,
-      "multiplier": 2.42
+      "video_id": "kA-gs5v9q_A",
+      "title": "The Distance Between Galaxies Is Worse Than You Think",
+      "views": 520843,
+      "median": 205944,
+      "multiplier": 2.53
     }
   ],
   "top_outlier_patterns": [
-    "(2.9x) How the World’s Most Famous Nightclub Fell Apart | Last Days",
-    "(2.68x) If US yields hit eight f***ing percent...",
-    "(2.42x) Insane Declassified Government Secrets You Can't Believe Are True"
+    "(3.12x) If US yields hit eight f***ing percent...",
+    "(2.96x) How the World’s Most Famous Nightclub Fell Apart | Last Days",
+    "(2.53x) The Distance Between Galaxies Is Worse Than You Think"
   ]
 }
