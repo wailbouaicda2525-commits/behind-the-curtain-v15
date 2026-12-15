@@ -1,36 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:cia_tibetan_program",
-  "topic": "CIA Tibetan program",
+  "event_id": "btc:operation_formation_star",
+  "topic": "Operation Formation Star",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/CIA_Tibetan_program"
+    "https://en.wikipedia.org/wiki/Operation_Formation_Star"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-15/scout/images/arch_01.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Seal_of_the_Central_Intelligence_Agency.svg/960px-Seal_of_the_Central_Intelligence_Agency.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "width": 960,
-      "height": 960
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-15/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/75/USS_Pueblo_%26_EC-121_Incident_Map_border_rev1.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 849,
+      "height": 660
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-15/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Gyalo_Thondup.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 640,
-      "height": 480
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-15/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Lhasa_Potala.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1000,
-      "height": 667
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-15/scout/images/arch_04.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/PanamaM-113JustCauseUS-Invasion.jpg/1920px-PanamaM-113JustCauseUS-Invasion.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-15/scout/images/arch_02.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/428-GX-USN_1162645_%2826195994824%29.jpg/1920px-428-GX-USN_1162645_%2826195994824%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1390
+      "height": 1406
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-15/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/A-4C_launches_from_USS_Enterprise_%28CVAN-65%29_1967.jpeg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1832,
+      "height": 1310
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-15/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Aerial_photo_of_USS_Rowan_%28DD-782%29_underway_in_the_Western_Pacific%2C_circa_in_early_1965_%28NH_103510-KN%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 719,
+      "height": 567
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-15/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Document_8-CIA_Intelligence_Report%2C_Merchant_Shipping_in_North_Korean_Ports_and_En_Route_dated_Jan-28-1968_page_1_0f_3.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1771,
+      "height": 2647
     }
   ],
   "ai_generated_visuals": false,
@@ -41,27 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "gb-ryan",
-    "voice": "en-GB-RyanNeural",
-    "rate": "+6%",
+    "id": "us-christopher",
+    "voice": "en-US-ChristopherNeural",
+    "rate": "+5%",
     "pitch": "-1Hz"
   },
   "edit_template": {
-    "id": "archive-cut-01",
+    "id": "archive-cut-18",
     "clip_order": [
       0,
-      1,
       2,
-      3
+      3,
+      1
     ],
     "still_order": [
       0,
-      1,
+      4,
+      3,
       2,
-      3
+      1
     ],
     "clip_seconds": 6.0,
-    "still_motion": "slow_push",
+    "still_motion": "slow_pull",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "live event categories + Wikidata non-human gate",
@@ -86,7 +93,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "b1d32af0d57ee3c739a0c29c7d6792b15d46dfe5b39c3d2efcd292e6522b51db",
+    "first_frame_pixel_sha256": "0364ebd5a24d3bfc65ab417c3a7da6021cb26a38ae2bbccade239b431a92dee4",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
