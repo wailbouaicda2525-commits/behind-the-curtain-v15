@@ -776,6 +776,16 @@
       },
       "finalized_at_utc": "2026-12-15T13:08:47.255499Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-15",
+      "event_id": "btc:operation_formation_star",
+      "story_title": "How Did the U.S. Navy’s Biggest 1968 Surge Aim to Calm a Global Crisis?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-15T17:30:07.509497Z",
+      "run_id": "49600037345",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
