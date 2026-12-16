@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:1983_beirut_barracks_bombings",
-  "topic": "1983 Beirut barracks bombings",
+  "event_id": "btc:general_counsel_of_the_central_intelligence_agency",
+  "topic": "General Counsel of the Central Intelligence Agency",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/1983_Beirut_barracks_bombings"
+    "https://en.wikipedia.org/wiki/General_Counsel_of_the_Central_Intelligence_Agency"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-16/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Beirutbarr.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 2550,
-      "height": 2131
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-16/scout/images/arch_01.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Seal_of_the_Central_Intelligence_Agency.svg/960px-Seal_of_the_Central_Intelligence_Agency.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 960,
+      "height": 960
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-16/scout/images/arch_02.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Beirut_Peacekeeping_Chapel_Sign_after_explosion.jpg/1920px-Beirut_Peacekeeping_Chapel_Sign_after_explosion.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-16/scout/images/arch_02.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Caroline_Krass%2C_DOD_General_Counsel.jpg/1920px-Caroline_Krass%2C_DOD_General_Counsel.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1275
+      "height": 2400
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-16/scout/images/arch_03.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Chaplains%2C_U.S._Marines_and_family_members_observe_a_moment_of_silence_at_memorial_services_for_the_241_Marines_killed_during_the_terrorist_bombing_of_the_barracks_at_Beirut_International_Airport_DM-SC-87-12363.jpg/1920px-thumbnail.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-16/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Courtney_Simmons_Elwood_official_photo_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1030,
+      "height": 1440
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-16/scout/images/arch_04.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/John_A._Rizzo_%28cropped%29.jpg/1920px-John_A._Rizzo_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1270
+      "height": 2559
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-16/scout/images/arch_04.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/4/47/MarineBarracksBeirut_23October1983.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 600,
-      "height": 560
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-16/scout/images/arch_05.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Marine_Barracks%2C_Beirut_1982.jpg/1920px-Marine_Barracks%2C_Beirut_1982.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1292
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-16/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Michael_Ellis_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 800,
+      "height": 1000
     }
   ],
   "ai_generated_visuals": false,
@@ -47,27 +47,27 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-roger",
-    "voice": "en-US-RogerNeural",
+    "id": "us-jenny",
+    "voice": "en-US-JennyNeural",
     "rate": "+5%",
-    "pitch": "-1Hz"
+    "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-10",
+    "id": "archive-cut-08",
     "clip_order": [
       0,
-      3,
+      2,
       1,
-      2
+      3
     ],
     "still_order": [
       0,
-      4,
       3,
       2,
-      1
+      1,
+      4
     ],
-    "clip_seconds": 7.5,
+    "clip_seconds": 8.0,
     "still_motion": "slow_pull",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
@@ -78,21 +78,10 @@
     "tiktok",
     "facebook_reels"
   ],
-  "opening": "story begins at frame 0 with exact-story moving archival film; no miniature is rendered",
+  "opening": "story begins at frame 0 with verified archival stills/B-roll; no miniature is rendered",
   "moving_archive_required": false,
-  "visual_fallback_used": false,
-  "archival_videos": [
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-16/archive_video_try_1/v20_wikimedia_exact_FileReaganSpeechBeirutBo_c01.mp4",
-      "source": "wikimedia_exact",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Reagan_Speech_Beirut_Bombing.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "source_start_sec": 69.39,
-      "source_duration_sec": 1387.821154487821,
-      "tag": "Reagan Speech Beirut Bombing.ogv [distinct cut 1/4 @ 69.4s]",
-      "is_archival": true,
-      "exact_story": true
-    }
-  ],
+  "visual_fallback_used": true,
+  "archival_videos": [],
   "output_qa": {
     "duration_seconds": 72.0,
     "width": 1080,
@@ -101,10 +90,10 @@
     "frames": 2160,
     "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
     "custom_miniature": false,
-    "exact_archival_video_count": 1,
-    "moving_archive_seconds": 8.5,
-    "first_frame_mode": "exact-story moving archival film",
-    "first_frame_pixel_sha256": "d40da33a029cc2bb2d8d2dab0361bd4441e77928a79a5c37f980d6505f07ac2b",
+    "exact_archival_video_count": 0,
+    "moving_archive_seconds": 0.0,
+    "first_frame_mode": "verified archival stills/B-roll",
+    "first_frame_pixel_sha256": "4cec38378249d9936f3025251ab736d63c3e1ebc9899379ef337103743b2155f",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
