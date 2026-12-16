@@ -844,6 +844,16 @@
       },
       "finalized_at_utc": "2026-12-16T17:38:04.795980Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-16",
+      "event_id": "btc:general_counsel_of_the_central_intelligence_agency",
+      "story_title": "Inside the CIA’s Legal Hub: How the Agency’s First Lawyer Shaped a Secre",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-16T23:30:07.199663Z",
+      "run_id": "49929617320",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
