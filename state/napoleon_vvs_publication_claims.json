@@ -832,11 +832,18 @@
       "slot": "pulse-peak-lunch-2026-12-16",
       "event_id": "btc:1983_beirut_barracks_bombings",
       "story_title": "What Triggered the Deadliest Single‑Day Attack on US Marines in 1983?",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-16T17:30:07.109087Z",
       "run_id": "49856773873",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b22cb198f9480ed42824fc5",
+        "facebook_reels": "1699587234887109",
+        "youtube_shorts": "J2eZs6yUfME"
+      },
+      "finalized_at_utc": "2026-12-16T17:38:04.795980Z",
+      "platform_failures": []
     }
   ]
 }
