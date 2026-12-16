@@ -810,6 +810,16 @@
       },
       "finalized_at_utc": "2026-12-15T23:36:53.641895Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-16",
+      "event_id": "btc:boeing_mq_25_stingray",
+      "story_title": "How Did the Navy Turn a Spy Drone Idea into the MQ‑25 Aerial Refueling S",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-16T13:00:06.686468Z",
+      "run_id": "49799797094",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
