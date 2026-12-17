@@ -883,11 +883,18 @@
       "slot": "pulse-peak-lunch-2026-12-17",
       "event_id": "btc:gulf_of_tonkin_incident",
       "story_title": "Did a phantom attack in the Gulf of Tonkin spark a war?",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-17T17:30:07.070559Z",
       "run_id": "50111438229",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b241c96f3cc4cb5c3ae3925",
+        "facebook_reels": "1157703310201392",
+        "youtube_shorts": "0fJVJIRcyfw"
+      },
+      "finalized_at_utc": "2026-12-17T17:40:37.958776Z",
+      "platform_failures": []
     }
   ]
 }
