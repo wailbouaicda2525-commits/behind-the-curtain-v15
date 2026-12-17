@@ -861,6 +861,16 @@
       },
       "finalized_at_utc": "2026-12-16T23:37:50.900608Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-17",
+      "event_id": "btc:cia_assassination_attempts_on_fidel_castro",
+      "story_title": "How Did the CIA Try to Kill Castro? The Secret Plots That Never Succeede",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-17T13:00:06.936572Z",
+      "run_id": "50056029209",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
