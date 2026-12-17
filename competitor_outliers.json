@@ -1,35 +1,26 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-16T06:31:15Z",
+  "updated_utc": "2026-12-17T06:31:29Z",
   "outliers": [
     {
       "channel": "Weird History",
       "video_id": "3i_D7psVb74",
       "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
-      "views": 296540,
-      "median": 98631,
-      "multiplier": 3.01
+      "views": 302846,
+      "median": 99237,
+      "multiplier": 3.05
     },
     {
       "channel": "The Infographics Show",
       "video_id": "vY6W3wUdN6Y",
       "title": "If US yields hit eight f***ing percent...",
-      "views": 663411,
-      "median": 231326,
-      "multiplier": 2.87
-    },
-    {
-      "channel": "The Infographics Show",
-      "video_id": "kA-gs5v9q_A",
-      "title": "The Distance Between Galaxies Is Worse Than You Think",
-      "views": 540997,
-      "median": 231326,
-      "multiplier": 2.34
+      "views": 675393,
+      "median": 244481,
+      "multiplier": 2.76
     }
   ],
   "top_outlier_patterns": [
-    "(3.01x) How the World’s Most Famous Nightclub Fell Apart | Last Days",
-    "(2.87x) If US yields hit eight f***ing percent...",
-    "(2.34x) The Distance Between Galaxies Is Worse Than You Think"
+    "(3.05x) How the World’s Most Famous Nightclub Fell Apart | Last Days",
+    "(2.76x) If US yields hit eight f***ing percent..."
   ]
 }
