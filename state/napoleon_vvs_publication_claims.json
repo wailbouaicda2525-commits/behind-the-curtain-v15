@@ -878,6 +878,16 @@
       },
       "finalized_at_utc": "2026-12-17T13:08:31.914955Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-17",
+      "event_id": "btc:gulf_of_tonkin_incident",
+      "story_title": "Did a phantom attack in the Gulf of Tonkin spark a war?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-17T17:30:07.070559Z",
+      "run_id": "50111438229",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
