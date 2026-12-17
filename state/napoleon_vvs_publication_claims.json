@@ -895,6 +895,16 @@
       },
       "finalized_at_utc": "2026-12-17T17:40:37.958776Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-17",
+      "event_id": "btc:gulf_of_sidra_incident_1981_",
+      "story_title": "How a Libyan 'Line of Death' Triggered a Deadly Air Clash in 1981",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-17T23:30:07.025850Z",
+      "run_id": "50181259119",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
