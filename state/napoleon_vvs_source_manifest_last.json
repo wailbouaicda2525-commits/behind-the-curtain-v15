@@ -1,36 +1,30 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:ungerberg_bunker_complex",
-  "topic": "Ungerberg Bunker Complex",
+  "event_id": "btc:operation_storm_333",
+  "topic": "Operation Storm-333",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Ungerberg_Bunker_Complex"
+    "https://en.wikipedia.org/wiki/Operation_Storm-333"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-18/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Bunkermuseum_Ungerberg_3_Bunker_Einblick.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 1600,
-      "height": 1200
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-18/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Evstafiev-40th_army_HQ-Amin-palace-Kabul.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 600,
+      "height": 387
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-18/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Bunkermuseum_Ungerberg_3_Feste_Anlage.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1600,
-      "height": 1200
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-18/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/USSR_Airborne_troops_emblem1_1991.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1425,
+      "height": 1864
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-18/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Bunkermuseum_Ungerberg_3_Funkraum.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1600,
-      "height": 1200
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-18/scout/images/arch_04.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Bunkermuseum_Ungerberg_3_Mannschaftsunterkunft.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1600,
-      "height": 1200
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-18/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/%D0%94%D0%B2%D0%BE%D1%80%D0%B5%D1%86_%D1%81%D0%BE_%D1%81%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B_%D0%BF%D1%80%D0%B0%D0%B2%D0%BE%D0%B3%D0%BE_%D0%BA%D1%80%D1%8B%D0%BB%D0%B0_27_12_79.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1629,
+      "height": 1085
     }
   ],
   "ai_generated_visuals": false,
@@ -41,27 +35,26 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "gb-sonia",
-    "voice": "en-GB-SoniaNeural",
-    "rate": "+4%",
-    "pitch": "+0Hz"
+    "id": "ca-liam",
+    "voice": "en-CA-LiamNeural",
+    "rate": "+5%",
+    "pitch": "-1Hz"
   },
   "edit_template": {
-    "id": "archive-cut-06",
+    "id": "archive-cut-09",
     "clip_order": [
       0,
-      2,
+      3,
       1,
-      3
+      2
     ],
     "still_order": [
       0,
-      3,
-      2,
-      1
+      1,
+      2
     ],
     "clip_seconds": 7.0,
-    "still_motion": "gentle_right",
+    "still_motion": "slow_push",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "live event categories + Wikidata non-human gate",
@@ -86,7 +79,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "252f49873d48632bdb388126130da4de836db220bc1c8dc5b8fbc64188c1643f",
+    "first_frame_pixel_sha256": "3eb25ec00728a7c0521f0536fef4ce1a70a60ad85ca103daed82e3e7465b131b",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
