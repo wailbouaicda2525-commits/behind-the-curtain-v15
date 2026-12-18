@@ -929,6 +929,16 @@
       },
       "finalized_at_utc": "2026-12-18T13:07:34.288965Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-18",
+      "event_id": "btc:operation_storm_333",
+      "story_title": "How a Midnight Raid on Tajbeg Palace Ignited the Soviet‑Afghan War",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-18T17:30:07.142721Z",
+      "run_id": "50347332133",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
