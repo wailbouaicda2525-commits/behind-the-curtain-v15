@@ -946,6 +946,16 @@
       },
       "finalized_at_utc": "2026-12-18T17:37:40.798735Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-18",
+      "event_id": "btc:listening_station",
+      "story_title": "What Secrets Were Uncovered at Fife’s 1968 Radio Listening Station?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-18T23:30:07.446771Z",
+      "run_id": "50408743497",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
