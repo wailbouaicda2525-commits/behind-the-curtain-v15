@@ -1,30 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:operation_storm_333",
-  "topic": "Operation Storm-333",
+  "event_id": "btc:listening_station",
+  "topic": "Listening station",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Operation_Storm-333"
+    "https://en.wikipedia.org/wiki/Listening_station"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-18/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Evstafiev-40th_army_HQ-Amin-palace-Kabul.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 600,
-      "height": 387
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-18/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Antenne_tour_Eiffel_1914.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 1162,
+      "height": 1181
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-18/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/USSR_Airborne_troops_emblem1_1991.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1425,
-      "height": 1864
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-18/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Onyx-Zimmerwald-5.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1718,
+      "height": 2500
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-18/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/%D0%94%D0%B2%D0%BE%D1%80%D0%B5%D1%86_%D1%81%D0%BE_%D1%81%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B_%D0%BF%D1%80%D0%B0%D0%B2%D0%BE%D0%B3%D0%BE_%D0%BA%D1%80%D1%8B%D0%BB%D0%B0_27_12_79.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1629,
-      "height": 1085
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-18/scout/images/arch_03.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Operators_are_standing_by.jpg/1920px-Operators_are_standing_by.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1278
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-18/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/76/PICT05618_AusschnittTeufelsberg_P_b_k.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1024,
+      "height": 650
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-18/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/RAF_Menwith_Hill_2_excerpt.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1879,
+      "height": 746
     }
   ],
   "ai_generated_visuals": false,
@@ -35,26 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "ca-liam",
-    "voice": "en-CA-LiamNeural",
-    "rate": "+5%",
+    "id": "au-william",
+    "voice": "en-AU-WilliamNeural",
+    "rate": "+4%",
     "pitch": "-1Hz"
   },
   "edit_template": {
-    "id": "archive-cut-09",
+    "id": "archive-cut-19",
     "clip_order": [
       0,
+      2,
       3,
-      1,
-      2
+      1
     ],
     "still_order": [
       0,
+      2,
+      4,
       1,
-      2
+      3
     ],
-    "clip_seconds": 7.0,
-    "still_motion": "slow_push",
+    "clip_seconds": 6.5,
+    "still_motion": "gentle_left",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "live event categories + Wikidata non-human gate",
@@ -79,7 +93,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "3eb25ec00728a7c0521f0536fef4ce1a70a60ad85ca103daed82e3e7465b131b",
+    "first_frame_pixel_sha256": "a8808f98e2ec17b27f69f8828ea4469ef287a1066bbaec5dc11869c865bc5932",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
