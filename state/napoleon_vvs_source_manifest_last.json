@@ -1,36 +1,36 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:gulf_of_sidra_incident_1981_",
-  "topic": "Gulf of Sidra incident (1981)",
+  "event_id": "btc:ungerberg_bunker_complex",
+  "topic": "Ungerberg Bunker Complex",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Gulf_of_Sidra_incident_(1981)"
+    "https://en.wikipedia.org/wiki/Ungerberg_Bunker_Complex"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-17/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/4/47/1981_Gulf_of_Sidra_incident._F-14_Fast_Eagle_107%2C_from_VF-41_about_to_shoot_down_a_Libyan_Su-22_with_an_AIM-9_Sidewinde.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 864,
-      "height": 732
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-18/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Bunkermuseum_Ungerberg_3_Bunker_Einblick.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 1600,
+      "height": 1200
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-17/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/F-4J_of_VF-74_with_Libyan_MiG-23_over_Gulf_of_Sidra_1981.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1583,
-      "height": 1186
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-18/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Bunkermuseum_Ungerberg_3_Feste_Anlage.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1600,
+      "height": 1200
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-17/scout/images/arch_03.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/F14_Reagan_Library.JPG/1920px-F14_Reagan_Library.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1280
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-18/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Bunkermuseum_Ungerberg_3_Funkraum.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1600,
+      "height": 1200
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-17/scout/images/arch_04.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Fast_Eagle_102.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 700,
-      "height": 384
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-18/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Bunkermuseum_Ungerberg_3_Mannschaftsunterkunft.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1600,
+      "height": 1200
     }
   ],
   "ai_generated_visuals": false,
@@ -41,13 +41,13 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-andrew",
-    "voice": "en-US-AndrewNeural",
-    "rate": "+5%",
-    "pitch": "-1Hz"
+    "id": "gb-sonia",
+    "voice": "en-GB-SoniaNeural",
+    "rate": "+4%",
+    "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-05",
+    "id": "archive-cut-06",
     "clip_order": [
       0,
       2,
@@ -56,12 +56,12 @@
     ],
     "still_order": [
       0,
-      1,
+      3,
       2,
-      3
+      1
     ],
-    "clip_seconds": 6.5,
-    "still_motion": "gentle_left",
+    "clip_seconds": 7.0,
+    "still_motion": "gentle_right",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "live event categories + Wikidata non-human gate",
@@ -86,7 +86,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "cf3bdef890efe2c21df83e494b9b28bc4da5a4ff34c3aabb7d291fd6f95b7f73",
+    "first_frame_pixel_sha256": "252f49873d48632bdb388126130da4de836db220bc1c8dc5b8fbc64188c1643f",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
