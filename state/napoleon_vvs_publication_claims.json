@@ -912,6 +912,16 @@
       },
       "finalized_at_utc": "2026-12-17T23:36:24.593550Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-18",
+      "event_id": "btc:ungerberg_bunker_complex",
+      "story_title": "Inside Austria’s Secret Cold War Bunker: The Ungerberg Defense Fortress",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-18T13:00:06.719785Z",
+      "run_id": "50298102059",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
