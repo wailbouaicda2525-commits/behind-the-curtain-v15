@@ -997,6 +997,16 @@
       },
       "finalized_at_utc": "2026-12-19T17:36:08.507935Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-19",
+      "event_id": "btc:drag_r_fort",
+      "story_title": "How Denmark’s Dragør Fort Guarded Copenhagen’s Harbor for a Century",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-19T23:30:06.864068Z",
+      "run_id": "50552591141",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
