@@ -8840,5 +8840,150 @@
       "manifest": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-19/multilingual_assets/YOVBq2h0aNc/dubbing/dub_manifest.json"
     },
     "youtube_status": "published"
+  },
+  {
+    "id": "btc:drag_r_fort",
+    "title": "How Denmark’s Dragør Fort Guarded Copenhagen’s Harbor for a Century",
+    "release_at_utc": "2026-12-19T23:30:00Z",
+    "duration_seconds": 72.0,
+    "source_only_visuals": true,
+    "custom_miniature": false,
+    "voice_profile_id": "us-michelle",
+    "voice_name": "en-US-MichelleNeural",
+    "edit_template_id": "archive-cut-03",
+    "production_system": "NAPOLEON VVS",
+    "story_topic": "Dragør Fort",
+    "story_first": true,
+    "person_led": false,
+    "platforms": [
+      "tiktok",
+      "facebook_reels",
+      "youtube_shorts"
+    ],
+    "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
+    "exact_archival_video_count": 0,
+    "moving_archive_seconds": 0.0,
+    "production_local_date": "2026-12-20",
+    "book_endcard": {
+      "status": "appended",
+      "asin": "B0HT8718HT",
+      "book": "THE DECLASSIFIED VAULT",
+      "tiktok": {
+        "status": "not_shown"
+      },
+      "facebook": {
+        "status": "not_shown"
+      },
+      "youtube": {
+        "seconds": 10.6,
+        "voice": true,
+        "with_url": true,
+        "voice_error": null
+      }
+    },
+    "tiktok_channel": "primary",
+    "tiktok_channel_id": "6b0a87778541f09ecbcfe393",
+    "buffer_post_id": "6b2713db425e7504c469277a",
+    "tiktok_status": "sent",
+    "tiktok_external_link": "https://tiktok.com/@behind.the.curtai840/video/7721161931696000289",
+    "social_slot": "pulse-peak-dinner-2026-12-19",
+    "publication_kind": "peak_dinner",
+    "publication_key": "peak-dinner-2026-12-19",
+    "accepted_at_utc": "2026-12-19T23:33:27.590300+00:00",
+    "tiktok_oneframe_cover": true,
+    "tiktok_oneframe_cover_error": null,
+    "thumbnail_offset_ms": 0,
+    "tiktok_cover_name": "DRAGØR FORT",
+    "tiktok_cover_sha256": "8e24b5271c83a346301567a55394f0da9abc4ca07638b8d3199c8f15c266ee8d",
+    "tiktok_cover_photo_sha256": "a8887aa196239aa388a458c62f0f0375c64a1a4005197fbc6a5d54814101515b",
+    "tiktok_cover_image_source": "ai",
+    "tiktok_cover_ai_engine": "huggingface-flux",
+    "tiktok_cover_idea": {
+      "seed": "btc:drag_r_fort|0",
+      "image_source": 0.804176820383943,
+      "family": 0.9978684545588042,
+      "order": 0.187172469327323,
+      "anchor": 0.20607537782502705,
+      "photo_share": 0.9507550848376705,
+      "split": 0.2089278572075054,
+      "gap": 0.502298878668645,
+      "shape": 0.7517810302696726,
+      "band": 0.5600197796946937,
+      "align": 0.3818860304362579,
+      "name_scale": 0.3702324609187495,
+      "name_shift": -0.2139045890794251,
+      "rule": 0.9639064752172287,
+      "rule_len": 0.8910846478182317,
+      "rule_thick": 0.5936836862869159,
+      "rule_color": 0.3150075682360105,
+      "bar": 0.8574687094718038,
+      "red": 0.6189909789274015,
+      "tone_kind": 0.4121723716203999,
+      "tone_strength": 0.395409948514839,
+      "name_color": 0.8105804499386527,
+      "zoom": 0.16493246955039886,
+      "focus_x": 0.8924207517660186,
+      "focus_y": 0.5837730446929997,
+      "zoom2": 0.5120480812894673,
+      "focus2_x": 0.5145775960528349,
+      "focus2_y": 0.8155140378545795,
+      "frame_inset": 0.26398520165825834,
+      "frame_thick": 0.4478548205086512,
+      "frame_color": 0.6767472953240218,
+      "plate": 0.30952597152519423,
+      "plate_dx": 0.7581187564219134,
+      "plate_dy": 0.785749925555765,
+      "margin_x": 0.10818151176861324,
+      "ornament": 0.15947071764617948,
+      "ornament_size": 0.5959050858953974,
+      "ornament_shift": -0.38324302737823834
+    },
+    "tiktok_cover_unique": true,
+    "tiktok_asset_sha256": "4b80d10a78b02904ec1e284c79b35474179fdcd2ed2b7cdbcec336d89dc82a5a",
+    "tiktok_oneframe_verified": true,
+    "facebook_reel_id": "1152023544253895",
+    "facebook_status": "published",
+    "crossposted_same_asset": false,
+    "youtube_video_id": "eYRVgEt60p0",
+    "youtube_url": "https://www.youtube.com/shorts/eYRVgEt60p0",
+    "youtube_channel_id": "UCL-K8JsZ68sjxMLB_bPmqGw",
+    "youtube_channel_title": "Behind The Curtain",
+    "youtube_title": "How Denmark’s Dragør Fort Guarded Copenhagen’s Harbor for a Century #Shorts",
+    "youtube_thumbnail": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-19/tiktok_oneframe/youtube_short_thumbnail_1080x1920.jpg",
+    "youtube_thumbnail_set": true,
+    "youtube_multilingual": {
+      "status": "prepared",
+      "languages": [
+        "en",
+        "fr",
+        "es",
+        "de",
+        "pt",
+        "it",
+        "ar",
+        "ru"
+      ],
+      "localized_metadata": [
+        "en",
+        "es",
+        "fr"
+      ],
+      "caption_tracks": [
+        "fr",
+        "es"
+      ],
+      "dubbed_video_files": [
+        "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-19/multilingual_assets/eYRVgEt60p0/dubbing/dub_fr.mp4",
+        "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-19/multilingual_assets/eYRVgEt60p0/dubbing/dub_es.mp4"
+      ],
+      "dub_audio_files": [
+        "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-19/multilingual_assets/eYRVgEt60p0/dubbing/fr.mp3",
+        "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-19/multilingual_assets/eYRVgEt60p0/dubbing/es.mp3"
+      ],
+      "dub_tracks_attached": false,
+      "package_zip": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-19/multilingual_assets/eYRVgEt60p0/dubbing_8_languages.zip",
+      "manifest": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-19/multilingual_assets/eYRVgEt60p0/dubbing/dub_manifest.json"
+    },
+    "youtube_status": "published"
   }
 ]
