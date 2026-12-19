@@ -963,6 +963,16 @@
       },
       "finalized_at_utc": "2026-12-18T23:36:38.387599Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-19",
+      "event_id": "btc:hainan_island_incident",
+      "story_title": "What Triggered the Ten‑Day US‑China Standoff Over Hainan in 2001?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-19T13:00:06.839856Z",
+      "run_id": "50489043735",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
