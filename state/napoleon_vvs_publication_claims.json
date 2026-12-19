@@ -980,6 +980,16 @@
       },
       "finalized_at_utc": "2026-12-19T13:08:17.403610Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-19",
+      "event_id": "btc:fort_bangsbo",
+      "story_title": "What Secrets Lurked Beneath Denmark's Hidden WWII Fortress?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-19T17:30:06.670892Z",
+      "run_id": "50516068597",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
