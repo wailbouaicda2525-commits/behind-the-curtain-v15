@@ -8695,5 +8695,150 @@
       "manifest": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-19/multilingual_assets/9VX_gqL__xo/dubbing/dub_manifest.json"
     },
     "youtube_status": "published"
+  },
+  {
+    "id": "btc:fort_bangsbo",
+    "title": "What Secrets Lurked Beneath Denmark's Hidden WWII Fortress?",
+    "release_at_utc": "2026-12-19T17:30:00Z",
+    "duration_seconds": 72.0,
+    "source_only_visuals": true,
+    "custom_miniature": false,
+    "voice_profile_id": "us-brian",
+    "voice_name": "en-US-BrianNeural",
+    "edit_template_id": "archive-cut-07",
+    "production_system": "NAPOLEON VVS",
+    "story_topic": "Fort Bangsbo",
+    "story_first": true,
+    "person_led": false,
+    "platforms": [
+      "tiktok",
+      "facebook_reels",
+      "youtube_shorts"
+    ],
+    "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
+    "exact_archival_video_count": 0,
+    "moving_archive_seconds": 0.0,
+    "production_local_date": "2026-12-19",
+    "book_endcard": {
+      "status": "appended",
+      "asin": "B0HT8718HT",
+      "book": "THE DECLASSIFIED VAULT",
+      "tiktok": {
+        "status": "not_shown"
+      },
+      "facebook": {
+        "status": "not_shown"
+      },
+      "youtube": {
+        "seconds": 10.6,
+        "voice": true,
+        "with_url": true,
+        "voice_error": null
+      }
+    },
+    "tiktok_channel": "primary",
+    "tiktok_channel_id": "6b0a87778541f09ecbcfe393",
+    "buffer_post_id": "6b26bf748853afb10bd72005",
+    "tiktok_status": "sent",
+    "tiktok_external_link": "https://tiktok.com/@behind.the.curtai840/video/7721069196632722721",
+    "social_slot": "pulse-peak-lunch-2026-12-19",
+    "publication_kind": "peak_lunch",
+    "publication_key": "peak-lunch-2026-12-19",
+    "accepted_at_utc": "2026-12-19T17:33:46.289818+00:00",
+    "tiktok_oneframe_cover": true,
+    "tiktok_oneframe_cover_error": null,
+    "thumbnail_offset_ms": 0,
+    "tiktok_cover_name": "FORT BANGSBO",
+    "tiktok_cover_sha256": "f76fa1bff63626af65a977f886c31dcafdba3c14b4f274d2505eeb4d60f13f0e",
+    "tiktok_cover_photo_sha256": "130f788cc4390de0bdfdc95bcb3e5cf9e41ed824c2178dc7ce77d287b054d8ca",
+    "tiktok_cover_image_source": "ai",
+    "tiktok_cover_ai_engine": "huggingface-flux",
+    "tiktok_cover_idea": {
+      "seed": "btc:fort_bangsbo|0",
+      "image_source": 0.7837947075417594,
+      "family": 0.5611516531453085,
+      "order": 0.411854681777869,
+      "anchor": 0.6160679351158733,
+      "photo_share": 0.9172939398645806,
+      "split": 0.8070490722710704,
+      "gap": 0.8221107421797074,
+      "shape": 0.11074043214273899,
+      "band": 0.6791043147737188,
+      "align": 0.5835390604060325,
+      "name_scale": 0.11142234545257734,
+      "name_shift": -0.4940218492383286,
+      "rule": 0.04370517894199388,
+      "rule_len": 0.40309562849044445,
+      "rule_thick": 0.6302141481773791,
+      "rule_color": 0.8351261308874939,
+      "bar": 0.08834624293650728,
+      "red": 0.2288845703087502,
+      "tone_kind": 0.7612832142935942,
+      "tone_strength": 0.8371971601543028,
+      "name_color": 0.15807934293809822,
+      "zoom": 0.6452846417979349,
+      "focus_x": 0.7135744449201514,
+      "focus_y": 0.05937719933914021,
+      "zoom2": 0.09537649800648884,
+      "focus2_x": 0.682031071596098,
+      "focus2_y": 0.608465295464173,
+      "frame_inset": 0.7839302907175795,
+      "frame_thick": 0.4879768528946178,
+      "frame_color": 0.18234067197396753,
+      "plate": 0.2972471448787265,
+      "plate_dx": -0.26265279617556336,
+      "plate_dy": -0.9173945525253913,
+      "margin_x": 0.41996057790497754,
+      "ornament": 0.9150433148880438,
+      "ornament_size": 0.24309211159193878,
+      "ornament_shift": -0.0026164528801329023
+    },
+    "tiktok_cover_unique": true,
+    "tiktok_asset_sha256": "465918e4fdddef1b198380817c8a953893462a910b48a050cf63664a9dbb6e53",
+    "tiktok_oneframe_verified": true,
+    "facebook_reel_id": "1185349187289028",
+    "facebook_status": "published",
+    "crossposted_same_asset": false,
+    "youtube_video_id": "YOVBq2h0aNc",
+    "youtube_url": "https://www.youtube.com/shorts/YOVBq2h0aNc",
+    "youtube_channel_id": "UCL-K8JsZ68sjxMLB_bPmqGw",
+    "youtube_channel_title": "Behind The Curtain",
+    "youtube_title": "What Secrets Lurked Beneath Denmark's Hidden WWII Fortress? #Shorts",
+    "youtube_thumbnail": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-19/tiktok_oneframe/youtube_short_thumbnail_1080x1920.jpg",
+    "youtube_thumbnail_set": true,
+    "youtube_multilingual": {
+      "status": "prepared",
+      "languages": [
+        "en",
+        "fr",
+        "es",
+        "de",
+        "pt",
+        "it",
+        "ar",
+        "ru"
+      ],
+      "localized_metadata": [
+        "en",
+        "es",
+        "fr"
+      ],
+      "caption_tracks": [
+        "fr",
+        "es"
+      ],
+      "dubbed_video_files": [
+        "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-19/multilingual_assets/YOVBq2h0aNc/dubbing/dub_fr.mp4",
+        "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-19/multilingual_assets/YOVBq2h0aNc/dubbing/dub_es.mp4"
+      ],
+      "dub_audio_files": [
+        "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-19/multilingual_assets/YOVBq2h0aNc/dubbing/fr.mp3",
+        "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-19/multilingual_assets/YOVBq2h0aNc/dubbing/es.mp3"
+      ],
+      "dub_tracks_attached": false,
+      "package_zip": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-19/multilingual_assets/YOVBq2h0aNc/dubbing_8_languages.zip",
+      "manifest": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-19/multilingual_assets/YOVBq2h0aNc/dubbing/dub_manifest.json"
+    },
+    "youtube_status": "published"
   }
 ]
