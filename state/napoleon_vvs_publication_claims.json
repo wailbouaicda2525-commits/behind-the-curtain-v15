@@ -1014,6 +1014,16 @@
       },
       "finalized_at_utc": "2026-12-19T23:35:42.998429Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-20",
+      "event_id": "btc:boeing_rc_135",
+      "story_title": "How a Modified Boeing Airliner Became the Cold War’s Eyes in the Sky?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-20T13:00:06.781450Z",
+      "run_id": "50626939659",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
