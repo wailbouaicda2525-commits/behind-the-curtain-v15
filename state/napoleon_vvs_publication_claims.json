@@ -1036,11 +1036,18 @@
       "slot": "pulse-peak-lunch-2026-12-20",
       "event_id": "btc:1989_air_battle_near_tobruk",
       "story_title": "What sparked the 1989 Libyan‑U.S. Air Clash 40 Miles off Tobruk?",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-20T17:30:07.002252Z",
       "run_id": "50655428917",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b28110dc7a6e541bd50c028",
+        "facebook_reels": "1709762283837410",
+        "youtube_shorts": "co26iLQxOgY"
+      },
+      "finalized_at_utc": "2026-12-20T17:38:00.323323Z",
+      "platform_failures": []
     }
   ]
 }
