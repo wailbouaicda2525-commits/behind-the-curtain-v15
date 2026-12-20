@@ -1,26 +1,17 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-19T06:31:15Z",
+  "updated_utc": "2026-12-20T06:31:31Z",
   "outliers": [
     {
       "channel": "Weird History",
       "video_id": "3i_D7psVb74",
       "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
-      "views": 311364,
-      "median": 100330,
-      "multiplier": 3.1
-    },
-    {
-      "channel": "The Infographics Show",
-      "video_id": "vY6W3wUdN6Y",
-      "title": "If US yields hit eight f***ing percent...",
-      "views": 685289,
-      "median": 254989,
-      "multiplier": 2.69
+      "views": 314419,
+      "median": 100776,
+      "multiplier": 3.12
     }
   ],
   "top_outlier_patterns": [
-    "(3.1x) How the World’s Most Famous Nightclub Fell Apart | Last Days",
-    "(2.69x) If US yields hit eight f***ing percent..."
+    "(3.12x) How the World’s Most Famous Nightclub Fell Apart | Last Days"
   ]
 }
