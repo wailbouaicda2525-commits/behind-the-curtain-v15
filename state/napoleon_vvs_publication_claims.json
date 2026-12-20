@@ -1048,6 +1048,16 @@
       },
       "finalized_at_utc": "2026-12-20T17:38:00.323323Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-20",
+      "event_id": "btc:underground_project_131",
+      "story_title": "What Cold War bunker lies beneath Hubei? The secret of Project 131",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-20T23:30:07.337382Z",
+      "run_id": "50693494478",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
