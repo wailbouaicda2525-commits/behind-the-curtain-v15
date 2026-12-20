@@ -1031,6 +1031,16 @@
       },
       "finalized_at_utc": "2026-12-20T13:06:57.657825Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-20",
+      "event_id": "btc:1989_air_battle_near_tobruk",
+      "story_title": "What sparked the 1989 Libyan‑U.S. Air Clash 40 Miles off Tobruk?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-20T17:30:07.002252Z",
+      "run_id": "50655428917",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
