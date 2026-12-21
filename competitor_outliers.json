@@ -1,17 +1,26 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-20T06:31:31Z",
+  "updated_utc": "2026-12-21T06:31:20Z",
   "outliers": [
     {
       "channel": "Weird History",
       "video_id": "3i_D7psVb74",
       "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
-      "views": 314419,
-      "median": 100776,
-      "multiplier": 3.12
+      "views": 320004,
+      "median": 102341,
+      "multiplier": 3.13
+    },
+    {
+      "channel": "The Infographics Show",
+      "video_id": "PfP4Uen3P9k",
+      "title": "Zillow Warns: Worst Debt CRISIS in 19 Years",
+      "views": 474040,
+      "median": 207212,
+      "multiplier": 2.29
     }
   ],
   "top_outlier_patterns": [
-    "(3.12x) How the World’s Most Famous Nightclub Fell Apart | Last Days"
+    "(3.13x) How the World’s Most Famous Nightclub Fell Apart | Last Days",
+    "(2.29x) Zillow Warns: Worst Debt CRISIS in 19 Years"
   ]
 }
