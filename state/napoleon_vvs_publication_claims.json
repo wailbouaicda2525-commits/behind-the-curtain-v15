@@ -1082,6 +1082,16 @@
       },
       "finalized_at_utc": "2026-12-21T13:08:24.603803Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-21",
+      "event_id": "btc:boeing_x_45",
+      "story_title": "How the Boeing X-45 Paved the Way for Autonomous Combat Drones?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-21T17:30:06.915144Z",
+      "run_id": "50855709725",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
