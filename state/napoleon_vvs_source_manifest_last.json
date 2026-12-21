@@ -1,30 +1,30 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:underground_project_131",
-  "topic": "Underground Project 131",
+  "event_id": "btc:protection_of_czechoslovak_borders_during_the_cold_war",
+  "topic": "Protection of Czechoslovak borders during the Cold War",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Underground_Project_131"
+    "https://en.wikipedia.org/wiki/Protection_of_Czechoslovak_borders_during_the_Cold_War"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-20/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Project131-tunnel-entrance-9746.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-21/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Border_Fence_Cizov_CzechRep.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
       "width": 2048,
       "height": 1536
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-20/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Project-131-door-9755.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1600,
-      "height": 1200
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-21/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/DNV_opona.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 768,
+      "height": 1024
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-20/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Project-131-tunnel-9756.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1600,
-      "height": 1200
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-21/scout/images/arch_03.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Mahnmal_Grenze_CSSR_Devin_SK.JPG/1920px-Mahnmal_Grenze_CSSR_Devin_SK.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1440
     }
   ],
   "ai_generated_visuals": false,
@@ -35,13 +35,13 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-ava",
-    "voice": "en-US-AvaNeural",
-    "rate": "+5%",
-    "pitch": "+0Hz"
+    "id": "gb-thomas",
+    "voice": "en-GB-ThomasNeural",
+    "rate": "+4%",
+    "pitch": "-1Hz"
   },
   "edit_template": {
-    "id": "archive-cut-16",
+    "id": "archive-cut-15",
     "clip_order": [
       0,
       1,
@@ -53,8 +53,8 @@
       2,
       1
     ],
-    "clip_seconds": 6.5,
-    "still_motion": "slow_pull",
+    "clip_seconds": 6.0,
+    "still_motion": "slow_push",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "live event categories + Wikidata non-human gate",
@@ -79,7 +79,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "8b2d91f971da7be71f3b43f8ac763b30389c5931fec43a97fca3cc3c273cd1ef",
+    "first_frame_pixel_sha256": "6f25369909604945276c09aa50775875d7d3103800fe8bf229a82fbe1692209e",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
