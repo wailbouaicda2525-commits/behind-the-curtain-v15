@@ -1065,6 +1065,16 @@
       },
       "finalized_at_utc": "2026-12-20T23:39:43.266431Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-21",
+      "event_id": "btc:protection_of_czechoslovak_borders_during_the_cold_war",
+      "story_title": "How Czechoslovakia Built Its Own Iron Curtain After 1951",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-21T13:00:06.904220Z",
+      "run_id": "50803653822",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
