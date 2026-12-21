@@ -1099,6 +1099,16 @@
       },
       "finalized_at_utc": "2026-12-21T17:38:46.890909Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-21",
+      "event_id": "btc:joint_strike_fighter_program",
+      "story_title": "How the Joint Strike Fighter Program Became the $2 Trillion F‑35 Endeavo",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-21T23:30:07.104391Z",
+      "run_id": "50923111065",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
