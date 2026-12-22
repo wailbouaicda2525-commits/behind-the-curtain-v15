@@ -1,26 +1,43 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-21T06:31:20Z",
+  "updated_utc": "2026-12-22T06:31:19Z",
   "outliers": [
     {
       "channel": "Weird History",
       "video_id": "3i_D7psVb74",
       "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
-      "views": 320004,
-      "median": 102341,
-      "multiplier": 3.13
+      "views": 323609,
+      "median": 103899,
+      "multiplier": 3.11
     },
     {
       "channel": "The Infographics Show",
       "video_id": "PfP4Uen3P9k",
       "title": "Zillow Warns: Worst Debt CRISIS in 19 Years",
-      "views": 474040,
-      "median": 207212,
-      "multiplier": 2.29
+      "views": 479832,
+      "median": 167257,
+      "multiplier": 2.87
+    },
+    {
+      "channel": "The Infographics Show",
+      "video_id": "OijL3Il1rKw",
+      "title": "Why Being Stronger Backfired for Neanderthals",
+      "views": 440923,
+      "median": 167257,
+      "multiplier": 2.64
+    },
+    {
+      "channel": "The Infographics Show",
+      "video_id": "xgDT1QoEKOU",
+      "title": "Apple and Meta are Betting Against the AI Cloud...",
+      "views": 409623,
+      "median": 167257,
+      "multiplier": 2.45
     }
   ],
   "top_outlier_patterns": [
-    "(3.13x) How the World’s Most Famous Nightclub Fell Apart | Last Days",
-    "(2.29x) Zillow Warns: Worst Debt CRISIS in 19 Years"
+    "(3.11x) How the World’s Most Famous Nightclub Fell Apart | Last Days",
+    "(2.87x) Zillow Warns: Worst Debt CRISIS in 19 Years",
+    "(2.64x) Why Being Stronger Backfired for Neanderthals"
   ]
 }
