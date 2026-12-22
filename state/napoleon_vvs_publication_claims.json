@@ -1133,6 +1133,16 @@
       },
       "finalized_at_utc": "2026-12-22T13:10:26.437403Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-22",
+      "event_id": "btc:desoto_patrol",
+      "story_title": "How a Tiny Shipping Container Sparked the Gulf of Tonkin Crisis",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-22T17:30:07.418893Z",
+      "run_id": "51120397183",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
