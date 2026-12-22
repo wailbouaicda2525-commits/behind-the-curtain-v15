@@ -1150,6 +1150,16 @@
       },
       "finalized_at_utc": "2026-12-22T17:36:43.577860Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-22",
+      "event_id": "btc:operation_brother_sam",
+      "story_title": "How a U.S. Navy Fleet Almost Fueled Brazil’s 1964 Coup",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-22T23:30:06.886045Z",
+      "run_id": "51195473433",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
