@@ -1116,6 +1116,16 @@
       },
       "finalized_at_utc": "2026-12-21T23:38:48.922456Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-22",
+      "event_id": "btc:chengdu_j_20",
+      "story_title": "How China Secretly Launched Its First Stealth Fighter in 2011",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-22T13:00:07.477469Z",
+      "run_id": "51060905842",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
