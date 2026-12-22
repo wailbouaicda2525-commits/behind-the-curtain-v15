@@ -1,30 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:joint_strike_fighter_program",
-  "topic": "Joint Strike Fighter program",
+  "event_id": "btc:chengdu_j_20",
+  "topic": "Chengdu J-20",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Joint_Strike_Fighter_program"
+    "https://en.wikipedia.org/wiki/Chengdu_J-20"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-21/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/X-32_X-35_Edwards.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 1180,
-      "height": 783
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-22/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/J-20_at_CCAS2022_%2820220827103424%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 1379,
+      "height": 919
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-21/scout/images/arch_02.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Boeing_X-32B_Patuxent.jpg/1920px-Boeing_X-32B_Patuxent.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1185
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-22/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Aviacionavion.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1600,
+      "height": 1600
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-21/scout/images/arch_03.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Lockheed_F-35_Joint_Strike_Fighter.jpg/1920px-Lockheed_F-35_Joint_Strike_Fighter.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1483
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-22/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Chinese_J-20A_at_Zhuhai_Airshow_2026.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 720,
+      "height": 480
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-22/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Chinese_J-20S.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1290,
+      "height": 623
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-22/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/First_Chinese_J-20_Fifth_Generation_Production_Fighter.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1419,
+      "height": 798
     }
   ],
   "ai_generated_visuals": false,
@@ -35,26 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "gb-ryan",
-    "voice": "en-GB-RyanNeural",
-    "rate": "+6%",
+    "id": "us-christopher",
+    "voice": "en-US-ChristopherNeural",
+    "rate": "+5%",
     "pitch": "-1Hz"
   },
   "edit_template": {
-    "id": "archive-cut-01",
+    "id": "archive-cut-18",
     "clip_order": [
       0,
-      1,
       2,
-      3
+      3,
+      1
     ],
     "still_order": [
       0,
-      1,
-      2
+      4,
+      3,
+      2,
+      1
     ],
     "clip_seconds": 6.0,
-    "still_motion": "slow_push",
+    "still_motion": "slow_pull",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "live event categories + Wikidata non-human gate",
@@ -79,7 +93,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "5c00dc843c24b822805f9e8d4d1aaaa7e71ed6cd3201de6ab66c598fa92ab282",
+    "first_frame_pixel_sha256": "f9ea02d86b57a4ff75d5c650e2f6be921fef84f9d6d332c976bdba52b78dfbfd",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
