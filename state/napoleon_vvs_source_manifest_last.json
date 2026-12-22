@@ -1,30 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:desoto_patrol",
-  "topic": "DESOTO patrol",
+  "event_id": "btc:operation_brother_sam",
+  "topic": "Operation Brother Sam",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/DESOTO_patrol"
+    "https://en.wikipedia.org/wiki/Operation_Brother_Sam"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-22/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/USS_De_Haven_%28DD-727%29_underway_off_the_coast_of_Oahu%2C_Hawaii_%28USA%29%2C_on_19_November_1970_%28NH_107136%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-22/scout/images/arch_01.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/USS_Forrestal_%28CVA-59%29_underway_at_sea_on_31_May_1962_%28KN-4507%29.jpg/3840px-USS_Forrestal_%28CVA-59%29_underway_at_sea_on_31_May_1962_%28KN-4507%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 3840,
+      "height": 2880
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-22/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/USS_Allen_M_Sumner_%28DD-692%29_in_1959.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1283,
+      "height": 794
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-22/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/be/USS_Barney_%28DDG-6%29_underway%2C_circa_in_1962_%28PC13380%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 756,
+      "height": 481
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-22/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/USS_Charles_R._Ware_%28DD-865%29_underway_off_Oahu_in_August_1967.jpeg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 892,
+      "height": 715
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-22/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/18/USS_Forrestal_%28CVA-59%29_at_sea_in_1957_%28709972%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
       "width": 800,
       "height": 600
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-22/scout/images/arch_02.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/USS_Maddox_%28DD-731%29_underway_at_sea%2C_circa_the_early_1960s_%28NH_97900%29.jpg/1920px-USS_Maddox_%28DD-731%29_underway_at_sea%2C_circa_the_early_1960s_%28NH_97900%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1431
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-22/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/23/USS_Morton_%28DD-948%29_off_Aruba_in_October_1959.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 800,
-      "height": 513
     }
   ],
   "ai_generated_visuals": false,
@@ -35,26 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-steffan",
-    "voice": "en-US-SteffanNeural",
-    "rate": "+4%",
-    "pitch": "-1Hz"
+    "id": "au-natasha",
+    "voice": "en-AU-NatashaNeural",
+    "rate": "+5%",
+    "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-17",
+    "id": "archive-cut-04",
     "clip_order": [
       0,
+      1,
       2,
-      3,
-      1
+      3
     ],
     "still_order": [
       0,
+      3,
+      2,
       1,
-      2
+      4
     ],
-    "clip_seconds": 8.0,
-    "still_motion": "slow_push",
+    "clip_seconds": 7.5,
+    "still_motion": "gentle_right",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "live event categories + Wikidata non-human gate",
@@ -79,7 +93,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "c5b9dade22699dcbaaa70d8bf4b456cec61ce0bac4bdb082b62b39a3bc73490e",
+    "first_frame_pixel_sha256": "b6ef17663e63f6e603dbaf63a78901d5636350b121ae6fd74cc572b54b04f39f",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }

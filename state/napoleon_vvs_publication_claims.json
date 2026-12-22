@@ -1155,11 +1155,18 @@
       "slot": "pulse-peak-dinner-2026-12-22",
       "event_id": "btc:operation_brother_sam",
       "story_title": "How a U.S. Navy Fleet Almost Fueled Brazil’s 1964 Coup",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-22T23:30:06.886045Z",
       "run_id": "51195473433",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b2b085ba30292cd832f4e2a",
+        "facebook_reels": "29255519724143577",
+        "youtube_shorts": "NE7nxnWIbe0"
+      },
+      "finalized_at_utc": "2026-12-22T23:36:40.343226Z",
+      "platform_failures": []
     }
   ]
 }
