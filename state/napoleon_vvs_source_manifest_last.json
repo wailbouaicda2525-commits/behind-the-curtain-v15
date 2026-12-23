@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:military_career_of_elvis_presley",
-  "topic": "Military career of Elvis Presley",
+  "event_id": "btc:hawker_siddeley_nimrod",
+  "topic": "Hawker Siddeley Nimrod",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Military_career_of_Elvis_Presley"
+    "https://en.wikipedia.org/wiki/Hawker_Siddeley_Nimrod"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-23/scout/images/arch_01.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Elvis_Presley_in_Germany.jpg/3840px-Elvis_Presley_in_Germany.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "width": 3840,
-      "height": 2779
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-23/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/British_Aerospace_Nimrod_MR.2%2C_United_Kingdom_-_Royal_Air_Force_%28RAF%29_JP506967.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 1024,
+      "height": 712
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-23/scout/images/arch_02.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Bad_Nauheim_Elvis_Presley_Denkmal.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-23/scout/images/arch_02.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Blythe_House%2C_Science_Museum_04_-_Nimrod_model.jpg/1920px-Blythe_House%2C_Science_Museum_04_-_Nimrod_model.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 2560
+      "height": 1277
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-23/scout/images/arch_03.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Bad_Nauheim_Villa_Grunewald.jpg/1920px-Bad_Nauheim_Villa_Grunewald.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1440
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-23/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Hawker_Siddeley_Nimrod_MR1_%28801%29%2C_UK_-_Air_Force_AN1029954.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1024,
+      "height": 678
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-23/scout/images/arch_04.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Bad_nauheim_p_023.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1280,
-      "height": 960
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-23/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Hawker_Siddeley_Nimrod_MR1_%28801%29%2C_UK_-_Air_Force_AN1047063.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1024,
+      "height": 678
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-23/scout/images/arch_05.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Elvis-Presley-Denkmal_vor_den_ehemaligen_Ray_Barracks_in_Friedberg_Hessen.jpg/1920px-Elvis-Presley-Denkmal_vor_den_ehemaligen_Ray_Barracks_in_Friedberg_Hessen.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1920,
-      "height": 1002
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-23/scout/images/arch_05.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Hawker_Siddeley_Nimrod_MR2P_%28801%29%2C_UK_-_Air_Force_AN1042029.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1024,
+      "height": 683
     }
   ],
   "ai_generated_visuals": false,
@@ -47,27 +47,27 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "us-roger",
-    "voice": "en-US-RogerNeural",
+    "id": "us-jenny",
+    "voice": "en-US-JennyNeural",
     "rate": "+5%",
-    "pitch": "-1Hz"
+    "pitch": "+0Hz"
   },
   "edit_template": {
-    "id": "archive-cut-10",
+    "id": "archive-cut-08",
     "clip_order": [
       0,
-      3,
+      2,
       1,
-      2
+      3
     ],
     "still_order": [
       0,
-      4,
       3,
       2,
-      1
+      1,
+      4
     ],
-    "clip_seconds": 7.5,
+    "clip_seconds": 8.0,
     "still_motion": "slow_pull",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
@@ -93,7 +93,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "50867f429ab0d42317c963ba7cd24bb3853716ba4475d5e21e327e202b3dae7a",
+    "first_frame_pixel_sha256": "303f1efaaca2de29243a9ddb56272c7f35eb73f8a96168ca8ab7920a0d60fceb",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }

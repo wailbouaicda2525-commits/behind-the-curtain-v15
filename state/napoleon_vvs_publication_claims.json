@@ -1189,11 +1189,18 @@
       "slot": "pulse-peak-lunch-2026-12-23",
       "event_id": "btc:hawker_siddeley_nimrod",
       "story_title": "How Britain Turned a Jetliner into a Cold War Anti‑Submarine Sentinel",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-23T17:30:06.894804Z",
       "run_id": "51391917304",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b2c0598dd84ee16c20d77af",
+        "facebook_reels": "1226289543404155",
+        "youtube_shorts": "OqnbNFkEbNw"
+      },
+      "finalized_at_utc": "2026-12-23T17:38:37.512478Z",
+      "platform_failures": []
     }
   ]
 }
