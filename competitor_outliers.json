@@ -1,43 +1,43 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-22T06:31:19Z",
+  "updated_utc": "2026-12-23T06:31:27Z",
   "outliers": [
-    {
-      "channel": "Weird History",
-      "video_id": "3i_D7psVb74",
-      "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
-      "views": 323609,
-      "median": 103899,
-      "multiplier": 3.11
-    },
     {
       "channel": "The Infographics Show",
       "video_id": "PfP4Uen3P9k",
       "title": "Zillow Warns: Worst Debt CRISIS in 19 Years",
-      "views": 479832,
-      "median": 167257,
-      "multiplier": 2.87
+      "views": 484293,
+      "median": 120288,
+      "multiplier": 4.03
     },
     {
       "channel": "The Infographics Show",
       "video_id": "OijL3Il1rKw",
       "title": "Why Being Stronger Backfired for Neanderthals",
-      "views": 440923,
-      "median": 167257,
-      "multiplier": 2.64
+      "views": 468673,
+      "median": 120288,
+      "multiplier": 3.9
     },
     {
       "channel": "The Infographics Show",
-      "video_id": "xgDT1QoEKOU",
-      "title": "Apple and Meta are Betting Against the AI Cloud...",
-      "views": 409623,
-      "median": 167257,
-      "multiplier": 2.45
+      "video_id": "h6X1Ufe-fLw",
+      "title": "What Happens When You Stop Ozempic After Losing Weight?",
+      "views": 375486,
+      "median": 120288,
+      "multiplier": 3.12
+    },
+    {
+      "channel": "Weird History",
+      "video_id": "3i_D7psVb74",
+      "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
+      "views": 325912,
+      "median": 105349,
+      "multiplier": 3.09
     }
   ],
   "top_outlier_patterns": [
-    "(3.11x) How the World’s Most Famous Nightclub Fell Apart | Last Days",
-    "(2.87x) Zillow Warns: Worst Debt CRISIS in 19 Years",
-    "(2.64x) Why Being Stronger Backfired for Neanderthals"
+    "(4.03x) Zillow Warns: Worst Debt CRISIS in 19 Years",
+    "(3.9x) Why Being Stronger Backfired for Neanderthals",
+    "(3.12x) What Happens When You Stop Ozempic After Losing Weight?"
   ]
 }
