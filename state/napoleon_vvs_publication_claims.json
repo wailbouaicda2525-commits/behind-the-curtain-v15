@@ -1167,6 +1167,16 @@
       },
       "finalized_at_utc": "2026-12-22T23:36:40.343226Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-23",
+      "event_id": "btc:military_career_of_elvis_presley",
+      "story_title": "How Did Elvis’s Draft Turn a Rock Icon Into a Soldier? The Surprising Sh",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-23T13:00:07.040108Z",
+      "run_id": "51335581565",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
