@@ -1201,6 +1201,16 @@
       },
       "finalized_at_utc": "2026-12-23T17:38:37.512478Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-23",
+      "event_id": "btc:advanced_tactical_fighter",
+      "story_title": "What Cold War Threats Forced the U.S. to Build the F‑22 Raptor?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-23T23:30:06.597238Z",
+      "run_id": "51461523907",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
