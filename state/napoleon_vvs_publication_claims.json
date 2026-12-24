@@ -1252,6 +1252,16 @@
       },
       "finalized_at_utc": "2026-12-24T17:37:50.593851Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-24",
+      "event_id": "btc:tactical_air_command",
+      "story_title": "Why Did the U.S. Air Force Shut Down Tactical Air Command in 1992?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-24T23:30:07.041973Z",
+      "run_id": "51684711183",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
