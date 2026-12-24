@@ -1,43 +1,35 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-23T06:31:27Z",
+  "updated_utc": "2026-12-24T06:31:24Z",
   "outliers": [
-    {
-      "channel": "The Infographics Show",
-      "video_id": "PfP4Uen3P9k",
-      "title": "Zillow Warns: Worst Debt CRISIS in 19 Years",
-      "views": 484293,
-      "median": 120288,
-      "multiplier": 4.03
-    },
     {
       "channel": "The Infographics Show",
       "video_id": "OijL3Il1rKw",
       "title": "Why Being Stronger Backfired for Neanderthals",
-      "views": 468673,
-      "median": 120288,
-      "multiplier": 3.9
-    },
-    {
-      "channel": "The Infographics Show",
-      "video_id": "h6X1Ufe-fLw",
-      "title": "What Happens When You Stop Ozempic After Losing Weight?",
-      "views": 375486,
-      "median": 120288,
-      "multiplier": 3.12
+      "views": 493845,
+      "median": 127111,
+      "multiplier": 3.89
     },
     {
       "channel": "Weird History",
       "video_id": "3i_D7psVb74",
       "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
-      "views": 325912,
-      "median": 105349,
-      "multiplier": 3.09
+      "views": 328200,
+      "median": 106939,
+      "multiplier": 3.07
+    },
+    {
+      "channel": "The Infographics Show",
+      "video_id": "h6X1Ufe-fLw",
+      "title": "What Happens When You Stop Ozempic After Losing Weight?",
+      "views": 386144,
+      "median": 127111,
+      "multiplier": 3.04
     }
   ],
   "top_outlier_patterns": [
-    "(4.03x) Zillow Warns: Worst Debt CRISIS in 19 Years",
-    "(3.9x) Why Being Stronger Backfired for Neanderthals",
-    "(3.12x) What Happens When You Stop Ozempic After Losing Weight?"
+    "(3.89x) Why Being Stronger Backfired for Neanderthals",
+    "(3.07x) How the World’s Most Famous Nightclub Fell Apart | Last Days",
+    "(3.04x) What Happens When You Stop Ozempic After Losing Weight?"
   ]
 }
