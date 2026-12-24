@@ -1223,11 +1223,18 @@
       "slot": "pulse-peak-morning-2026-12-24",
       "event_id": "btc:beechcraft_c_12_huron",
       "story_title": "How a Simple King Air Became the Battlefield’s Silent Eye",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-24T13:00:06.680191Z",
       "run_id": "51587866149",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b2d17b12880381f1959a348",
+        "facebook_reels": "1914132983127310",
+        "youtube_shorts": "5TK9RKtfkWY"
+      },
+      "finalized_at_utc": "2026-12-24T13:08:15.679682Z",
+      "platform_failures": []
     }
   ]
 }
