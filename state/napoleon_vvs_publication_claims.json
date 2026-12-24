@@ -1235,6 +1235,16 @@
       },
       "finalized_at_utc": "2026-12-24T13:08:15.679682Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-24",
+      "event_id": "btc:project_emily",
+      "story_title": "How a US Missile Was Secretly Staged in Britain During the Cold War?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-24T17:30:07.256774Z",
+      "run_id": "51632528749",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
