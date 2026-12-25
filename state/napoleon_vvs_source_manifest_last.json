@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:tactical_air_command",
-  "topic": "Tactical Air Command",
+  "event_id": "btc:soviet_submarine_b_515",
+  "topic": "Soviet submarine B-515",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Tactical_Air_Command"
+    "https://en.wikipedia.org/wiki/Soviet_submarine_B-515"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-24/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Tactical_Air_Command_Emblem.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 900,
-      "height": 889
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-25/scout/images/arch_01.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/66/U-434.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "width": 2128,
+      "height": 2832
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-24/scout/images/arch_02.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/12th_Tactical_Fighter_Wing_F-84F_Thunderstreaks.jpg/1920px-12th_Tactical_Fighter_Wing_F-84F_Thunderstreaks.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-25/scout/images/arch_02.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/B-515_Hamburg_014.jpg/1920px-B-515_Hamburg_014.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 958
+      "height": 1440
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-24/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/27tfw-f100d-56-3460.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 589,
-      "height": 397
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-25/scout/images/arch_03.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/66/B-515_bow_torpedo_tubes.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1600,
+      "height": 3000
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-24/scout/images/arch_04.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/56/354th_Tactical_Fighter_Wing_A-7D_Corsair_IIs_arrival_at_Korat_RTAFB_Thailand.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 655,
-      "height": 446
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-24/scout/images/arch_05.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/355th_Tactical_Fighter_Squadron_-_Group_Photo.jpg/1920px-355th_Tactical_Fighter_Squadron_-_Group_Photo.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-25/scout/images/arch_04.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/U-434_Hamburg_2010a.jpg/1920px-U-434_Hamburg_2010a.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1514
+      "height": 1372
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-25/scout/images/arch_05.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/U-434_Hamburg_2010e.jpg/1920px-U-434_Hamburg_2010e.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1420
     }
   ],
   "ai_generated_visuals": false,
@@ -47,28 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "gb-sonia",
-    "voice": "en-GB-SoniaNeural",
-    "rate": "+4%",
-    "pitch": "+0Hz"
+    "id": "ca-liam",
+    "voice": "en-CA-LiamNeural",
+    "rate": "+5%",
+    "pitch": "-1Hz"
   },
   "edit_template": {
-    "id": "archive-cut-06",
+    "id": "archive-cut-09",
     "clip_order": [
       0,
-      2,
+      3,
       1,
-      3
+      2
     ],
     "still_order": [
       0,
-      4,
-      3,
+      1,
       2,
-      1
+      3,
+      4
     ],
     "clip_seconds": 7.0,
-    "still_motion": "gentle_right",
+    "still_motion": "slow_push",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "live event categories + Wikidata non-human gate",
@@ -78,21 +78,10 @@
     "tiktok",
     "facebook_reels"
   ],
-  "opening": "story begins at frame 0 with exact-story moving archival film; no miniature is rendered",
+  "opening": "story begins at frame 0 with verified archival stills/B-roll; no miniature is rendered",
   "moving_archive_required": false,
-  "visual_fallback_used": false,
-  "archival_videos": [
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-dinner-2026-12-24/archive_video_try_1/v20_wikimedia_exact_FileUSAFAirForceTactical_c01.mp4",
-      "source": "wikimedia_exact",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/USAF_Air_Force_Tactical_Nuclear_Air_Strike_Force_1956.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "source_start_sec": 48.73,
-      "source_duration_sec": 974.667,
-      "tag": "USAF Air Force Tactical Nuclear Air Strike Force 1956.webm [distinct cut 1/4 @ 48.7s]",
-      "is_archival": true,
-      "exact_story": true
-    }
-  ],
+  "visual_fallback_used": true,
+  "archival_videos": [],
   "output_qa": {
     "duration_seconds": 72.0,
     "width": 1080,
@@ -101,10 +90,10 @@
     "frames": 2160,
     "visual_identity": "BTC NAPOLEON AUTHENTIC ARCHIVE STORY",
     "custom_miniature": false,
-    "exact_archival_video_count": 1,
-    "moving_archive_seconds": 8.5,
-    "first_frame_mode": "exact-story moving archival film",
-    "first_frame_pixel_sha256": "c14646d09a118153651e2d43c50e330ebd1b0dad11a14b8b1105bc594c5cc94d",
+    "exact_archival_video_count": 0,
+    "moving_archive_seconds": 0.0,
+    "first_frame_mode": "verified archival stills/B-roll",
+    "first_frame_pixel_sha256": "5cc6f1dcd0fc1765c8b86657e017f961d015a4e2c061f7bd35c78b4fc097ab6b",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
