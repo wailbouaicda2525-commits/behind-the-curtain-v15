@@ -1303,6 +1303,16 @@
       },
       "finalized_at_utc": "2026-12-25T17:38:29.028037Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-25",
+      "event_id": "btc:future_combat_air_system",
+      "story_title": "Why Europe’s Future Combat Air System Stalled Over a ‘Combat Cloud’",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-25T23:30:07.135810Z",
+      "run_id": "51862856144",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
