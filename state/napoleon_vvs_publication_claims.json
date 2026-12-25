@@ -1269,6 +1269,16 @@
       },
       "finalized_at_utc": "2026-12-24T23:37:15.568993Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-25",
+      "event_id": "btc:soviet_submarine_b_515",
+      "story_title": "How a Soviet Tango‑Class Submarine Ended Up as Hamburg’s Museum Exhibit?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-25T13:00:07.171592Z",
+      "run_id": "51787200614",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
