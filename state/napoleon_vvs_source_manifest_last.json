@@ -1,42 +1,42 @@
 {
   "production_system": "NAPOLEON VVS",
   "policy": "NAPOLEON VVS event-story format; exact-story moving archive required; sourced photos supplement the film; no person profiles; no custom miniature",
-  "event_id": "btc:soviet_submarine_b_515",
-  "topic": "Soviet submarine B-515",
+  "event_id": "btc:1966_palomares_accident",
+  "topic": "1966 Palomares accident",
   "format": "story",
   "fact_sources": [
-    "https://en.wikipedia.org/wiki/Soviet_submarine_B-515"
+    "https://en.wikipedia.org/wiki/1966_Palomares_accident"
   ],
   "archival_images": [
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-25/scout/images/arch_01.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/66/U-434.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-      "width": 2128,
-      "height": 2832
-    },
-    {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-25/scout/images/arch_02.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/B-515_Hamburg_014.jpg/1920px-B-515_Hamburg_014.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-25/scout/images/arch_01.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/1966_Palomares_Collision_3D_reconstruction.jpg/1920px-1966_Palomares_Collision_3D_reconstruction.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1440
+      "height": 1118
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-25/scout/images/arch_03.jpg",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/66/B-515_bow_torpedo_tubes.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1600,
-      "height": 3000
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-25/scout/images/arch_02.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/ALVIN_submersible.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 930,
+      "height": 1197
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-25/scout/images/arch_04.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/U-434_Hamburg_2010a.jpg/1920px-U-434_Hamburg_2010a.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-25/scout/images/arch_03.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Barksdale_Global_Power_Museum_September_2015_51_%28Boeing_KC-135A_Stratotanker%29.jpg/1920px-Barksdale_Global_Power_Museum_September_2015_51_%28Boeing_KC-135A_Stratotanker%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1372
+      "height": 1280
     },
     {
-      "path": "/tmp/napoleon_vvs_pulse-peak-morning-2026-12-25/scout/images/arch_05.jpg",
-      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/U-434_Hamburg_2010e.jpg/1920px-U-434_Hamburg_2010e.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-25/scout/images/arch_04.jpg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Boeing_B-52G_Stratofortress%2C_USA_-_Air_Force_AN1449236.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1024,
+      "height": 678
+    },
+    {
+      "path": "/tmp/napoleon_vvs_pulse-peak-lunch-2026-12-25/scout/images/arch_05.jpg",
+      "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/KC-135_Stratotanker_boom_operator.jpg/1920px-KC-135_Stratotanker_boom_operator.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1920,
-      "height": 1420
+      "height": 1277
     }
   ],
   "ai_generated_visuals": false,
@@ -47,28 +47,28 @@
     "aspect_ratio": "9:16"
   },
   "voice_profile": {
-    "id": "ca-liam",
-    "voice": "en-CA-LiamNeural",
-    "rate": "+5%",
+    "id": "au-william",
+    "voice": "en-AU-WilliamNeural",
+    "rate": "+4%",
     "pitch": "-1Hz"
   },
   "edit_template": {
-    "id": "archive-cut-09",
+    "id": "archive-cut-19",
     "clip_order": [
       0,
+      2,
       3,
-      1,
-      2
+      1
     ],
     "still_order": [
       0,
-      1,
       2,
-      3,
-      4
+      4,
+      1,
+      3
     ],
-    "clip_seconds": 7.0,
-    "still_motion": "slow_push",
+    "clip_seconds": 6.5,
+    "still_motion": "gentle_left",
     "cut_style": "clean archival cuts; no fabricated shots or effects"
   },
   "story_discovery": "live event categories + Wikidata non-human gate",
@@ -93,7 +93,7 @@
     "exact_archival_video_count": 0,
     "moving_archive_seconds": 0.0,
     "first_frame_mode": "verified archival stills/B-roll",
-    "first_frame_pixel_sha256": "5cc6f1dcd0fc1765c8b86657e017f961d015a4e2c061f7bd35c78b4fc097ab6b",
+    "first_frame_pixel_sha256": "2a9faa17dd8924518d127f3c78657a4cafff751c227e0dd129b53ea67c1d2fa6",
     "narration_starts_at_seconds": 0.0,
     "thumbnail_offset_ms": null
   }
