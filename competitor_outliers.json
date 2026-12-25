@@ -1,35 +1,17 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-24T06:31:24Z",
+  "updated_utc": "2026-12-25T06:31:19Z",
   "outliers": [
-    {
-      "channel": "The Infographics Show",
-      "video_id": "OijL3Il1rKw",
-      "title": "Why Being Stronger Backfired for Neanderthals",
-      "views": 493845,
-      "median": 127111,
-      "multiplier": 3.89
-    },
-    {
-      "channel": "Weird History",
-      "video_id": "3i_D7psVb74",
-      "title": "How the World’s Most Famous Nightclub Fell Apart | Last Days",
-      "views": 328200,
-      "median": 106939,
-      "multiplier": 3.07
-    },
     {
       "channel": "The Infographics Show",
       "video_id": "h6X1Ufe-fLw",
       "title": "What Happens When You Stop Ozempic After Losing Weight?",
-      "views": 386144,
-      "median": 127111,
+      "views": 393932,
+      "median": 129779,
       "multiplier": 3.04
     }
   ],
   "top_outlier_patterns": [
-    "(3.89x) Why Being Stronger Backfired for Neanderthals",
-    "(3.07x) How the World’s Most Famous Nightclub Fell Apart | Last Days",
     "(3.04x) What Happens When You Stop Ozempic After Losing Weight?"
   ]
 }
