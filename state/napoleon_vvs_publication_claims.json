@@ -1337,6 +1337,16 @@
       },
       "finalized_at_utc": "2026-12-26T13:09:29.907384Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-26",
+      "event_id": "btc:cia_activities_in_japan",
+      "story_title": "How the CIA’s Secret “Takematsu” Operation Shaped Post‑War Japan",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-26T17:30:06.963755Z",
+      "run_id": "51981111032",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
