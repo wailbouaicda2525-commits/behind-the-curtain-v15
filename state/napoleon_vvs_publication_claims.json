@@ -1320,6 +1320,16 @@
       },
       "finalized_at_utc": "2026-12-25T23:37:36.051747Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-26",
+      "event_id": "btc:stealth_aircraft",
+      "story_title": "How Did a Hidden Fighter Slip Past Radar and Change Air Warfare?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-26T13:00:06.969130Z",
+      "run_id": "51949653840",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
