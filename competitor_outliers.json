@@ -1,17 +1,17 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-25T06:31:19Z",
+  "updated_utc": "2026-12-26T06:31:16Z",
   "outliers": [
     {
       "channel": "The Infographics Show",
       "video_id": "h6X1Ufe-fLw",
       "title": "What Happens When You Stop Ozempic After Losing Weight?",
-      "views": 393932,
-      "median": 129779,
-      "multiplier": 3.04
+      "views": 404257,
+      "median": 139257,
+      "multiplier": 2.9
     }
   ],
   "top_outlier_patterns": [
-    "(3.04x) What Happens When You Stop Ozempic After Losing Weight?"
+    "(2.9x) What Happens When You Stop Ozempic After Losing Weight?"
   ]
 }
