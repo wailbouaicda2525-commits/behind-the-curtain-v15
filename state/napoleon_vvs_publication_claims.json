@@ -1359,11 +1359,18 @@
       "slot": "pulse-peak-dinner-2026-12-26",
       "event_id": "btc:baykar_bayraktar_ak_nc_",
       "story_title": "How Turkey’s Akıncı Drone Scored the First Air‑to‑Air Kill by a UCAV",
-      "status": "claimed",
+      "status": "completed",
       "claimed_at_utc": "2026-12-26T23:30:06.920279Z",
       "run_id": "52023522199",
       "run_attempt": "1",
-      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+      "resolution_note": "All requested platform receipts match; same story/slot cannot be claimed again.",
+      "platform_post_ids": {
+        "tiktok": "6b304e703b7750b7ea3640e6",
+        "facebook_reels": "1464924862297593",
+        "youtube_shorts": "RPYKN1qV2OY"
+      },
+      "finalized_at_utc": "2026-12-26T23:39:06.876028Z",
+      "platform_failures": []
     }
   ]
 }
