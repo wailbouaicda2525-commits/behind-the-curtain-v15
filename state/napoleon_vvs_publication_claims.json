@@ -1405,6 +1405,16 @@
       },
       "finalized_at_utc": "2026-12-27T17:38:48.508860Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-27",
+      "event_id": "btc:starfish_site",
+      "story_title": "How Fake Fires Lured Nazi Bombers Away from British Cities",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-27T23:30:06.775673Z",
+      "run_id": "52186730180",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
