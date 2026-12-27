@@ -1388,6 +1388,16 @@
       },
       "finalized_at_utc": "2026-12-27T13:07:18.417856Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-27",
+      "event_id": "btc:kai_kf_21_boramae",
+      "story_title": "How South Korea Turned a Dream Into the KF-21 Boramae Fighter Jet",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-27T17:30:07.215748Z",
+      "run_id": "52143543947",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
