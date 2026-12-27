@@ -1371,6 +1371,16 @@
       },
       "finalized_at_utc": "2026-12-26T23:39:06.876028Z",
       "platform_failures": []
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-27",
+      "event_id": "btc:operation_condor",
+      "story_title": "How a Secret 1975 Meeting Ignited a Terror Network Across South America",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-27T13:00:06.842069Z",
+      "run_id": "52110567495",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
