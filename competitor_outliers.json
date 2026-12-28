@@ -1,17 +1,17 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-26T06:31:16Z",
+  "updated_utc": "2026-12-28T06:31:23Z",
   "outliers": [
     {
       "channel": "The Infographics Show",
-      "video_id": "h6X1Ufe-fLw",
-      "title": "What Happens When You Stop Ozempic After Losing Weight?",
-      "views": 404257,
-      "median": 139257,
-      "multiplier": 2.9
+      "video_id": "Gs2yPifD0q4",
+      "title": "What If Russia Used a Nuke Against Ukraine - Hour by Hour",
+      "views": 689058,
+      "median": 141740,
+      "multiplier": 4.86
     }
   ],
   "top_outlier_patterns": [
-    "(2.9x) What Happens When You Stop Ozempic After Losing Weight?"
+    "(4.86x) What If Russia Used a Nuke Against Ukraine - Hour by Hour"
   ]
 }
