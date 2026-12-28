@@ -1435,6 +1435,16 @@
       "run_id": "52345442337",
       "run_attempt": "1",
       "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-28",
+      "event_id": "btc:uss_liberty",
+      "story_title": "What Happened When a U.S. Spy Ship Was Mistakenly Attacked in 1967?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-28T23:30:07.107675Z",
+      "run_id": "52406556087",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
