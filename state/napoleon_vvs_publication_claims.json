@@ -1425,6 +1425,16 @@
       "run_id": "52297825125",
       "run_attempt": "1",
       "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-28",
+      "event_id": "btc:lockheed_martin_f_22_raptor",
+      "story_title": "How the F‑22 Raptor Became America’s Stealth Superfighter",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-28T17:30:07.437125Z",
+      "run_id": "52345442337",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
