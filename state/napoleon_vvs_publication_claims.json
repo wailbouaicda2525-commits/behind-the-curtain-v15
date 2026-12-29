@@ -1455,6 +1455,16 @@
       "run_id": "52523507777",
       "run_attempt": "1",
       "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-29",
+      "event_id": "btc:lockheed_a_12",
+      "story_title": "How the CIA Chose the A‑12 Over Convair’s ‘Fish’ in Project GUSTO",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-29T17:30:06.967370Z",
+      "run_id": "52572680049",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
