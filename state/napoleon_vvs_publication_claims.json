@@ -1465,6 +1465,16 @@
       "run_id": "52572680049",
       "run_attempt": "1",
       "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
+      "slot": "pulse-peak-dinner-2026-12-29",
+      "event_id": "btc:lockheed_martin_f_35_lightning_ii_operators",
+      "story_title": "How Did the F‑35 Lightning II Become the World’s Most Widespread Stealth",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-29T23:30:07.312639Z",
+      "run_id": "52634973368",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
