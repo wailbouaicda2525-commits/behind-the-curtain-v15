@@ -1445,6 +1445,16 @@
       "run_id": "52406556087",
       "run_attempt": "1",
       "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-29",
+      "event_id": "btc:army_mccarthy_hearings",
+      "story_title": "What sparked the televised showdown that toppled a U.S. senator?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-29T13:00:07.160151Z",
+      "run_id": "52523507777",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
