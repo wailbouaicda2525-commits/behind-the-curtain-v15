@@ -1475,6 +1475,16 @@
       "run_id": "52634973368",
       "run_attempt": "1",
       "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-30",
+      "event_id": "btc:hawker_siddeley_nimrod_r1",
+      "story_title": "How a Cold‑War Spy Plane Became Britain’s Secret Nuclear Targeting Tool",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-30T13:00:07.061686Z",
+      "run_id": "52752811995",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
