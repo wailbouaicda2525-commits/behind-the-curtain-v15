@@ -1,17 +1,17 @@
 {
   "brand_key": "behind_the_curtain",
-  "updated_utc": "2026-12-29T06:31:25Z",
+  "updated_utc": "2026-12-30T06:31:47Z",
   "outliers": [
     {
       "channel": "The Infographics Show",
       "video_id": "Gs2yPifD0q4",
       "title": "What If Russia Used a Nuke Against Ukraine - Hour by Hour",
-      "views": 893219,
-      "median": 136569,
-      "multiplier": 6.54
+      "views": 967044,
+      "median": 134439,
+      "multiplier": 7.19
     }
   ],
   "top_outlier_patterns": [
-    "(6.54x) What If Russia Used a Nuke Against Ukraine - Hour by Hour"
+    "(7.19x) What If Russia Used a Nuke Against Ukraine - Hour by Hour"
   ]
 }
