@@ -1485,6 +1485,16 @@
       "run_id": "52752811995",
       "run_attempt": "1",
       "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-30",
+      "event_id": "btc:beechcraft_rc_12_guardrail",
+      "story_title": "How a Modified King Air Became the Army’s Secret Eavesdropping Plane?",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-30T17:30:07.235086Z",
+      "run_id": "52800363602",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
