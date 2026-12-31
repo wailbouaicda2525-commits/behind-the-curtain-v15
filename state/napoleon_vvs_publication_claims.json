@@ -1505,6 +1505,16 @@
       "run_id": "52860257630",
       "run_attempt": "1",
       "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
+      "slot": "pulse-peak-morning-2026-12-31",
+      "event_id": "btc:juliett_class_submarine",
+      "story_title": "How the Soviet Juliett Submarines Threatened the U.S. East Coast in the ",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-31T13:00:06.891730Z",
+      "run_id": "52967087747",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
