@@ -1515,6 +1515,16 @@
       "run_id": "52967087747",
       "run_attempt": "1",
       "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
+      "slot": "pulse-peak-lunch-2026-12-31",
+      "event_id": "btc:contras",
+      "story_title": "How the Cold War Fueled a Guerrilla War in Nicaragua’s Shadow",
+      "status": "claimed",
+      "claimed_at_utc": "2026-12-31T17:30:07.369905Z",
+      "run_id": "53006633591",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
