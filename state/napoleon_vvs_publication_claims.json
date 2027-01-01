@@ -1535,6 +1535,16 @@
       "run_id": "53054048515",
       "run_attempt": "1",
       "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
+      "slot": "pulse-peak-morning-2027-01-01",
+      "event_id": "btc:ninth_air_force",
+      "story_title": "How the Ninth Air Force Shifted From WWII Desert Battles to Modern Middl",
+      "status": "claimed",
+      "claimed_at_utc": "2027-01-01T13:00:07.632709Z",
+      "run_id": "53140384864",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
