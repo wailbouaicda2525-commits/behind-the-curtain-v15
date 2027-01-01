@@ -1545,6 +1545,16 @@
       "run_id": "53140384864",
       "run_attempt": "1",
       "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
+      "slot": "pulse-peak-lunch-2027-01-01",
+      "event_id": "btc:uss_archerfish_ss_311_",
+      "story_title": "How a Tiny Submarine Sank the Largest Warship Ever Built – The Archerfis",
+      "status": "claimed",
+      "claimed_at_utc": "2027-01-01T17:30:06.987536Z",
+      "run_id": "53171746752",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
