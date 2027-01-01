@@ -1555,6 +1555,16 @@
       "run_id": "53171746752",
       "run_attempt": "1",
       "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
+    },
+    {
+      "slot": "pulse-peak-dinner-2027-01-01",
+      "event_id": "btc:lockheed_cp_140_aurora",
+      "story_title": "How Canada’s Aurora Patrol Aircraft Became the North’s Silent Sentinel",
+      "status": "claimed",
+      "claimed_at_utc": "2027-01-01T23:30:06.825366Z",
+      "run_id": "53214887443",
+      "run_attempt": "1",
+      "resolution_note": "A platform request may have been accepted; automatic same-slot retry is blocked until a matching receipt is saved."
     }
   ]
 }
